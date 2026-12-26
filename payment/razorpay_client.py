@@ -105,11 +105,10 @@ class RazorpayClient:
 
         if not self.is_test_mode:
             try:
-                import urllib.request
-                import base64
+                import requests
 
                 url = "https://api.razorpay.com/v1/orders"
-                payload = json.dumps({
+                payload = {
                     "amount": amount,
                     "currency": currency,
                     "receipt": receipt,
@@ -117,28 +116,27 @@ class RazorpayClient:
                         "user_id": str(user_id),
                         "plan": plan_type,
                         "app": "KI.AI",
-                    }
-                }).encode("utf-8")
-
-                req = urllib.request.Request(url, data=payload, method="POST")
-                auth_str = f"{self.key_id}:{self.key_secret}"
-                auth_b64 = base64.b64encode(auth_str.encode()).decode()
-                req.add_header("Authorization", f"Basic {auth_b64}")
-                req.add_header("Content-Type", "application/json")
-
-                with urllib.request.urlopen(req, timeout=10) as resp:
-                    resp_data = json.loads(resp.read().decode())
-                    logger.info(f"Live Razorpay order created: {resp_data.get('id')}")
-                    return {
-                        "status": "success",
-                        "order_id": resp_data["id"],
-                        "amount": amount,
-                        "currency": currency,
-                        "key_id": self.key_id,
-                        "plan_type": plan_type,
-                        "plan_name": plan_info["name"],
-                        "is_test_mode": False,
-                    }
+                    },
+                }
+                resp = requests.post(
+                    url,
+                    json=payload,
+                    auth=(self.key_id, self.key_secret),
+                    timeout=10,
+                )
+                resp.raise_for_status()
+                resp_data = resp.json()
+                logger.info(f"Live Razorpay order created: {resp_data.get('id')}")
+                return {
+                    "status": "success",
+                    "order_id": resp_data["id"],
+                    "amount": amount,
+                    "currency": currency,
+                    "key_id": self.key_id,
+                    "plan_type": plan_type,
+                    "plan_name": plan_info["name"],
+                    "is_test_mode": False,
+                }
             except Exception as e:
                 logger.error(f"Failed to create live Razorpay order: {e}")
                 # Fall back to secure test mode on live connection failure

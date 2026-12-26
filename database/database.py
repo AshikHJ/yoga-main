@@ -8,15 +8,38 @@ import hashlib
 import hmac
 import json
 import logging
+import re
+import secrets
 import sqlite3
 from contextlib import contextmanager
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from config import settings
+from database.db_adapter import DatabaseAdapter
+from database.migrations import get_migration_status, run_migrations
+from database.repositories import ProductionRepositoriesMixin
 
 logger = logging.getLogger(__name__)
+_DUMMY_AUTH_HASH: Optional[str] = None
+
+
+def _get_dummy_auth_hash() -> str:
+    global _DUMMY_AUTH_HASH
+    if _DUMMY_AUTH_HASH is None:
+        _DUMMY_AUTH_HASH = hash_password("ki_constant_time_dummy_verify_2026")
+    return _DUMMY_AUTH_HASH
+
+
+def validate_password_strength(password: str, min_length: int = 8) -> Tuple[bool, str]:
+    """Validates password complexity without arbitrary character bans."""
+    pw = str(password or "")
+    if len(pw) < min_length:
+        return False, f"Password must be at least {min_length} characters."
+    if not re.search(r"[A-Za-z]", pw) or not re.search(r"\d", pw):
+        return False, "Password must include at least one letter and one number."
+    return True, ""
 
 
 def hash_password(password: str) -> str:
@@ -78,76 +101,73 @@ def verify_and_rehash_password(stored_hash: str, password: str) -> Tuple[bool, O
     return False, None
 
 
-class Database:
-    """Manages SQLite database connections, authentication, and operations."""
+class Database(ProductionRepositoriesMixin):
+    """Manages PostgreSQL/SQLite database connections, migrations, authentication, and operations."""
 
-    def __init__(self, db_path: Optional[Path] = None):
+    def __init__(self, db_path: Optional[Path] = None, database_url: Optional[str] = None):
         self.db_path = db_path or settings.DB_PATH
         self.schema_path = settings.SCHEMA_PATH
+        self.postgres_schema_path = settings.DATABASE_DIR / "postgres_schema.sql"
+        self.adapter = DatabaseAdapter(db_path=self.db_path, database_url=database_url)
+        self.backend = self.adapter.backend
         self.init_db()
         self.seed_initial_poses()
         self.seed_surya_namaskar_poses()
-        self.seed_default_users()
+        self.sync_pose_photo_paths()
 
     @contextmanager
     def get_connection(self):
-        """Context manager for SQLite database connection."""
-        conn = sqlite3.connect(str(self.db_path), timeout=20.0)
-        conn.row_factory = sqlite3.Row
-        conn.execute("PRAGMA foreign_keys = ON;")
+        """Context manager for PostgreSQL or SQLite database connection."""
         try:
-            yield conn
-            conn.commit()
+            with self.adapter.connection() as conn:
+                yield conn
         except Exception as e:
-            conn.rollback()
             logger.error(f"Database error during transaction: {e}")
             raise
-        finally:
-            conn.close()
+
+    def health_check(self) -> Dict[str, Any]:
+        """Returns database connectivity and latency telemetry."""
+        return self.adapter.health_check()
+
+    def get_migrations(self) -> List[Dict[str, Any]]:
+        """Returns applied migration versions."""
+        return get_migration_status(self.adapter)
 
     def init_db(self) -> None:
-        """Initializes tables using schema.sql and handles column migrations."""
+        """Initializes tables and runs idempotent migrations across SQLite/PostgreSQL."""
         try:
             if not self.schema_path.exists():
                 logger.error(f"Schema file not found at {self.schema_path}")
                 return
 
-            with self.get_connection() as conn:
-                cursor = conn.cursor()
-                # Check if users table exists and migrate columns first
-                cursor.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='users';")
-                if cursor.fetchone():
-                    cursor.execute("PRAGMA table_info(users);")
-                    columns = [row["name"] for row in cursor.fetchall()]
-                    if "email" not in columns:
-                        cursor.execute("ALTER TABLE users ADD COLUMN email TEXT DEFAULT '';")
-                    if "password_hash" not in columns:
-                        cursor.execute("ALTER TABLE users ADD COLUMN password_hash TEXT DEFAULT '';")
-                    if "avatar_url" not in columns:
-                        cursor.execute("ALTER TABLE users ADD COLUMN avatar_url TEXT DEFAULT '';")
-                    if "is_admin" not in columns:
-                        cursor.execute("ALTER TABLE users ADD COLUMN is_admin INTEGER DEFAULT 0;")
-                    if "google_id" not in columns:
-                        cursor.execute("ALTER TABLE users ADD COLUMN google_id TEXT DEFAULT '';")
-                    if "auth_provider" not in columns:
-                        cursor.execute("ALTER TABLE users ADD COLUMN auth_provider TEXT DEFAULT 'local';")
-                    cursor.execute("CREATE INDEX IF NOT EXISTS idx_users_google_id ON users(google_id);")
+            run_migrations(
+                self.adapter,
+                sqlite_schema_path=self.schema_path,
+                postgres_schema_path=self.postgres_schema_path,
+            )
 
-                # Check if poses table exists and migrate figure_path column
-                cursor.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='poses';")
-                if cursor.fetchone():
-                    cursor.execute("PRAGMA table_info(poses);")
-                    p_cols = [row["name"] for row in cursor.fetchall()]
-                    if "figure_path" not in p_cols:
-                        cursor.execute("ALTER TABLE poses ADD COLUMN figure_path TEXT DEFAULT '';")
+            # Backward-compatible legacy column checks for SQLite databases
+            if self.backend == "sqlite":
+                with self.get_connection() as conn:
+                    cursor = conn.cursor()
+                    cursor.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='users';")
+                    if cursor.fetchone():
+                        cursor.execute("PRAGMA table_info(users);")
+                        columns = [row["name"] for row in cursor.fetchall()]
+                        if "google_id" not in columns:
+                            cursor.execute("ALTER TABLE users ADD COLUMN google_id TEXT DEFAULT '';")
+                        if "auth_provider" not in columns:
+                            cursor.execute("ALTER TABLE users ADD COLUMN auth_provider TEXT DEFAULT 'local';")
+                        cursor.execute("CREATE INDEX IF NOT EXISTS idx_users_google_id ON users(google_id);")
 
-            with open(self.schema_path, "r", encoding="utf-8") as f:
-                schema_sql = f.read()
+                    cursor.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='poses';")
+                    if cursor.fetchone():
+                        cursor.execute("PRAGMA table_info(poses);")
+                        p_cols = [row["name"] for row in cursor.fetchall()]
+                        if "figure_path" not in p_cols:
+                            cursor.execute("ALTER TABLE poses ADD COLUMN figure_path TEXT DEFAULT '';")
 
-            with self.get_connection() as conn:
-                conn.executescript(schema_sql)
-
-            logger.info("Database initialized successfully.")
+            logger.info("Database initialized successfully (%s).", self.backend)
         except Exception as e:
             logger.error(f"Failed to initialize database: {e}")
             raise
@@ -157,69 +177,17 @@ class Database:
     # ==========================================
 
     def seed_default_users(self) -> None:
-        """Seeds default user accounts and repairs any users with empty credentials."""
-        try:
-            with self.get_connection() as conn:
-                cursor = conn.cursor()
-                default_pw = hash_password("password123")
-                guest_pw = hash_password("guest123")
-
-                # Repair ID 1 if email or password_hash is empty
-                cursor.execute(
-                    """
-                    UPDATE users 
-                    SET email = 'abhilash@ki.ai', password_hash = ?, name = 'Abhilash'
-                    WHERE (email IS NULL OR email = '' OR password_hash IS NULL OR password_hash = '') AND id = 1;
-                    """,
-                    (default_pw,),
-                )
-
-                # Ensure ashiacharaya@gmail.com exists and has admin privileges
-                cursor.execute("SELECT id FROM users WHERE LOWER(email) = 'ashiacharaya@gmail.com';")
-                if not cursor.fetchone():
-                    cursor.execute(
-                        """
-                        INSERT INTO users (name, email, password_hash, age, experience, goal, is_admin)
-                        VALUES (?, ?, ?, ?, ?, ?, 1);
-                        """,
-                        ("Ashik", "ashiacharaya@gmail.com", default_pw, 25, "Intermediate", "General Fitness"),
-                    )
-                else:
-                    cursor.execute("UPDATE users SET is_admin = 1 WHERE LOWER(email) = 'ashiacharaya@gmail.com';")
-
-                # Ensure abhilash@ki.ai is a standard user (not admin)
-                cursor.execute("SELECT id FROM users WHERE LOWER(email) = 'abhilash@ki.ai';")
-                if not cursor.fetchone():
-                    cursor.execute(
-                        """
-                        INSERT INTO users (name, email, password_hash, age, experience, goal, is_admin)
-                        VALUES (?, ?, ?, ?, ?, ?, 0);
-                        """,
-                        ("Abhilash", "abhilash@ki.ai", default_pw, 23, "Intermediate", "General Fitness"),
-                    )
-                else:
-                    cursor.execute("UPDATE users SET is_admin = 0 WHERE LOWER(email) = 'abhilash@ki.ai';")
-
-                # Ensure guest@ki.ai exists
-                cursor.execute("SELECT id FROM users WHERE LOWER(email) = 'guest@ki.ai';")
-                if not cursor.fetchone():
-                    cursor.execute(
-                        """
-                        INSERT INTO users (name, email, password_hash, age, experience, goal, is_admin)
-                        VALUES (?, ?, ?, ?, ?, ?, 0);
-                        """,
-                        ("Guest User", "guest@ki.ai", guest_pw, 25, "Beginner", "Flexibility"),
-                    )
-
-                logger.info("Default users seeded and validated successfully.")
-        except Exception as e:
-            logger.error(f"Failed to seed default users: {e}")
+        """
+        Disabled in production-ready builds: never auto-creates hardcoded demo or admin accounts.
+        Use `python3 scripts/create_admin.py` to create an authorized administrator explicitly.
+        """
+        return None
 
     def get_all_users(self) -> List[Dict[str, Any]]:
         """Retrieves all registered user profiles."""
         with self.get_connection() as conn:
             cursor = conn.cursor()
-            cursor.execute("SELECT id, name, email, age, experience, goal, is_admin, created_at FROM users ORDER BY id ASC;")
+            cursor.execute("SELECT id, name, email, age, experience, goal, is_admin, role, email_verified, is_suspended, totp_enabled, created_at FROM users ORDER BY id ASC;")
             return [dict(r) for r in cursor.fetchall()]
 
     def get_pose_by_name(self, name: str) -> Optional[Dict[str, Any]]:
@@ -240,14 +208,12 @@ class Database:
             pose_dict = dict(row)
             cursor.execute("SELECT joint_name, target_angle, min_angle, max_angle, tolerance, weight, feedback_message FROM pose_rules WHERE pose_id = ?;", (pose_dict["id"],))
             pose_dict["rules"] = [dict(r) for r in cursor.fetchall()]
-            try:
-                pose_dict["benefits"] = json.loads(pose_dict["benefits"]) if pose_dict["benefits"] else []
-            except Exception:
-                pass
-            try:
-                pose_dict["instructions"] = json.loads(pose_dict["instructions"]) if pose_dict["instructions"] else []
-            except Exception:
-                pass
+            for json_col in ("benefits", "instructions", "target_muscles", "common_mistakes"):
+                try:
+                    pose_dict[json_col] = json.loads(pose_dict[json_col]) if pose_dict.get(json_col) else []
+                except Exception:
+                    if json_col not in pose_dict or pose_dict[json_col] is None:
+                        pose_dict[json_col] = []
             return pose_dict
 
     def register_user(
@@ -258,24 +224,29 @@ class Database:
         age: int = 25,
         experience: str = "Beginner",
         goal: str = "General Fitness",
+        phone: str = "",
+        terms_accepted: bool = True,
     ) -> Tuple[bool, str, Optional[Dict[str, Any]]]:
         """
-        Registers a new user in the SQLite database.
-        
-        Returns:
-            Tuple of (success: bool, message: str, user_dict: Optional[dict])
+        Registers a new customer profile securely (always non-admin 'customer').
+        Enforces strong password requirements and prevents privilege escalation.
         """
-        email_clean = email.strip().lower()
-        name_clean = name.strip()
+        email_clean = (email or "").strip().lower()
+        name_clean = (name or "").strip()
+        phone_clean = re.sub(r"[^0-9+\-() ]", "", str(phone or "")).strip()[:30]
 
         if not name_clean:
             return False, "Full Name is required.", None
-        if not email_clean or "@" not in email_clean:
+        if not email_clean or "@" not in email_clean or "." not in email_clean.split("@")[-1]:
             return False, "A valid email address is required.", None
-        if len(password) < 6:
-            return False, "Password must be at least 6 characters.", None
+        if not terms_accepted:
+            return False, "You must accept the Privacy Policy and Terms of Service.", None
+        ok_pw, pw_msg = validate_password_strength(password, min_length=8)
+        if not ok_pw:
+            return False, pw_msg, None
 
         pw_hash = hash_password(password)
+        terms_ts = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
 
         try:
             with self.get_connection() as conn:
@@ -286,14 +257,14 @@ class Database:
 
                 cursor.execute(
                     """
-                    INSERT INTO users (name, email, password_hash, age, experience, goal)
-                    VALUES (?, ?, ?, ?, ?, ?);
+                    INSERT INTO users (name, email, password_hash, age, experience, goal, is_admin, role, phone, terms_accepted_at)
+                    VALUES (?, ?, ?, ?, ?, ?, 0, 'customer', ?, ?);
                     """,
-                    (name_clean, email_clean, pw_hash, age, experience, goal),
+                    (name_clean, email_clean, pw_hash, age, experience, goal, phone_clean, terms_ts),
                 )
                 user_id = cursor.lastrowid
                 cursor.execute(
-                    "SELECT id, name, email, age, experience, goal, is_admin, created_at FROM users WHERE id = ?;",
+                    "SELECT id, name, email, age, experience, goal, phone, is_admin, role, email_verified, is_suspended, totp_enabled, terms_accepted_at, created_at FROM users WHERE id = ?;",
                     (user_id,),
                 )
                 row = cursor.fetchone()
@@ -303,6 +274,47 @@ class Database:
         except Exception as e:
             logger.error(f"Error registering user {email}: {e}")
             return False, "Failed to create account due to database error.", None
+
+    def create_or_promote_admin(
+        self,
+        name: str,
+        email: str,
+        password: str,
+    ) -> Tuple[bool, str, Optional[Dict[str, Any]]]:
+        """Controlled CLI helper to provision or promote an administrator securely."""
+        email_clean = (email or "").strip().lower()
+        name_clean = (name or "").strip() or "Administrator"
+        if not email_clean or "@" not in email_clean:
+            return False, "A valid email address is required.", None
+        ok_pw, pw_msg = validate_password_strength(password, min_length=12)
+        if not ok_pw:
+            return False, pw_msg, None
+        pw_hash = hash_password(password)
+        with self.get_connection() as conn:
+            cur = conn.cursor()
+            cur.execute("SELECT id FROM users WHERE LOWER(email) = ?;", (email_clean,))
+            existing = cur.fetchone()
+            if existing:
+                uid = int(existing["id"])
+                cur.execute(
+                    "UPDATE users SET password_hash = ?, is_admin = 1, role = 'admin', email_verified = 1 WHERE id = ?;",
+                    (pw_hash, uid),
+                )
+            else:
+                cur.execute(
+                    """
+                    INSERT INTO users (name, email, password_hash, age, experience, goal, is_admin, role, email_verified)
+                    VALUES (?, ?, ?, 25, 'Intermediate', 'General Fitness', 1, 'admin', 1);
+                    """,
+                    (name_clean, email_clean, pw_hash),
+                )
+                uid = cur.lastrowid
+            cur.execute(
+                "SELECT id, name, email, role, is_admin, email_verified FROM users WHERE id = ?;",
+                (uid,),
+            )
+            row = cur.fetchone()
+            return True, "Administrator configured.", (dict(row) if row else None)
 
     def authenticate_user(self, email: str, password: str) -> Tuple[bool, str, Optional[Dict[str, Any]]]:
         """
@@ -319,7 +331,7 @@ class Database:
                 cursor = conn.cursor()
                 cursor.execute(
                     """
-                    SELECT id, name, email, password_hash, age, experience, goal, is_admin, created_at
+                    SELECT id, name, email, password_hash, age, experience, goal, is_admin, role, email_verified, is_suspended, suspended_reason, totp_enabled, totp_secret, created_at
                     FROM users
                     WHERE LOWER(email) = ?;
                     """,
@@ -327,12 +339,16 @@ class Database:
                 )
                 row = cursor.fetchone()
                 if not row:
-                    return False, "No account found with this email address.", None
+                    verify_and_rehash_password(_get_dummy_auth_hash(), password)
+                    return False, "Invalid email or password.", None
+
+                if row["is_suspended"]:
+                    return False, f"Account is suspended: {row['suspended_reason'] or 'Contact administrator.'}", None
 
                 stored_hash = row["password_hash"]
                 is_valid, upgraded_hash = verify_and_rehash_password(stored_hash, password)
                 if not is_valid:
-                    return False, "Incorrect password. Please try again.", None
+                    return False, "Invalid email or password.", None
 
                 # Transparent upgrade of legacy hash to Argon2id
                 if upgraded_hash:
@@ -347,6 +363,7 @@ class Database:
 
                 user_dict = dict(row)
                 del user_dict["password_hash"]
+                user_dict.pop("totp_secret", None)
                 return True, f"Welcome back, {user_dict['name']}!", user_dict
         except Exception as e:
             logger.error(f"Authentication error for {email}: {e}")
@@ -358,7 +375,7 @@ class Database:
             cursor = conn.cursor()
             cursor.execute(
                 """
-                SELECT id, name, email, age, experience, goal, is_admin, avatar_url, google_id, auth_provider, created_at 
+                SELECT id, name, email, age, experience, goal, is_admin, role, email_verified, is_suspended, totp_enabled, avatar_url, google_id, auth_provider, created_at 
                 FROM users WHERE id = ?;
                 """,
                 (user_id,),
@@ -372,7 +389,7 @@ class Database:
             cursor = conn.cursor()
             cursor.execute(
                 """
-                SELECT id, name, email, age, experience, goal, is_admin, avatar_url, google_id, auth_provider, created_at 
+                SELECT id, name, email, age, experience, goal, is_admin, role, email_verified, is_suspended, totp_enabled, avatar_url, google_id, auth_provider, created_at 
                 FROM users WHERE LOWER(email) = ?;
                 """,
                 (email.strip().lower(),),
@@ -497,15 +514,18 @@ class Database:
             fields.append("goal = ?")
             params.append(goal)
 
-        if not fields:
-            return True
-
-        params.append(user_id)
-        query = f"UPDATE users SET {', '.join(fields)} WHERE id = ?;"
-
         with self.get_connection() as conn:
             cursor = conn.cursor()
-            cursor.execute(query, tuple(params))
+            cursor.execute(
+                """
+                UPDATE users
+                SET name = COALESCE(?, name),
+                    experience = COALESCE(?, experience),
+                    goal = COALESCE(?, goal)
+                WHERE id = ?;
+                """,
+                (name, experience, goal, user_id),
+            )
             return cursor.rowcount > 0
 
     def create_user(
@@ -524,7 +544,7 @@ class Database:
         """Helper to create or register a user and return their integer ID (supports all calling conventions)."""
         clean_name = str(name).strip()
         user_email = email
-        user_pw = password or "password123"
+        user_pw = password or secrets.token_urlsafe(18) + "9A"
         user_age = age
         user_exp = difficulty or experience or "Beginner"
         user_goal = goal or "General Fitness"
@@ -654,8 +674,10 @@ class Database:
                         INSERT OR IGNORE INTO poses (
                             id, name, sanskrit_name, category, difficulty, goal,
                             description, benefits, instructions, precautions,
-                            image_path, figure_path, hold_duration, is_custom
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0);
+                            image_path, figure_path, target_muscles, breathing_instructions,
+                            common_mistakes, contraindications, beginner_modifications,
+                            advanced_variations, hold_duration, is_custom
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0);
                         """,
                         (
                             p.get("id"),
@@ -670,17 +692,37 @@ class Database:
                             p.get("precautions"),
                             img_path,
                             fig_path,
+                            json.dumps(p.get("target_muscles", [])),
+                            p.get("breathing_instructions", ""),
+                            json.dumps(p.get("common_mistakes", [])),
+                            p.get("contraindications", ""),
+                            p.get("beginner_modifications", ""),
+                            p.get("advanced_variations", ""),
                             p.get("hold_duration", 20),
                         ),
                     )
-                    # Update existing poses to ensure figure_path and image_path are populated
+                    # Update existing poses with enriched educational metadata and figure_path
                     cursor.execute(
                         """
                         UPDATE poses 
-                        SET figure_path = ?, image_path = ?
+                        SET figure_path = ?, image_path = ?,
+                            target_muscles = ?, breathing_instructions = ?,
+                            common_mistakes = ?, contraindications = ?,
+                            beginner_modifications = ?, advanced_variations = ?
                         WHERE id = ? OR LOWER(name) = LOWER(?);
                         """,
-                        (fig_path, img_path, p.get("id"), p.get("name")),
+                        (
+                            fig_path,
+                            img_path,
+                            json.dumps(p.get("target_muscles", [])),
+                            p.get("breathing_instructions", ""),
+                            json.dumps(p.get("common_mistakes", [])),
+                            p.get("contraindications", ""),
+                            p.get("beginner_modifications", ""),
+                            p.get("advanced_variations", ""),
+                            p.get("id"),
+                            p.get("name"),
+                        ),
                     )
                     pose_id = p.get("id")
 
@@ -729,7 +771,23 @@ class Database:
                     cursor.execute("SELECT id FROM poses WHERE name = ?;", (pose_name,))
                     existing = cursor.fetchone()
                     if existing:
-                        cursor.execute("UPDATE poses SET figure_path = ? WHERE id = ?;", (fig_path, existing["id"]))
+                        cursor.execute(
+                            """
+                            UPDATE poses SET figure_path = ?, target_muscles = ?, breathing_instructions = ?,
+                                common_mistakes = ?, contraindications = ?, beginner_modifications = ?, advanced_variations = ?
+                            WHERE id = ?;
+                            """,
+                            (
+                                fig_path,
+                                json.dumps(step.get("target_muscles", [])),
+                                step.get("breathing_instructions", ""),
+                                json.dumps(step.get("common_mistakes", [])),
+                                step.get("contraindications", ""),
+                                step.get("beginner_modifications", ""),
+                                step.get("advanced_variations", ""),
+                                existing["id"],
+                            ),
+                        )
                         continue
 
                     cursor.execute(
@@ -779,6 +837,37 @@ class Database:
         except Exception as e:
             logger.error(f"Failed to seed Surya Namaskar poses: {e}")
 
+    def sync_pose_photo_paths(self) -> None:
+        """Populates verified WebP reference photo paths from pose_asset_manifest.json on fresh DB bootstrap."""
+        try:
+            manifest_path = settings.BASE_DIR / "data" / "pose_asset_manifest.json"
+            if not manifest_path.exists():
+                return
+            with open(manifest_path, "r", encoding="utf-8") as f:
+                manifest = json.load(f)
+            assets = manifest.get("assets", [])
+            if not assets:
+                return
+            with self.get_connection() as conn:
+                cursor = conn.cursor()
+                for entry in assets:
+                    pose_id = entry.get("pose_id")
+                    name = entry.get("name")
+                    webp_path = entry.get("required_filename_webp")
+                    if not webp_path:
+                        continue
+                    cursor.execute(
+                        """
+                        UPDATE poses
+                        SET photo_webp_path = ?
+                        WHERE (id = ? OR LOWER(name) = LOWER(?))
+                          AND (photo_webp_path IS NULL OR photo_webp_path = '');
+                        """,
+                        (webp_path, pose_id, name),
+                    )
+        except Exception as e:
+            logger.warning(f"Could not sync pose WebP paths from manifest: {e}")
+
     def get_all_poses(self) -> List[Dict[str, Any]]:
         """Retrieves all yoga poses with attached rules and figure paths."""
         with self.get_connection() as conn:
@@ -806,14 +895,12 @@ class Database:
             for r in rows:
                 p_dict = dict(r)
                 p_dict["rules"] = rules_by_pose.get(p_dict["id"], [])
-                try:
-                    p_dict["benefits"] = json.loads(p_dict["benefits"]) if p_dict["benefits"] else []
-                except Exception:
-                    pass
-                try:
-                    p_dict["instructions"] = json.loads(p_dict["instructions"]) if p_dict["instructions"] else []
-                except Exception:
-                    pass
+                for json_col in ("benefits", "instructions", "target_muscles", "common_mistakes"):
+                    try:
+                        p_dict[json_col] = json.loads(p_dict[json_col]) if p_dict.get(json_col) else []
+                    except Exception:
+                        if json_col not in p_dict or p_dict[json_col] is None:
+                            p_dict[json_col] = []
 
                 # Guarantee figure_path exists
                 if not p_dict.get("figure_path"):
@@ -842,14 +929,12 @@ class Database:
             pose_dict = dict(row)
             cursor.execute("SELECT joint_name, target_angle, min_angle, max_angle, tolerance, weight, feedback_message FROM pose_rules WHERE pose_id = ?;", (pose_id,))
             pose_dict["rules"] = [dict(r) for r in cursor.fetchall()]
-            try:
-                pose_dict["benefits"] = json.loads(pose_dict["benefits"]) if pose_dict["benefits"] else []
-            except Exception:
-                pass
-            try:
-                pose_dict["instructions"] = json.loads(pose_dict["instructions"]) if pose_dict["instructions"] else []
-            except Exception:
-                pass
+            for json_col in ("benefits", "instructions", "target_muscles", "common_mistakes"):
+                try:
+                    pose_dict[json_col] = json.loads(pose_dict[json_col]) if pose_dict.get(json_col) else []
+                except Exception:
+                    if json_col not in pose_dict or pose_dict[json_col] is None:
+                        pose_dict[json_col] = []
 
             if not pose_dict.get("figure_path"):
                 slug = pose_dict.get("name", "").lower().replace(" ", "_").replace("step_", "surya_")
@@ -1009,6 +1094,16 @@ class Database:
                         (session_id, fb.get("body_part", "general"), fb.get("message", ""), float(fb.get("accuracy", average_score))),
                     )
 
+            today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+            self._upsert_daily_activity_conn(
+                conn,
+                user_id=user_id,
+                activity_date=today,
+                add_minutes=max(0.1, round(duration / 60.0, 2)),
+                accuracy=float(average_score),
+                increment_session=True,
+            )
+
             logger.info(f"Practice session recorded. ID: {session_id}, Avg Score: {average_score:.1f}%")
             return session_id
 
@@ -1147,11 +1242,21 @@ class Database:
             row = cursor.fetchone()
             if row:
                 return dict(row)
-            # Seed default preferences row
+            if not user:
+                return default_pref
+            # Seed default preferences row for valid existing users
             cursor.execute(
                 """
-                INSERT OR REPLACE INTO user_preferences (user_id, goal, level, duration_minutes, focus_area, voice_enabled, voice_speed, onboarding_completed)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+                INSERT INTO user_preferences (user_id, goal, level, duration_minutes, focus_area, voice_enabled, voice_speed, onboarding_completed)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(user_id) DO UPDATE SET
+                    goal = excluded.goal,
+                    level = excluded.level,
+                    duration_minutes = excluded.duration_minutes,
+                    focus_area = excluded.focus_area,
+                    voice_enabled = excluded.voice_enabled,
+                    voice_speed = excluded.voice_speed,
+                    onboarding_completed = excluded.onboarding_completed;
                 """,
                 (
                     user_id,
@@ -1191,8 +1296,17 @@ class Database:
             cursor = conn.cursor()
             cursor.execute(
                 """
-                INSERT OR REPLACE INTO user_preferences (user_id, goal, level, duration_minutes, focus_area, voice_enabled, voice_speed, onboarding_completed, updated_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP);
+                INSERT INTO user_preferences (user_id, goal, level, duration_minutes, focus_area, voice_enabled, voice_speed, onboarding_completed, updated_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+                ON CONFLICT(user_id) DO UPDATE SET
+                    goal = excluded.goal,
+                    level = excluded.level,
+                    duration_minutes = excluded.duration_minutes,
+                    focus_area = excluded.focus_area,
+                    voice_enabled = excluded.voice_enabled,
+                    voice_speed = excluded.voice_speed,
+                    onboarding_completed = excluded.onboarding_completed,
+                    updated_at = CURRENT_TIMESTAMP;
                 """,
                 (user_id, new_goal, new_level, new_dur, new_focus, new_voice, new_speed, new_onboard),
             )
@@ -1218,8 +1332,14 @@ class Database:
             cursor = conn.cursor()
             cursor.execute(
                 """
-                INSERT OR REPLACE INTO session_plans (id, user_id, level, goal, duration_minutes, focus, plan_json)
-                VALUES (?, ?, ?, ?, ?, ?, ?);
+                INSERT INTO session_plans (id, user_id, level, goal, duration_minutes, focus, plan_json)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(id) DO UPDATE SET
+                    level = excluded.level,
+                    goal = excluded.goal,
+                    duration_minutes = excluded.duration_minutes,
+                    focus = excluded.focus,
+                    plan_json = excluded.plan_json;
                 """,
                 (
                     plan_id,
@@ -1367,16 +1487,17 @@ class Database:
                 (user_id,)
             )
 
+            end_dt = (datetime.now(timezone.utc).replace(tzinfo=None) + timedelta(days=int(duration_days))).strftime("%Y-%m-%d %H:%M:%S")
             cursor.execute(
-                f"""
+                """
                 INSERT INTO subscriptions (
                     user_id, plan, status, provider, 
                     provider_customer_id, provider_subscription_id, 
                     start_date, end_date
                 )
-                VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, datetime('now', '+{int(duration_days)} days'));
+                VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, ?);
                 """,
-                (user_id, plan, status, provider, provider_customer_id, provider_subscription_id)
+                (user_id, plan, status, provider, provider_customer_id, provider_subscription_id, end_dt)
             )
             return cursor.lastrowid
 

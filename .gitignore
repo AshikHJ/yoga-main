@@ -26,9 +26,12 @@ ENV/
 env.bak/
 venv.bak/
 
-# SQLite database
+# SQLite database & local backups
+*.db
+*.db.bak
 *.db-journal
 *.db-wal
+database/backups/
 
 # IDE files
 .vscode/
@@ -50,3 +53,14 @@ tmp_chrome/
 
 # Environment secrets
 .env
+
+# Private databases and credentials
+.env
+.env.*
+!.env.example
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite3-*
+*.sqlite-*

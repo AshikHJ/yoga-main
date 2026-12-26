@@ -262,20 +262,35 @@ class TestKikiAICompanion:
         assert "tolerance" in rule0
 
     def test_kiki_chat_api_endpoint(self, client):
-        resp = client.post(
-            "/api/kiki/chat",
-            data=json.dumps({
-                "user_id": 1,
-                "message": "Can you give me a gentle alignment tip for Tadasana?",
-            }),
-            content_type="application/json",
+        import secrets
+        email = f"kikichat_{secrets.token_hex(4)}@ki-test.local"
+        ok, _, u = db.register_user(
+            name="Kiki Chat User",
+            email=email,
+            password="StrongKikiPass!99",
+            terms_accepted=True,
         )
-        assert resp.status_code == 200
-        data = resp.get_json()
-        assert data["status"] == "success"
-        assert "reply" in data
-        assert len(data["reply"]) > 10
-        assert data["kiki_state"] in [s.value for s in KikiCharacterState]
+        assert ok and u is not None
+        uid = u["id"]
+        with client.session_transaction() as sess:
+            sess["user_id"] = uid
+        try:
+            resp = client.post(
+                "/api/kiki/chat",
+                data=json.dumps({
+                    "user_id": uid,
+                    "message": "Can you give me a gentle alignment tip for Tadasana?",
+                }),
+                content_type="application/json",
+            )
+            assert resp.status_code == 200
+            data = resp.get_json()
+            assert data["status"] == "success"
+            assert "reply" in data
+            assert len(data["reply"]) > 10
+            assert data["kiki_state"] in [s.value for s in KikiCharacterState]
+        finally:
+            db.delete_user_account(uid)
 
     def test_kiki_state_endpoint(self, client):
         resp = client.get("/api/kiki/state?user_id=1")

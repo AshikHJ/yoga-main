@@ -1,0 +1,61 @@
+{
+  "bundle_sizes_kb": {
+    "templates/index.html": 274.42,
+    "static/css/style.css": 11.42,
+    "static/css/production.css": 11.63,
+    "static/js/production_app.js": 48.1,
+    "templates/admin.html": 71.26,
+    "static/js/admin_production.js": 16.05,
+    "total_kb": 432.88
+  },
+  "api_latencies_ms": {
+    "/": {
+      "status": 200,
+      "avg_ms": 11.1,
+      "max_ms": 49.12
+    },
+    "/healthz": {
+      "status": 200,
+      "avg_ms": 2.62,
+      "max_ms": 2.94
+    },
+    "/api/poses": {
+      "status": 200,
+      "avg_ms": 12.06,
+      "max_ms": 12.34
+    },
+    "/api/surya": {
+      "status": 200,
+      "avg_ms": 9.01,
+      "max_ms": 9.26
+    },
+    "/api/teachers": {
+      "status": 200,
+      "avg_ms": 70.15,
+      "max_ms": 329.69
+    },
+    "/api/kiki/status": {
+      "status": 200,
+      "avg_ms": 2.92,
+      "max_ms": 3.03
+    }
+  },
+  "db_get_all_poses_avg_ms": 3.72,
+  "cv_benchmark": {
+    "dataset_size": 33,
+    "tp": 18,
+    "fp": 0,
+    "tn": 15,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "false_positive_rate": 0.0,
+    "mean_joint_angle_mae_deg": 7.29,
+    "avg_inference_latency_ms": 2.148,
+    "note": "Evaluated on synthetic labeled multi-condition skeletal geometry (NOT live camera video)."
+  },
+  "python_traced_memory_mb": {
+    "current_mb": 3.49,
+    "peak_mb": 5.05
+  }
+}

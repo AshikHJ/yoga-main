@@ -180,16 +180,34 @@ class TestCoachAPIEndpoints:
 
     @pytest.fixture
     def client(self):
+        import secrets
+        from web_app import db
         app.config["TESTING"] = True
+        email = f"coachep_{secrets.token_hex(4)}@ki-test.local"
+        ok, _, u = db.register_user(
+            name="Coach Ep User",
+            email=email,
+            password="StrongCoachUser!99",
+            terms_accepted=True,
+        )
+        assert ok and u is not None
+        uid = u["id"]
         with app.test_client() as client:
-            yield client
+            with client.session_transaction() as sess:
+                sess["user_id"] = uid
+            client.test_uid = uid
+            try:
+                yield client
+            finally:
+                db.delete_user_account(uid)
 
     def test_user_preferences_get_and_post(self, client):
+        uid = client.test_uid
         # Update preferences
         resp = client.post(
             "/api/user/preferences",
             json={
-                "user_id": 1,
+                "user_id": uid,
                 "goal": "Flexibility",
                 "level": "Intermediate",
                 "duration_minutes": 25,
@@ -205,7 +223,7 @@ class TestCoachAPIEndpoints:
         assert data["preferences"]["goal"] == "Flexibility"
 
         # Read back
-        get_resp = client.get("/api/user/preferences/1")
+        get_resp = client.get(f"/api/user/preferences/{uid}")
         assert get_resp.status_code == 200
         get_data = json.loads(get_resp.data)
         assert get_data["preferences"]["level"] == "Intermediate"
@@ -214,7 +232,7 @@ class TestCoachAPIEndpoints:
         resp = client.post(
             "/api/coach/message",
             json={
-                "user_id": 1,
+                "user_id": client.test_uid,
                 "message": "My knee hurts during this stretch",
                 "context": {"current_pose_name": "Warrior II"},
             },
@@ -226,10 +244,11 @@ class TestCoachAPIEndpoints:
         assert data["coach"]["action"] == "PAUSE_AND_REST"
 
     def test_session_start_and_complete(self, client):
+        uid = client.test_uid
         start_resp = client.post(
             "/api/session/start",
             json={
-                "user_id": 1,
+                "user_id": uid,
                 "duration": 20,
                 "goal": "Mobility",
                 "level": "Beginner",
@@ -246,7 +265,7 @@ class TestCoachAPIEndpoints:
         complete_resp = client.post(
             "/api/session/complete",
             json={
-                "user_id": 1,
+                "user_id": uid,
                 "session_plan_id": session_id,
                 "total_duration_seconds": 1200,
                 "average_accuracy": 91.5,

@@ -161,7 +161,6 @@ class LoginView(QWidget):
 
         self.txt_email = QLineEdit()
         self.txt_email.setPlaceholderText("name@example.com")
-        self.txt_email.setText("abhilash@ki.ai")
         self.txt_email.setFixedHeight(38)
         self.txt_email.setStyleSheet("""
             QLineEdit {
@@ -188,7 +187,6 @@ class LoginView(QWidget):
 
         self.txt_password = QLineEdit()
         self.txt_password.setPlaceholderText("Enter password")
-        self.txt_password.setText("password123")
         self.txt_password.setEchoMode(QLineEdit.Password)
         self.txt_password.setFixedHeight(38)
         self.txt_password.setStyleSheet("""
@@ -206,8 +204,8 @@ class LoginView(QWidget):
         """)
         pass_row.addWidget(self.txt_password, stretch=1)
 
-        self.btn_toggle_pass = QPushButton("👁️")
-        self.btn_toggle_pass.setFixedSize(38, 38)
+        self.btn_toggle_pass = QPushButton("Show")
+        self.btn_toggle_pass.setFixedSize(56, 38)
         self.btn_toggle_pass.setToolTip("Show/Hide password")
         self.btn_toggle_pass.setStyleSheet("""
             QPushButton {
@@ -229,7 +227,7 @@ class LoginView(QWidget):
         opts_row.setContentsMargins(0, 2, 0, 4)
 
         self.chk_remember = QCheckBox("Remember me")
-        self.chk_remember.setChecked(True)
+        self.chk_remember.setChecked(False)
         self.chk_remember.setStyleSheet("color: #94A3B8; font-size: 12px;")
         opts_row.addWidget(self.chk_remember)
 
@@ -321,19 +319,19 @@ class LoginView(QWidget):
         self.password_visible = not self.password_visible
         if self.password_visible:
             self.txt_password.setEchoMode(QLineEdit.Normal)
-            self.btn_toggle_pass.setText("🔒")
+            self.btn_toggle_pass.setText("Hide")
         else:
             self.txt_password.setEchoMode(QLineEdit.Password)
-            self.btn_toggle_pass.setText("👁️")
+            self.btn_toggle_pass.setText("Show")
 
     def _on_forgot_password(self) -> None:
         dialog = ForgotPasswordDialog(self.db, parent=self)
         dialog.exec()
 
     def _on_google_signin(self) -> None:
-        """Demo Google sign-in workflow."""
-        user = self.db.get_user_by_id(1) or {"id": 1, "name": "Abhilash", "email": "abhilash@ki.ai", "goal": "General Fitness"}
-        self.login_successful.emit(user)
+        """Instructs desktop user to use Google Sign-In in the browser."""
+        self.lbl_error.setText("Use Google Sign-In in the web application at http://localhost:8080.")
+        self.lbl_error.setVisible(True)
 
     def _on_login_clicked(self) -> None:
         email = self.txt_email.text().strip()
@@ -349,18 +347,10 @@ class LoginView(QWidget):
             self.lbl_error.setVisible(True)
             return
 
-        user = self.db.authenticate_user(email, password)
-        if user:
+        ok, msg, user = self.db.authenticate_user(email, password)
+        if ok and user:
             self.lbl_error.setVisible(False)
             self.login_successful.emit(user)
         else:
-            # Fallback for demo or invalid credentials
-            all_users = self.db.get_all_users()
-            if not all_users:
-                # Seed demo user
-                uid = self.db.create_user("Abhilash", email, password)
-                demo_user = self.db.get_user_by_id(uid)
-                self.login_successful.emit(demo_user)
-            else:
-                self.lbl_error.setText("Invalid email or password. Please try again.")
-                self.lbl_error.setVisible(True)
+            self.lbl_error.setText(msg or "Invalid email or password. Please try again.")
+            self.lbl_error.setVisible(True)

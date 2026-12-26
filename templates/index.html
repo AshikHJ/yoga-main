@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <meta name="google-site-verification" content="_GMsscRAjpaA6wusaMxqLNDPej9T-8DvueHJPe-g8xo" />
   <title>KI.AI — Personal AI Yoga Teacher | Posture Intelligence</title>
   <meta name="theme-color" content="#171619">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13,10 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js" crossorigin="anonymous"></script>
-  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <script src="/static/js/icons.js"></script>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
   <style>
 /* ============================================================
@@ -1404,6 +1402,7 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
 }
 
   </style>
+  <link rel="stylesheet" href="/static/css/production.css">
 </head>
 <body>
 <a class="ki-skip-link" href="#main-container" style="position:absolute;left:16px;top:-60px;z-index:1000;background:#F277B5;color:#171619;padding:10px 18px;border-radius:9999px;font-size:13px;font-weight:700;text-decoration:none;">Skip to main content</a>
@@ -1423,29 +1422,36 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
       </div>
     </div>
     <nav class="desktop-nav-links" aria-label="Primary">
-      <button id="nav-btn-home" class="active" onclick="switchView('home')">Home</button>
+      <button id="nav-btn-home" class="active" onclick="switchView('home')">Overview</button>
       <button id="nav-btn-practice" onclick="openPracticeIntro()">Practice</button>
-      <button id="nav-btn-library" onclick="switchView('library')">Pose Library</button>
+      <button id="nav-btn-library" onclick="switchView('library')">Explore</button>
       <button id="nav-btn-programs" onclick="switchView('programs')">Programs</button>
       <button id="nav-btn-progress" onclick="switchView('progress')">Progress</button>
+      <button id="nav-btn-teachers" onclick="switchView('teachers')">Teachers</button>
+      <button id="nav-btn-messages" onclick="switchView('messages')">Messages<span id="nav-msg-unread" class="nav-badge-count" style="display:none;">0</span></button>
     </nav>
     <div class="nav-actions">
-      <div class="user-status-pill" title="Account">
+      <button id="btn-theme-toggle" class="btn btn-secondary btn-icon-only" onclick="toggleAppTheme()" title="Toggle light or dark theme" aria-label="Toggle theme"><svg class="ki-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
+      <button id="btn-nav-prefs" class="btn btn-secondary btn-icon-only" onclick="switchView('profile')" title="Account, Privacy &amp; Preferences" aria-label="Settings"><svg class="ki-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="4" y1="21" y2="14"/><line x1="4" x2="4" y1="10" y2="3"/><line x1="12" x2="12" y1="21" y2="12"/><line x1="12" x2="12" y1="8" y2="3"/><line x1="20" x2="20" y1="21" y2="16"/><line x1="20" x2="20" y1="12" y2="3"/><line x1="2" x2="6" y1="14" y2="14"/><line x1="10" x2="14" y1="8" y2="8"/><line x1="18" x2="22" y1="16" y2="16"/></svg></button>
+      <div class="user-status-pill" title="Account" onclick="switchView('profile')" style="cursor:pointer;">
         <span id="nav-user-name">Guest</span>
       </div>
       <button id="btn-nav-auth" class="btn btn-teal" style="padding:8px 16px;min-height:40px;font-size:12.5px;" onclick="Auth.open()" title="Sign in to KI.AI">Sign in</button>
       <button id="btn-nav-logout" class="btn btn-secondary" style="display:none;padding:8px 14px;min-height:40px;font-size:12.5px;" onclick="Auth.logout()" title="Sign out">Sign out</button>
-      <button class="btn btn-secondary" style="padding:8px 14px;min-height:40px;font-size:12.5px;" onclick="openPreferencesModal()" title="Practice preferences">⚙ Preferences</button>
-      <button class="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Toggle navigation">☰</button>
+      <button class="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Toggle navigation"><svg class="ki-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg></button>
     </div>
   </div>
   <div id="mobile-drawer">
-    <button onclick="switchView('home'); toggleMobileMenu();">Home</button>
+    <button onclick="switchView('home'); toggleMobileMenu();">Overview</button>
     <button onclick="openPracticeIntro(); toggleMobileMenu();">Practice Studio</button>
-    <button onclick="switchView('library'); toggleMobileMenu();">Pose Library</button>
+    <button onclick="switchView('library'); toggleMobileMenu();">Explore Poses</button>
     <button onclick="switchView('programs'); toggleMobileMenu();">Programs</button>
     <button onclick="switchView('progress'); toggleMobileMenu();">Progress</button>
-    <button onclick="openPreferencesModal(); toggleMobileMenu();">Practice Preferences</button>
+    <button onclick="switchView('teachers'); toggleMobileMenu();">Yoga Teachers</button>
+    <button onclick="switchView('messages'); toggleMobileMenu();">Messages</button>
+    <button onclick="switchView('teacher-dashboard'); toggleMobileMenu();">Teacher Studio</button>
+    <button onclick="switchView('profile'); toggleMobileMenu();">Settings &amp; Security</button>
+    <button onclick="openPreferencesModal(); toggleMobileMenu();">Session Preferences</button>
     <button id="drawer-auth-btn" onclick="Auth.open(); toggleMobileMenu();">Sign in</button>
     <button id="drawer-logout-btn" style="display:none;" onclick="Auth.logout(); toggleMobileMenu();">Sign out</button>
   </div>
@@ -1493,42 +1499,66 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
         <form id="form-login" novalidate onsubmit="return Auth.submitLogin(event)">
           <div class="auth-field">
             <label for="login-email">Email address</label>
-            <input type="email" id="login-email" name="email" autocomplete="email" placeholder="you@example.com" required aria-describedby="login-email-err">
+            <input type="email" id="login-email" name="email" value="" autocomplete="username" placeholder="you@example.com" required aria-describedby="login-email-err">
             <div class="field-error" id="login-email-err" hidden></div>
           </div>
           <div class="auth-field">
             <label for="login-password">Password</label>
             <div class="password-wrap">
-              <input type="password" id="login-password" name="password" autocomplete="current-password" placeholder="Your password" required aria-describedby="login-password-err">
+              <input type="password" id="login-password" name="password" value="" autocomplete="current-password" placeholder="Enter your password" required aria-describedby="login-password-err">
               <button type="button" class="password-toggle" onclick="Auth.togglePassword('login-password', this)" aria-label="Show password">SHOW</button>
             </div>
             <div class="field-error" id="login-password-err" hidden></div>
           </div>
+          <div id="login-2fa-wrap" class="auth-field" hidden>
+            <label for="login-totp">2FA Authenticator or Backup Code</label>
+            <input type="text" id="login-totp" name="totp_code" value="" placeholder="6-digit code or XXXX-XXXX" autocomplete="one-time-code">
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0 16px;font-size:13px;gap:8px;flex-wrap:wrap;">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--muted);">
+              <input type="checkbox" id="login-remember" style="width:16px;height:16px;accent-color:var(--pink);"> Remember me (30 days)
+            </label>
+            <button type="button" onclick="openForgotPasswordModal()" style="background:none;border:none;color:var(--pink-light);font-weight:600;cursor:pointer;font-size:12.5px;">Forgot password?</button>
+          </div>
           <button type="submit" id="btn-login-submit" class="btn btn-terracotta" style="width:100%;">SIGN IN →</button>
+          <div style="margin-top:14px;text-align:center;font-size:13px;color:var(--muted);">
+            New to KI.AI? <button type="button" onclick="Auth.setMode('register')" style="background:none;border:none;color:var(--pink-light);font-weight:700;cursor:pointer;font-size:13px;text-decoration:underline;">Create an account</button>
+          </div>
         </form>
 
         <form id="form-register" novalidate onsubmit="return Auth.submitRegister(event)" hidden>
           <div class="auth-field">
             <label for="reg-name">Full name</label>
-            <input type="text" id="reg-name" name="name" autocomplete="name" placeholder="Your name" required aria-describedby="reg-name-err">
+            <input type="text" id="reg-name" name="name" value="" autocomplete="name" placeholder="Your full name" required aria-describedby="reg-name-err">
             <div class="field-error" id="reg-name-err" hidden></div>
           </div>
-          <div class="auth-field">
-            <label for="reg-email">Email address</label>
-            <input type="email" id="reg-email" name="email" autocomplete="email" placeholder="you@example.com" required aria-describedby="reg-email-err">
-            <div class="field-error" id="reg-email-err" hidden></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div class="auth-field">
+              <label for="reg-email">Email address</label>
+              <input type="email" id="reg-email" name="email" value="" autocomplete="email" placeholder="you@example.com" required aria-describedby="reg-email-err">
+              <div class="field-error" id="reg-email-err" hidden></div>
+            </div>
+            <div class="auth-field">
+              <label for="reg-phone">Phone <span style="color:var(--dim);font-weight:500;">(optional)</span></label>
+              <input type="tel" id="reg-phone" name="phone" value="" autocomplete="tel" placeholder="+91 98765 43210" aria-describedby="reg-phone-err">
+              <div class="field-error" id="reg-phone-err" hidden></div>
+            </div>
           </div>
           <div class="auth-field">
-            <label for="reg-password">Password <span style="color:var(--dim);font-weight:500;">(min. 6 characters)</span></label>
+            <label for="reg-password">Password <span style="color:var(--dim);font-weight:500;">(8+ chars, letters &amp; digits)</span></label>
             <div class="password-wrap">
-              <input type="password" id="reg-password" name="password" autocomplete="new-password" placeholder="Create a password" required aria-describedby="reg-password-err">
+              <input type="password" id="reg-password" name="password" value="" autocomplete="new-password" placeholder="Create a strong password" required aria-describedby="reg-password-err" oninput="Auth.updateStrength(this.value)">
               <button type="button" class="password-toggle" onclick="Auth.togglePassword('reg-password', this)" aria-label="Show password">SHOW</button>
             </div>
+            <div id="reg-pw-strength" style="font-size:11.5px;color:var(--dim);margin-top:4px;min-height:16px;"></div>
             <div class="field-error" id="reg-password-err" hidden></div>
           </div>
           <div class="auth-field">
             <label for="reg-password2">Confirm password</label>
-            <input type="password" id="reg-password2" name="password2" autocomplete="new-password" placeholder="Repeat your password" required aria-describedby="reg-password2-err">
+            <div class="password-wrap">
+              <input type="password" id="reg-password2" name="password2" value="" autocomplete="new-password" placeholder="Repeat your password" required aria-describedby="reg-password2-err">
+              <button type="button" class="password-toggle" onclick="Auth.togglePassword('reg-password2', this)" aria-label="Show confirm password">SHOW</button>
+            </div>
             <div class="field-error" id="reg-password2-err" hidden></div>
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
@@ -1550,7 +1580,17 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
               </select>
             </div>
           </div>
+          <div class="auth-field" style="margin-top:4px;">
+            <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:12.5px;color:var(--muted);line-height:1.45;">
+              <input type="checkbox" id="reg-terms" style="width:16px;height:16px;margin-top:2px;accent-color:var(--teal);flex-shrink:0;">
+              <span>I agree to the <button type="button" onclick="openPrivacyTermsModal()" style="background:none;border:none;color:var(--teal);font-weight:700;cursor:pointer;padding:0;font-size:12.5px;text-decoration:underline;">Privacy Policy &amp; Terms of Service</button> (video stays strictly on-device).</span>
+            </label>
+            <div class="field-error" id="reg-terms-err" hidden></div>
+          </div>
           <button type="submit" id="btn-register-submit" class="btn btn-teal" style="width:100%;">CREATE ACCOUNT →</button>
+          <div style="margin-top:14px;text-align:center;font-size:13px;color:var(--muted);">
+            Already have an account? <button type="button" onclick="Auth.setMode('login')" style="background:none;border:none;color:var(--pink-light);font-weight:700;cursor:pointer;font-size:13px;text-decoration:underline;">Sign in</button>
+          </div>
         </form>
         <div class="auth-meta">Protected by server-side sessions. Passwords are never stored in your browser.</div>
       </div>
@@ -1595,106 +1635,64 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
             <img src="/static/images/yoga-hero.png" alt="Adult yoga practitioner holding an elegant standing pose in a dark studio with soft rose-pink lighting" loading="eager" fetchpriority="high" onerror="this.onerror=null;this.src='/assets/images/yoga_hero_modern.png';">
           </div>
           <div class="hero-float-card hero-float-1"><span class="pink-b" id="hero-float-score">78%+</span><b>Alignment threshold</b><span>Valid hold timer engages only on true form</span></div>
-          <div class="hero-float-card hero-float-2"><b>🔒 Private by design</b><span>Camera frames never leave your browser</span></div>
+          <div class="hero-float-card hero-float-2"><b><svg class="ki-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Private by design</b><span>Camera frames stay inside your browser</span></div>
         </div>
       </div>
     </div>
 
-    <!-- ============ 2. EDITORIAL GRID ============ -->
+    <!-- ============ 2. OVERVIEW : TODAY'S SESSION & RECENT SUMMARY ============ -->
+    <div class="overview-summary-grid">
+      <div class="today-practice-card reveal">
+        <div>
+          <div class="meta-label">RECOMMENDED FOR YOU</div>
+          <h2 style="font-size:28px;margin:6px 0;" id="home-today-title">Foundation Alignment &amp; Balance</h2>
+          <div class="today-meta-tags" id="home-today-meta"><span>20 Minutes</span><span>•</span><span id="home-program-name">Beginner Level</span><span>•</span><span>Full Body Awareness</span></div>
+          <div class="today-rationale" id="home-today-desc">Tailored for your General Fitness goal. Builds pelvic stability and mindful breathing fundamentals.</div>
+          <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+            <button class="btn btn-terracotta" onclick="openPracticeIntro()">BEGIN PRACTICE <span class="arrow">→</span></button>
+            <button class="btn btn-secondary" onclick="openPreferencesModal()">Adjust Focus</button>
+          </div>
+        </div>
+        <div style="text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px;">
+          <div class="ai-breath-indicator" style="width:72px;height:72px;border-radius:50%;background:var(--pink-soft);border:1.5px solid var(--pink);display:flex;align-items:center;justify-content:center;color:var(--pink-light);"><svg class="ki-ico" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+          <div style="font-size:11px;font-weight:700;color:var(--pink-light);margin-top:8px;letter-spacing:1.8px;">AI READY</div>
+        </div>
+      </div>
+      <div class="card reveal" style="display:flex;flex-direction:column;justify-content:space-between;gap:16px;">
+        <div>
+          <span class="meta-label">RECENT ACTIVITY</span>
+          <h3 style="font-size:22px;margin:6px 0;">Your Practice Rhythm</h3>
+          <p id="home-progress-empty" style="font-size:13.5px;color:var(--muted);line-height:1.6;">Complete your first camera session to unlock accuracy trends, pose proficiency, and personalized recovery cues.</p>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="btn btn-secondary" style="flex:1;min-height:42px;font-size:12.5px;" onclick="switchView('progress')">View Progress</button>
+          <button class="btn btn-secondary" style="flex:1;min-height:42px;font-size:12.5px;" onclick="switchView('programs')">Programs</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 3. EDITORIAL SHOWCASE ============ -->
     <div class="editorial-section">
       <div class="section-head reveal">
-        <div><span class="meta-label">THE EDITORIAL PRACTICE</span>
-          <h2>An art piece you<br><em>step inside of.</em></h2>
+        <div><span class="meta-label">CURATED STUDIO GUIDES</span>
+          <h2>Form you can<br><em>step inside of.</em></h2>
         </div>
-        <button class="btn btn-secondary" onclick="switchView('library')">VIEW ALL POSES →</button>
+        <button class="btn btn-secondary" onclick="switchView('library')">EXPLORE LIBRARY →</button>
       </div>
       <div class="editorial-grid">
         <div class="ed-panel ed-large reveal">
-          <img src="/static/images/yoga-tree.png" alt="Yoga practitioner holding tree pose, Vrikshasana, in soft dramatic light" loading="lazy" onerror="this.onerror=null;this.src='/assets/images/vrikshasana.png';">
-          <div class="ed-meta"><div><span class="ed-index">01 / THE PRACTICE</span><div class="ed-title">Rooted &amp; Rising</div></div><span class="ed-tag">Vrikshasana</span></div>
+          <img src="/static/images/poses/vrikshasana-tree.webp" alt="Yoga practitioner holding Vrikshasana Tree Pose in studio" loading="lazy" onerror="this.onerror=null;this.src='/assets/pose_figures/vrikshasana.svg';">
+          <div class="ed-meta"><div><span class="ed-index">01 / BALANCE</span><div class="ed-title">Rooted Alignment</div></div><span class="ed-tag">Vrikshasana</span></div>
         </div>
         <div class="ed-panel reveal" style="--reveal-delay:90ms">
-          <img src="/static/images/yoga-warrior.png" alt="Yoga practitioner in Warrior II pose with strong extended arms" loading="lazy" onerror="this.onerror=null;this.src='/assets/images/yoga/virabhadrasana_ii.png';">
-          <div class="ed-meta"><div><span class="ed-index">02 / THE MOVEMENT</span><div class="ed-title">Strength in Stillness</div></div><span class="ed-tag">Warrior II</span></div>
+          <img src="/static/images/poses/virabhadrasana-warrior-ii.webp" alt="Yoga practitioner holding Warrior II pose with level horizontal arms" loading="lazy" onerror="this.onerror=null;this.src='/assets/pose_figures/virabhadrasana_ii.svg';">
+          <div class="ed-meta"><div><span class="ed-index">02 / STRENGTH</span><div class="ed-title">Warrior II</div></div><span class="ed-tag">Virabhadrasana II</span></div>
         </div>
         <div class="ed-panel reveal" style="--reveal-delay:180ms">
-          <img src="/static/images/yoga-balance.png" alt="Yoga practitioner in dancer pose, Natarajasana, demonstrating balance" loading="lazy" onerror="this.onerror=null;this.src='/assets/images/yoga/natarajasana.png';">
-          <div class="ed-meta"><div><span class="ed-index">03 / THE BALANCE</span><div class="ed-title">Grace Under Tension</div></div><span class="ed-tag">Dancer</span></div>
+          <img src="/static/images/poses/trikonasana-triangle.webp" alt="Yoga practitioner performing Trikonasana Triangle Pose" loading="lazy" onerror="this.onerror=null;this.src='/assets/pose_figures/trikonasana.svg';">
+          <div class="ed-meta"><div><span class="ed-index">03 / MOBILITY</span><div class="ed-title">Extended Triangle</div></div><span class="ed-tag">Trikonasana</span></div>
         </div>
       </div>
-    </div>
-
-    <!-- ============ 3. TODAY'S PRACTICE ============ -->
-    <div class="today-practice-card reveal">
-      <div>
-        <div class="meta-label">RECOMMENDED FOR YOU</div>
-        <h2 style="font-size:32px;margin:6px 0;" id="home-today-title">Foundation Alignment &amp; Balance</h2>
-        <div class="today-meta-tags" id="home-today-meta"><span>⏱ 20 Minutes</span><span>•</span><span id="home-program-name">Beginner Level</span><span>•</span><span>Full Body Awareness</span></div>
-        <div class="today-rationale" id="home-today-desc">Tailored for your General Fitness goal. Builds pelvic stability and mindful breathing fundamentals.</div>
-        <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;">
-          <button class="btn btn-terracotta" onclick="openPracticeIntro()">BEGIN TODAY'S PRACTICE <span class="arrow">→</span></button>
-          <button class="btn btn-secondary" onclick="openPreferencesModal()">Adjust Focus</button>
-        </div>
-      </div>
-      <div style="text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;">
-        <div class="ai-breath-indicator" style="width:88px;height:88px;border-radius:50%;background:var(--pink-soft);border:2px solid var(--pink);display:flex;align-items:center;justify-content:center;font-size:38px;">🧘‍♀️</div>
-        <div style="font-size:11.5px;font-weight:700;color:var(--pink-light);margin-top:10px;letter-spacing:2px;">AI READY</div>
-      </div>
-    </div>
-
-    <!-- ============ 4. HOW KI.AI WORKS ============ -->
-    <div class="how-section">
-      <span class="meta-label reveal">HOW KI.AI WORKS</span>
-      <h2 class="how-headline reveal">YOUR BODY. YOUR FLOW.<br><span class="pink-word">YOUR PROGRESS.</span></h2>
-      <div class="how-steps">
-        <div class="how-step reveal"><div class="how-num">01</div><div><h3>Choose your pose</h3><p>Pick any supported pose from the library — or let KI.AI build a full adaptive session around your goal, level and focus area.</p></div><span class="how-cta">Library →</span></div>
-        <div class="how-step reveal"><div class="how-num">02</div><div><h3>Step in front of the camera</h3><p>Position yourself so your full body is visible. All tracking runs on-device with MediaPipe — frames never leave your browser.</p></div><span class="how-cta">Private ✓</span></div>
-        <div class="how-step reveal"><div class="how-num">03</div><div><h3>Receive live posture feedback</h3><p>KI.AI scores every joint angle in real time — RIGHT, ADJUST or WRONG — and speaks corrections until your hold is valid and stable.</p></div><span class="how-cta">≥ 78% ✓</span></div>
-        <div class="how-step reveal"><div class="how-num">04</div><div><h3>Practise &amp; review progress</h3><p>Hold timers advance only on verified form. Every session is saved — revisit accuracy trends and pose proficiency anytime.</p></div><span class="how-cta">Progress →</span></div>
-      </div>
-    </div>
-
-    <!-- ============ 5. POSE COLLECTION ============ -->
-    <div class="collection-section">
-      <div class="section-head reveal">
-        <div><span class="meta-label">THE COLLECTION</span>
-          <h2>Poses that <em>teach back.</em></h2>
-          <p style="color:var(--muted);font-size:14.5px;margin-top:8px;max-width:560px;">Real pose data from the KI.AI engine — with live biomechanical targets. Select any pose to practise it with the camera.</p>
-        </div>
-        <button class="btn btn-secondary" onclick="switchView('library')">OPEN LIBRARY →</button>
-      </div>
-      <div id="home-pose-grid" class="pose-collection-grid">
-        <div class="card ki-skeleton" style="min-height:220px;"></div>
-        <div class="card ki-skeleton" style="min-height:220px;"></div>
-        <div class="card ki-skeleton" style="min-height:220px;"></div>
-      </div>
-    </div>
-
-    <!-- ============ 6. PILLARS ============ -->
-    <div class="pillars-grid">
-      <div class="pillar-card reveal"><div class="pillar-icon">📐</div><div class="pillar-title">Real-Time Alignment</div><div class="pillar-desc">33-landmark biomechanical verification directly in your browser, scored against true pose rules.</div></div>
-      <div class="pillar-card reveal" style="--reveal-delay:90ms"><div class="pillar-icon">🗣️</div><div class="pillar-title">Dynamic Voice Coach</div><div class="pillar-desc">Debounced verbal cues that guide your hold, pause when you drift, and progress exercises automatically.</div></div>
-      <div class="pillar-card reveal" style="--reveal-delay:180ms"><div class="pillar-icon">🔒</div><div class="pillar-title">100% Edge Privacy</div><div class="pillar-desc">Raw camera frames are processed on-device and are never uploaded, recorded, or stored.</div></div>
-    </div>
-
-    <!-- ============ 7. PROGRESS TEASER ============ -->
-    <div class="card reveal" style="margin-top:36px;border-left:3px solid var(--pink);">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;">
-        <div>
-          <div class="meta-label">YOUR JOURNEY</div>
-          <div style="font-size:20px;font-weight:800;">Every hold counts. Watch the trend emerge.</div>
-          <div id="home-progress-empty" style="font-size:13.5px;color:var(--muted);margin-top:4px;">Complete your first camera session to unlock accuracy trends and pose proficiency.</div>
-        </div>
-        <button class="btn btn-secondary" onclick="switchView('progress')">VIEW PROGRESS →</button>
-      </div>
-    </div>
-
-    <!-- ============ 8. CLOSING ============ -->
-    <div class="closing-section reveal">
-      <span class="meta-label">THE INVITATION</span>
-      <h2>FIND YOUR<br><em>FLOW.</em></h2>
-      <p style="color:var(--muted);margin:16px auto 30px;max-width:520px;">The mat is waiting. Your teacher is already watching — kindly, precisely, in real time.</p>
-      <button class="btn btn-terracotta" style="font-size:15px;padding:16px 44px;" onclick="openPracticeIntro()">START PRACTISING →</button>
     </div>
   </section>
 
@@ -1707,7 +1705,7 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
           <h1 style="font-size:32px;margin-top:4px;" id="intro-session-title">Today's Sequence</h1>
           <div style="font-size:14px;color:var(--muted);" id="intro-session-sub">Focus: Balance &amp; Alignment</div>
         </div>
-        <button class="btn btn-secondary" onclick="switchView('home')" style="min-height:40px;padding:6px 16px;">✕ Exit</button>
+        <button class="btn btn-secondary" onclick="switchView('home')" style="min-height:40px;padding:6px 16px;">Exit</button>
       </div>
       <p style="color:var(--muted);font-size:14.5px;margin-bottom:28px;" id="intro-session-overview">KI.AI will guide you step-by-step through each posture. Timers advance only when posture alignment is verified.</p>
       <div id="intro-roadmap-container" style="display:flex;flex-direction:column;gap:12px;"></div>
@@ -1734,7 +1732,7 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
 
           <!-- Camera Inactive / Placeholder Overlay -->
           <div id="camera-placeholder" class="camera-placeholder-overlay" style="display:none;">
-            <div style="font-size:48px;margin-bottom:12px;filter:drop-shadow(0 0 10px #39FF14);">📷</div>
+            <div style="margin-bottom:12px;color:#39FF14;"><svg class="ki-ico" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg></div>
             <div style="font-size:18px;font-weight:800;letter-spacing:1px;color:#fff;margin-bottom:8px;">CAMERA INACTIVE</div>
             <p id="camera-placeholder-msg" style="font-size:13px;color:rgba(255,255,255,0.7);max-width:340px;margin-bottom:20px;line-height:1.5;">Camera is paused or stopped for your privacy.</p>
             <button class="hud-control-btn" style="border-color:#39FF14;color:#39FF14;" onclick="CameraManager.startCamera()">RESUME CAMERA</button>
@@ -1751,7 +1749,7 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
 
           <!-- Vision Diagnostics Box -->
           <div id="vision-debug-box" class="vision-debug-box" style="display:none;">
-            <div class="debug-title"><span>VISION DIAGNOSTICS</span><button onclick="toggleVisionDebug()" style="background:none;border:none;color:#39FF14;cursor:pointer;">✕</button></div>
+            <div class="debug-title"><span>VISION DIAGNOSTICS</span><button onclick="toggleVisionDebug()" aria-label="Close diagnostics" style="background:none;border:none;color:#39FF14;cursor:pointer;display:inline-flex;align-items:center;"><svg class="ki-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
             <div class="dbg-line"><span>MediaPipe:</span> <b id="dbg-mp-state">READY</b></div>
             <div class="dbg-line"><span>Camera:</span> <b id="dbg-cam-res">--</b></div>
             <div class="dbg-line"><span>FPS:</span> <b id="dbg-fps">0</b></div>
@@ -1795,7 +1793,7 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
             <span class="hud-step-tag" id="hud-step-num">SESSION: 01 / 08</span>
           </div>
           <div class="hud-pill hud-stability-pill" id="hud-stability-pill" style="display:none;">
-            <span id="hud-stability-dot">🟡</span>
+            <span id="hud-stability-dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--status-warning);"></span>
             <span id="hud-stability-label">Calibrating</span>
           </div>
           <div class="hud-pill hud-camera-pill" style="display:none;">
@@ -1812,15 +1810,14 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
           <div class="hud-digital-timer" id="fs-timer" title="Remaining hold time">00:20</div>
         </div>
         <div class="hud-controls-cluster">
-          <button id="btn-pause-resume" class="hud-control-btn" onclick="togglePausePractice()" title="Pause or resume the hold timer">⏸ PAUSE</button>
-          <button id="btn-fit" class="hud-control-btn" onclick="toggleCameraFit()" title="Toggle camera fit: contain shows your full body, cover fills the screen">⛶ FIT: FULL BODY</button>
-          <button id="btn-hud-stop-voice" class="hud-control-btn" onclick="window.VoiceManager.toggleMute()" title="Mute/Unmute coach speech">🔈 MUTE</button>
-          <button class="hud-control-btn" onclick="skipCurrentExercise()" title="Skip pose">⏭ SKIP</button>
-          <button class="hud-control-btn hud-control-exit" onclick="exitPracticeStudio()" title="Exit practice to home view">✕ EXIT</button>
-          <!-- Additional controls preserved for compatibility -->
-          <button id="btn-fullscreen" class="hud-control-btn" onclick="togglePracticeFullscreen()" title="Toggle browser fullscreen" style="display:none;">⛶ FULLSCREEN</button>
-          <button id="btn-hud-vision-debug" class="hud-control-btn" onclick="toggleVisionDebug()" title="Toggle vision diagnostics">🔍 DEBUG</button>
-          <button id="btn-hud-stop-camera" style="display:none;" onclick="CameraManager.stopCamera()">🛑 STOP</button>
+          <button id="btn-pause-resume" class="hud-control-btn" onclick="togglePausePractice()" title="Pause or resume the hold timer">PAUSE</button>
+          <button id="btn-fit" class="hud-control-btn" onclick="toggleCameraFit()" title="Toggle camera fit: contain shows your full body, cover fills the screen">FIT: FULL BODY</button>
+          <button id="btn-hud-stop-voice" class="hud-control-btn" onclick="window.VoiceManager.toggleMute()" title="Mute/Unmute coach speech">MUTE</button>
+          <button class="hud-control-btn" onclick="skipCurrentExercise()" title="Skip pose">SKIP</button>
+          <button class="hud-control-btn hud-control-exit" onclick="exitPracticeStudio()" title="Exit practice to home view">EXIT</button>
+          <button id="btn-fullscreen" class="hud-control-btn" onclick="togglePracticeFullscreen()" title="Toggle browser fullscreen" style="display:none;">FULLSCREEN</button>
+          <button id="btn-hud-vision-debug" class="hud-control-btn" onclick="toggleVisionDebug()" title="Toggle vision diagnostics">DETAILS</button>
+          <button id="btn-hud-stop-camera" style="display:none;" onclick="CameraManager.stopCamera()">STOP</button>
         </div>
       </div>
 
@@ -1832,7 +1829,7 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
             <span id="demo-overlay-name-head">ALIGNMENT REFERENCE</span>
           </div>
           <div class="hud-demo-header-actions">
-            <button class="hud-demo-guide-btn" onclick="openPoseDetailsForCurrentStep()" title="Open step-by-step guide">📖 GUIDE</button>
+            <button class="hud-demo-guide-btn" onclick="openPoseDetailsForCurrentStep()" title="Open step-by-step guide">GUIDE</button>
             <button class="hud-demo-toggle-btn" id="btn-ref-min" onclick="toggleRefPanel()" title="Minimize or expand reference">−</button>
           </div>
         </div>
@@ -1852,7 +1849,7 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
             </div>
           </div>
           <div class="hud-demo-breathing">
-            <span class="hud-breath-icon">💨</span>
+            <span class="hud-breath-icon"><svg class="ki-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/></svg></span>
             <span id="demo-breathing-guidance">Inhale deeply through nose, expand ribcage. Maintain soft gaze forward.</span>
           </div>
         </div>
@@ -1868,7 +1865,7 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
           </div>
         </div>
         <div class="hud-posture-badge-wrap">
-          <div id="hud-right-wrong-badge" class="posture-eval-badge badge-waiting" role="status" aria-live="polite">⚪ STEP INTO FRAME</div>
+          <div id="hud-right-wrong-badge" class="posture-eval-badge badge-waiting" role="status" aria-live="polite">STEP INTO FRAME</div>
         </div>
         <div class="hud-coaching-box">
           <div class="hud-coach-label">
@@ -1878,6 +1875,12 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
             </div>
           </div>
           <div id="hud-feedback" class="hud-feedback-body" role="status" aria-live="polite">Step into camera view to begin alignment check.</div>
+          <div class="biometric-readout-row" id="hud-biometric-pills">
+            <span class="biometric-pill" id="hud-sym-pill">Symmetry: --%</span>
+            <span class="biometric-pill" id="hud-bal-pill">Balance: --%</span>
+          </div>
+          <div id="hud-env-warning" style="font-size:11.5px;color:#E8B45A;margin-top:8px;display:none;"></div>
+          <div style="font-size:10.5px;color:rgba(255,255,255,0.55);margin-top:8px;">Visible posture metrics only — not a medical assessment.</div>
         </div>
       </div>
 
@@ -1903,7 +1906,7 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
           <span id="hud-hold-status">Timer advances only when posture ≥ 78% &amp; stable</span>
           <div class="hud-dock-voice-status">
             <span id="hud-voice-pill">IDLE</span>
-            <button id="hud-card-mute-btn" onclick="window.VoiceManager.toggleMute()" title="Mute coach" class="hud-mini-mute-btn">🔈 MUTE</button>
+            <button id="hud-card-mute-btn" onclick="window.VoiceManager.toggleMute()" title="Mute coach" class="hud-mini-mute-btn">MUTE</button>
           </div>
         </div>
       </div>
@@ -1921,7 +1924,7 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
   <!-- ============ SESSION COMPLETE ============ -->
   <section id="view-session-complete" class="view-section">
     <div class="card" style="max-width:680px;margin:0 auto;text-align:center;padding:48px 36px;">
-      <div style="font-size:52px;margin-bottom:12px;">🎉</div>
+      <div style="margin-bottom:14px;color:var(--pink-light);"><svg class="ki-ico" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg></div>
       <h1 style="font-size:36px;">Session Complete</h1>
       <p style="color:var(--muted);font-size:15px;margin-top:4px;">Outstanding dedication. Your body awareness and stability improved today.</p>
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin:32px 0;">
@@ -1954,7 +1957,7 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
             <h2 style="font-size:26px;margin:4px 0;">Foundation</h2>
             <div style="font-size:14px;color:var(--muted);font-style:italic;">Build your body awareness and learn the fundamentals.</div>
             <p style="font-size:14px;color:var(--text);margin:12px 0;max-width:680px;line-height:1.6;">Teaches Tadasana, diaphragmatic breathing, Vrikshasana balance, gentle spinal stretches, and beginner Surya Namaskar.</p>
-            <div style="font-size:12.5px;color:var(--status-success);font-weight:600;">✓ Unlocked • Recommended for your profile</div></div>
+            <div style="font-size:12.5px;color:var(--status-success);font-weight:600;">Unlocked • Recommended for your profile</div></div>
           <button class="btn btn-primary" onclick="startProgramSession('Beginner')">Start Foundation</button>
         </div>
       </div>
@@ -1964,7 +1967,7 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
             <h2 style="font-size:26px;margin:4px 0;">Progress</h2>
             <div style="font-size:14px;color:var(--muted);font-style:italic;">Build strength, flexibility, balance and control.</div>
             <p style="font-size:14px;color:var(--text);margin:12px 0;max-width:680px;line-height:1.6;">Dynamic warrior sequences, Trikonasana, full Surya Namaskar, Adho Mukha Svanasana, and core stabilization routines.</p>
-            <div style="font-size:12.5px;color:var(--muted);">Unlocked for Pro &amp; Foundation graduates</div></div>
+            <div style="font-size:12.5px;color:var(--muted);">Unlocked once Foundation consistency stabilizes</div></div>
           <button class="btn btn-secondary" onclick="startProgramSession('Intermediate')">Start Progress</button>
         </div>
       </div>
@@ -1974,7 +1977,7 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
             <h2 style="font-size:26px;margin:4px 0;">Mastery</h2>
             <div style="font-size:14px;color:var(--muted);font-style:italic;">Precision alignment, breath retention and deep holds.</div>
             <p style="font-size:14px;color:var(--text);margin:12px 0;max-width:680px;line-height:1.6;">Natarajasana (Dancer), advanced backbends, and continuous flow transitions with real-time micro-angle analysis.</p>
-            <div style="font-size:12.5px;color:var(--pink-light);font-weight:600;">👑 Included with KI.AI Pro</div></div>
+            <div style="font-size:12.5px;color:var(--pink-light);font-weight:600;">Included free with your KI.AI account</div></div>
           <button class="btn btn-terracotta" onclick="startProgramSession('Advanced')">Start Mastery</button>
         </div>
       </div>
@@ -1994,7 +1997,7 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
       <div class="timeline-item"><div class="timeline-num">03</div><div><h3 style="font-size:18px;">Unlock programs</h3><p style="color:var(--muted);font-size:14px;">Consistent practice unlocks Progress and Mastery pathways.</p></div></div>
     </div>
     <div id="progress-empty-state" class="empty-state" style="display:none;margin-bottom:24px;">
-      <div class="big">🌱</div>
+      <div style="margin-bottom:12px;color:var(--sage);"><svg class="ki-ico" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
       <div style="font-size:17px;font-weight:800;color:var(--text);">No sessions yet — your timeline starts today.</div>
       <p style="font-size:13.5px;margin:6px 0 18px;">Complete one camera practice and your charts will appear here.</p>
       <button class="btn btn-terracotta" onclick="openPracticeIntro()">START FIRST SESSION →</button>
@@ -2003,16 +2006,76 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
       <div class="card"><h3 style="font-size:18px;margin-bottom:16px;">Daily Accuracy Trend (%)</h3><canvas id="chart-progress" style="max-height:260px;"></canvas></div>
       <div class="card"><h3 style="font-size:18px;margin-bottom:16px;">Pose Proficiency Scores</h3><canvas id="chart-poses" style="max-height:260px;"></canvas></div>
     </div>
+
+    <div id="dash-kpi-grid" class="prod-kpi-row" style="margin-top:24px;"></div>
+
+    <div class="prod-grid-2" style="margin-bottom:24px;">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <h3 style="font-size:18px;">45-Day Consistency Calendar</h3>
+          <div style="display:flex;gap:8px;">
+            <button class="kiki-mini-btn" onclick="exportCustomerRecords('csv')">Export CSV</button>
+            <button class="kiki-mini-btn" onclick="exportCustomerRecords('json')">Export JSON</button>
+          </div>
+        </div>
+        <div id="dash-heatmap" class="heatmap-wrap"></div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:18px;margin-bottom:10px;">Frequent Joint Deviations</h3>
+        <div id="dash-mistakes-list"></div>
+      </div>
+    </div>
+
+    <div class="prod-grid-2" style="margin-bottom:24px;">
+      <div class="card">
+        <h3 style="font-size:18px;margin-bottom:10px;">Personal Goals</h3>
+        <div id="dash-goals-list" style="margin-bottom:12px;"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input id="goal-title-input" class="form-input-prod" style="flex:2;" placeholder="e.g., 5 balanced sessions this week">
+          <input id="goal-target-input" class="form-input-prod" style="width:80px;" type="number" min="1" value="5">
+          <button class="btn btn-secondary" style="min-height:40px;padding:8px 14px;" onclick="createPersonalGoal()">Add Goal</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:18px;margin-bottom:10px;">My Saved &amp; Custom Routines</h3>
+        <div id="dash-routines-list" style="margin-bottom:12px;"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input id="routine-title-input" class="form-input-prod" style="flex:2;" placeholder="New routine title">
+          <input id="routine-duration-input" class="form-input-prod" style="width:90px;" type="number" min="5" max="90" value="20">
+          <button class="btn btn-secondary" style="min-height:40px;padding:8px 14px;" onclick="saveCustomRoutineQuick()">Save Routine</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+      <div><strong>Privacy &amp; Data Control</strong><div style="font-size:12.5px;color:var(--muted);">Export or delete your recorded sessions, goals, and daily activity history anytime.</div></div>
+      <button class="btn btn-secondary" style="border-color:var(--status-error);color:var(--status-error);" onclick="deletePersonalPracticeRecords()">Delete My Practice Records</button>
+    </div>
   </section>
 
-  <!-- ============ LIBRARY ============ -->
+  <!-- ============ EXPLORE (YOGA LIBRARY) ============ -->
   <section id="view-library" class="view-section">
-    <div style="margin-bottom:24px;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;">
+    <div style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;">
       <div><span class="meta-label">BIOMECHANICS INDEX</span>
-        <h1 style="font-size:clamp(30px,4vw,44px);">Pose Library</h1>
-        <p style="color:var(--muted);font-size:15px;margin-top:4px;">Target joint angles, alignment rules, and benefits. Every card practises live.</p>
+        <h1 style="font-size:clamp(28px,4vw,42px);">Explore Yoga Library</h1>
+        <p style="color:var(--muted);font-size:14.5px;margin-top:4px;">Verified anatomical targets, breathing cues, precautions, and guided studio references.</p>
       </div>
-      <input type="text" placeholder="Search poses..." oninput="filterLibrary(this.value)" aria-label="Search poses" style="background:var(--surface-2);border:1px solid var(--border);padding:12px 18px;border-radius:var(--radius-pill);font-size:14px;min-width:240px;color:var(--text);min-height:44px;">
+      <input id="library-search-input" type="text" placeholder="Search poses or Sanskrit..." oninput="applyLibraryFilters()" aria-label="Search poses" style="background:var(--surface-2);border:1px solid var(--border);padding:11px 16px;border-radius:var(--radius-pill);font-size:14px;min-width:220px;color:var(--text);min-height:42px;">
+    </div>
+    <div class="explore-filter-bar" role="group" aria-label="Filter poses by difficulty">
+      <button type="button" class="filter-chip active" data-diff="" onclick="setLibraryDifficulty(this, '')">All Levels</button>
+      <button type="button" class="filter-chip" data-diff="Beginner" onclick="setLibraryDifficulty(this, 'Beginner')">Beginner</button>
+      <button type="button" class="filter-chip" data-diff="Intermediate" onclick="setLibraryDifficulty(this, 'Intermediate')">Intermediate</button>
+      <button type="button" class="filter-chip" data-diff="Advanced" onclick="setLibraryDifficulty(this, 'Advanced')">Advanced</button>
+      <select id="library-cat-filter" onchange="applyLibraryFilters()" aria-label="Filter poses by category" style="background:var(--surface-2);border:1px solid var(--border);color:var(--text);border-radius:var(--radius-pill);padding:7px 14px;font-size:12.5px;min-height:36px;">
+        <option value="">All Categories</option>
+        <option value="Standing">Standing</option>
+        <option value="Balance">Balance</option>
+        <option value="Flexibility">Flexibility</option>
+        <option value="Strength">Strength</option>
+        <option value="Relaxation">Relaxation</option>
+        <option value="Surya Namaskar">Surya Namaskar</option>
+      </select>
     </div>
     <div id="library-grid" class="pose-collection-grid"></div>
   </section>
@@ -2062,6 +2125,94 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
     </div>
   </section>
 
+  <!-- ============ FIND A YOGA TEACHER ============ -->
+  <section id="view-teachers" class="view-section">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;margin-bottom:24px;">
+      <div>
+        <span class="meta-label">VERIFIED HUMAN GUIDANCE</span>
+        <h1 style="font-size:clamp(30px,4vw,44px);">Find a Yoga Teacher</h1>
+        <p style="color:var(--muted);font-size:14.5px;">Connect with verified instructors who passed administrator credential review. Only genuine registered teachers appear here.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-secondary" onclick="switchView('teacher-dashboard')">Teacher Studio</button>
+        <button class="btn btn-terracotta" onclick="document.getElementById('modal-teacher-apply').style.display='flex'">Apply as Yoga Teacher</button>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;">
+      <input id="teacher-search-q" class="form-input-prod" placeholder="Search name, city, language..." oninput="loadTeachersDirectory()">
+      <input id="teacher-filter-spec" class="form-input-prod" placeholder="Specialization (e.g., Hatha)" oninput="loadTeachersDirectory()">
+      <select id="teacher-filter-mode" class="form-input-prod" onchange="loadTeachersDirectory()">
+        <option value="">All Modes (Online &amp; Offline)</option>
+        <option value="online">Online Only</option>
+        <option value="offline">In-Person / Offline</option>
+        <option value="both">Online &amp; In-Person</option>
+      </select>
+    </div>
+    <div id="teachers-grid" class="prod-grid-3"></div>
+  </section>
+
+  <!-- ============ TEACHER STUDIO (FOR APPLICANTS & INSTRUCTORS) ============ -->
+  <section id="view-teacher-dashboard" class="view-section">
+    <div style="margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+      <div><span class="meta-label">INSTRUCTOR PORTAL</span><h1 style="font-size:34px;">Teacher Studio</h1></div>
+      <button class="btn btn-secondary" onclick="switchView('teachers')">← Back to Directory</button>
+    </div>
+    <div id="teacher-studio-status"></div>
+  </section>
+
+  <!-- ============ CUSTOMER <-> TEACHER MESSAGES ============ -->
+  <section id="view-messages" class="view-section">
+    <div style="margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+      <div><span class="meta-label">PRIVATE MESSAGING</span><h1 style="font-size:34px;">Conversations</h1></div>
+      <button class="btn btn-secondary" onclick="switchView('teachers')">Find Verified Teacher →</button>
+    </div>
+    <div class="msg-shell">
+      <div class="msg-sidebar" id="msg-conversations-list"></div>
+      <div class="msg-chat-pane">
+        <div class="msg-chat-head" id="msg-active-header">Select a conversation</div>
+        <div class="msg-chat-body" id="msg-active-body"></div>
+        <form class="msg-chat-compose" onsubmit="return sendConversationMessage(event)">
+          <input id="msg-compose-input" class="form-input-prod" style="flex:1;min-width:180px;" placeholder="Write a message to your teacher...">
+          <input id="msg-compose-file" type="file" accept=".jpg,.jpeg,.png,.webp" style="max-width:165px;font-size:12px;color:var(--muted);">
+          <button type="submit" class="btn btn-terracotta" style="min-height:42px;padding:8px 18px;">Send</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PROFILE, 2FA, DEVICES & PRIVACY ============ -->
+  <section id="view-profile" class="view-section">
+    <div style="margin-bottom:18px;"><span class="meta-label">ACCOUNT &amp; SECURITY</span><h1 style="font-size:34px;">Settings, Two-Factor Auth &amp; Devices</h1></div>
+    <div class="settings-tabs" role="tablist" aria-label="Settings categories">
+      <button type="button" class="settings-tab active" onclick="filterSettingsGroup('all', this)">All Settings</button>
+      <button type="button" class="settings-tab" onclick="filterSettingsGroup('health', this)">Profile &amp; Mobility</button>
+      <button type="button" class="settings-tab" onclick="filterSettingsGroup('security', this)">Security &amp; Devices</button>
+      <button type="button" class="settings-tab" onclick="switchView('preferences')">Practice Preferences</button>
+    </div>
+    <div class="prod-grid-2">
+      <div class="card" data-settings-group="health">
+        <h3 style="font-size:18px;margin-bottom:10px;">Health &amp; Mobility Notes</h3>
+        <div id="prof-security-status" style="font-size:12.5px;color:var(--muted);margin-bottom:12px;"></div>
+        <label style="font-size:12.5px;font-weight:700;">Mobility Limitations (used to adapt joint tolerances)</label>
+        <input id="prof-mobility-input" class="form-input-prod" style="margin:6px 0 12px;" placeholder="e.g., stiff left knee, tight hamstrings">
+        <label style="font-size:12.5px;font-weight:700;">Injury or Discomfort Notes</label>
+        <input id="prof-injury-input" class="form-input-prod" style="margin:6px 0 14px;" placeholder="Optional safety notes">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="btn btn-terracotta" onclick="saveSecurityProfile()">Save Profile</button>
+          <button class="btn btn-secondary" onclick="setupUser2FA()">Configure 2FA</button>
+        </div>
+      </div>
+      <div class="card" data-settings-group="security">
+        <h3 style="font-size:18px;margin-bottom:10px;">Active Devices &amp; Account Switcher</h3>
+        <div id="prof-devices-list" style="margin-bottom:14px;"></div>
+        <button class="btn btn-secondary" style="width:100%;margin-bottom:16px;" onclick="logoutAllDevicesAction()">Sign Out of All Devices</button>
+        <h4 style="font-size:14px;margin-bottom:8px;">Signed-In Browser Accounts</h4>
+        <div id="prof-accounts-list" style="margin-bottom:14px;"></div>
+        <button class="kiki-mini-btn" style="color:var(--status-error);border-color:var(--status-error);" onclick="deleteMyAccountAction()">Delete My Account Permanently</button>
+      </div>
+    </div>
+  </section>
+
 </main>
 
 <footer class="ki-footer">
@@ -2083,13 +2234,13 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
 
 <div id="modal-camera-privacy" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Camera privacy guarantee">
   <div class="modal-content">
-    <div style="font-size:38px;margin-bottom:12px;">🔒</div>
+    <div style="margin-bottom:12px;color:var(--sage);"><svg class="ki-ico" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
     <h2 style="font-size:26px;margin-bottom:8px;">Camera Privacy Guarantee</h2>
     <p style="font-size:14.5px;color:var(--muted);line-height:1.6;margin-bottom:20px;">KI.AI uses your camera for real-time skeletal posture intelligence.</p>
-    <div style="background:rgba(166,184,160,0.1);border-left:3px solid var(--sage);padding:14px;border-radius:var(--radius-sm);font-size:13.5px;margin-bottom:24px;line-height:1.6;">
-      ✓ Raw video is processed entirely inside your browser.<br>
-      ✓ No frames or video streams are ever recorded, saved, or uploaded.<br>
-      ✓ Camera shuts down immediately when you stop or leave practice.
+    <div style="background:rgba(166,184,160,0.1);border-left:3px solid var(--sage);padding:14px;border-radius:var(--radius-sm);font-size:13.5px;margin-bottom:24px;line-height:1.7;">
+      • Raw video is processed entirely inside your browser.<br>
+      • No frames or video streams are ever recorded, saved, or uploaded.<br>
+      • Camera shuts down immediately when you stop or leave practice.
     </div>
     <div style="display:flex;gap:12px;flex-wrap:wrap;">
       <button class="btn btn-secondary" style="flex:1;" onclick="closeCameraPrivacyModal()">Cancel</button>
@@ -2102,7 +2253,7 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
   <div class="modal-content" style="max-width:560px;">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
       <span style="font-size:12px;font-weight:800;color:var(--status-warning);">UPCOMING SYSTEM EXPANSION</span>
-      <button onclick="document.getElementById('karate-modal').style.display='none'" style="background:none;border:none;font-size:18px;cursor:pointer;color:var(--text);">✕</button>
+      <button onclick="document.getElementById('karate-modal').style.display='none'" aria-label="Close modal" style="background:none;border:none;cursor:pointer;color:var(--text);display:inline-flex;align-items:center;"><svg class="ki-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
     </div>
     <h2 style="font-size:28px;margin-bottom:8px;">Karate AI Master</h2>
     <p style="font-size:14px;color:var(--muted);line-height:1.6;margin-bottom:20px;">Transforming martial arts training with posture detection for Zenkutsu Dachi (front stance), Kiba Dachi (horse stance), and kick/punch mechanics.</p>
@@ -2118,9 +2269,99 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
   <div class="modal-content" style="max-width:640px;">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
       <span class="meta-label" id="pose-details-kicker">POSE GUIDE</span>
-      <button onclick="closePoseDetails()" style="background:none;border:none;font-size:18px;cursor:pointer;color:var(--text);" aria-label="Close pose details">✕</button>
+      <button onclick="closePoseDetails()" style="background:none;border:none;cursor:pointer;color:var(--text);display:inline-flex;align-items:center;" aria-label="Close pose details"><svg class="ki-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
     </div>
     <div id="pose-details-body"><!-- Populated by openPoseDetails() from real /api/poses data --></div>
+  </div>
+</div>
+
+<div id="modal-teacher-detail" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Teacher profile">
+  <div class="modal-content" style="max-width:620px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <span class="meta-label">VERIFIED INSTRUCTOR</span>
+      <button onclick="document.getElementById('modal-teacher-detail').style.display='none'" aria-label="Close modal" style="background:none;border:none;cursor:pointer;color:var(--text);display:inline-flex;align-items:center;"><svg class="ki-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div id="teacher-detail-body"></div>
+  </div>
+</div>
+
+<div id="modal-teacher-apply" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Apply as yoga teacher">
+  <div class="modal-content" style="max-width:600px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h2 style="font-size:24px;">Apply to Teach on KI.AI</h2>
+      <button onclick="document.getElementById('modal-teacher-apply').style.display='none'" aria-label="Close modal" style="background:none;border:none;cursor:pointer;color:var(--text);display:inline-flex;align-items:center;"><svg class="ki-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <form id="form-teacher-apply" onsubmit="return submitTeacherApplication(event)" style="display:flex;flex-direction:column;gap:10px;">
+      <input name="full_name" class="form-input-prod" placeholder="Full Legal Name *" required>
+      <input name="location" class="form-input-prod" placeholder="City / Country *">
+      <input name="languages" class="form-input-prod" placeholder="Languages Spoken (e.g., English, Kannada, Hindi)" required>
+      <input name="specialization" class="form-input-prod" placeholder="Yoga Specialization (e.g., Hatha, Vinyasa, Therapy) *" required>
+      <input name="years_experience" type="number" min="0" max="60" class="form-input-prod" placeholder="Years of Teaching Experience *" required>
+      <input name="qualifications" class="form-input-prod" placeholder="Qualifications &amp; RYT Certifications *" required>
+      <input name="certifications" class="form-input-prod" placeholder="Issuing School / Credential ID">
+      <textarea name="bio" class="form-input-prod" rows="3" placeholder="Teaching Philosophy &amp; Experience Summary"></textarea>
+      <select name="availability_mode" class="form-input-prod">
+        <option value="both">Online &amp; Offline</option>
+        <option value="online">Online Only</option>
+        <option value="offline">In-Person / Offline</option>
+      </select>
+      <label style="font-size:12.5px;color:var(--muted);">Profile Photo (optional, WebP/JPEG/PNG max 4MB)<input name="photo" type="file" accept=".jpg,.jpeg,.png,.webp"></label>
+      <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);">
+        <input type="checkbox" name="public_contact_consent" value="true"> Consent to display contact email/phone on verified public profile
+      </label>
+      <button type="submit" class="btn btn-terracotta">Submit for Admin Review →</button>
+    </form>
+  </div>
+</div>
+
+<div id="modal-kiki-memory" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Kiki personal memory">
+  <div class="modal-content" style="max-width:520px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h2 style="font-size:22px;">Kiki Consented Memory</h2>
+      <button onclick="document.getElementById('modal-kiki-memory').style.display='none'" aria-label="Close modal" style="background:none;border:none;cursor:pointer;color:var(--text);display:inline-flex;align-items:center;"><svg class="ki-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Kiki remembers preferences or discomfort notes only when you enable memory below.</p>
+    <label style="display:flex;align-items:center;gap:8px;margin-bottom:14px;font-weight:700;font-size:13.5px;">
+      <input type="checkbox" id="kiki-memory-consent-cb" onchange="toggleKikiMemoryConsent(this.checked)"> Allow Kiki to remember my wellness context
+    </label>
+    <div id="kiki-memory-list" style="max-height:240px;overflow-y:auto;"></div>
+  </div>
+</div>
+
+<div id="modal-forgot-password" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Reset your password">
+  <div class="modal-content" style="max-width:460px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h2 style="font-size:24px;">Reset Password</h2>
+      <button onclick="document.getElementById('modal-forgot-password').style.display='none'" aria-label="Close modal" style="background:none;border:none;cursor:pointer;color:var(--text);display:inline-flex;align-items:center;"><svg class="ki-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.55;">Enter your registered email to request a time-limited password reset token.</p>
+    <div id="fp-step-request" style="display:flex;flex-direction:column;gap:10px;">
+      <input id="fp-email-input" type="email" autocomplete="email" class="form-input-prod" placeholder="you@example.com">
+      <button type="button" class="btn btn-terracotta" onclick="requestPasswordResetAction()">Send Reset Token</button>
+    </div>
+    <div id="fp-step-confirm" style="display:none;flex-direction:column;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border-subtle);">
+      <div id="fp-status-msg" style="font-size:12.5px;color:var(--teal);line-height:1.5;"></div>
+      <input id="fp-token-input" type="text" class="form-input-prod" placeholder="Paste password reset token">
+      <input id="fp-newpw-input" type="password" autocomplete="new-password" class="form-input-prod" placeholder="New password (8+ chars, letters & digits)">
+      <button type="button" class="btn btn-teal" onclick="confirmPasswordResetAction()">Update Password</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal-privacy-terms" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Privacy Policy and Terms of Service">
+  <div class="modal-content" style="max-width:540px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h2 style="font-size:24px;">Privacy Policy &amp; Terms</h2>
+      <button onclick="document.getElementById('modal-privacy-terms').style.display='none'" aria-label="Close modal" style="background:none;border:none;cursor:pointer;color:var(--text);display:inline-flex;align-items:center;"><svg class="ki-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div style="font-size:13.5px;color:var(--muted);line-height:1.65;display:flex;flex-direction:column;gap:10px;">
+      <p><b>Camera &amp; Video Privacy:</b> Live webcam frames are analyzed locally in your browser using MediaPipe. Raw video footage is never recorded, saved, or streamed off-device.</p>
+      <p><b>Account &amp; Health Data:</b> KI.AI stores only your account details, session duration, posture accuracy summaries, and preferences inside your private PostgreSQL / SQLite database record. You can export or permanently delete your account at any time in Settings.</p>
+      <p><b>Wellness Guidance Notice:</b> Alignment feedback reflects visible joint geometry only and is not a substitute for professional medical diagnosis or advice.</p>
+    </div>
+    <div style="margin-top:18px;text-align:right;">
+      <button type="button" class="btn btn-terracotta" onclick="document.getElementById('modal-privacy-terms').style.display='none'">Close</button>
+    </div>
   </div>
 </div>
 
@@ -2135,7 +2376,7 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
   <div id="kiki-root">
     <button id="kiki-launcher" class="kiki-locked" aria-label="Open Kiki, your yoga companion" title="Kiki — yoga companion">
       <span id="kiki-launcher-face" aria-hidden="true"></span>
-      <span class="kiki-lock" id="kiki-lock-badge" aria-hidden="true">🔒</span>
+      <span class="kiki-lock" id="kiki-lock-badge" aria-hidden="true"><svg class="ki-ico" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
       <span class="kiki-ping" aria-hidden="true"></span>
     </button>
     <div id="kiki-panel" role="dialog" aria-label="Kiki assistant panel">
@@ -2143,9 +2384,21 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
         <span id="kiki-panel-face" aria-hidden="true"></span>
         <span class="kiki-title">Kiki</span>
         <span class="kiki-pro-flag" id="kiki-pro-flag">AI COMPANION</span>
-        <button id="kiki-speak-toggle" aria-label="Toggle Kiki read-aloud" title="Read replies aloud (female voice)">🔊</button>
-        <button id="kiki-speak-stop" aria-label="Stop Kiki speech" title="Stop speaking">⏹</button>
-        <button id="kiki-panel-close" aria-label="Close Kiki panel">✕</button>
+        <button id="kiki-speak-toggle" aria-label="Toggle Kiki read-aloud" title="Read replies aloud (female voice)"><svg class="ki-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button>
+        <button id="kiki-speak-stop" aria-label="Stop Kiki speech" title="Stop speaking"><svg class="ki-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect width="14" height="14" x="5" y="5" rx="2"/></svg></button>
+        <button id="kiki-panel-close" aria-label="Close Kiki panel"><svg class="ki-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
+      <div class="kiki-toolbar">
+        <span class="kiki-status-badge"><span id="kiki-conn-dot" class="kiki-status-dot"></span><span id="kiki-conn-label">Checking AI…</span></span>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <select id="kiki-lang-select" onchange="setKikiLanguage(this.value)" style="background:var(--surface-3);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:2px 6px;font-size:11px;">
+            <option value="en">EN</option>
+            <option value="kn">ಕನ್ನಡ</option>
+            <option value="hi">हिन्दी</option>
+          </select>
+          <button type="button" class="kiki-mini-btn" onclick="openKikiMemoryModal()">Memory</button>
+          <button type="button" id="kiki-stop-stream" class="kiki-mini-btn" style="display:none;color:var(--status-error);" onclick="stopKikiStreaming()">Stop</button>
+        </div>
       </div>
       <div id="kiki-messages" aria-live="polite"></div>
       <div class="kiki-chips" id="kiki-chips"></div>
@@ -2165,6 +2418,29 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
        ========================================================== */
     window.KI = (function () {
       'use strict';
+
+      const loadedScripts = {};
+      function loadExternalScript(src) {
+        if (loadedScripts[src]) return loadedScripts[src];
+        loadedScripts[src] = new Promise(function (resolve, reject) {
+          var s = document.createElement('script');
+          s.src = src;
+          s.async = true;
+          s.crossOrigin = 'anonymous';
+          s.onload = resolve;
+          s.onerror = function () { reject(new Error('Failed to load ' + src)); };
+          document.head.appendChild(s);
+        });
+        return loadedScripts[src];
+      }
+      window.ensureMediaPipeLoaded = async function () {
+        if (typeof window.Pose === 'function') return;
+        await loadExternalScript('https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js');
+      };
+      window.ensureChartJsLoaded = async function () {
+        if (typeof window.Chart === 'function') return;
+        await loadExternalScript('https://cdn.jsdelivr.net/npm/chart.js');
+      };
 
       function ApiError(message, status, payload) {
         this.name = 'ApiError';
@@ -2299,7 +2575,8 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
         var box = $('auth-alert');
         if (!box) return;
         box.className = 'auth-alert show ' + (kind || 'error');
-        box.innerHTML = '<span class="auth-alert-icon">' + (kind === 'info' ? 'ℹ️' : '⚠️') + '</span>' + message;
+        var ico = window.kiIcon ? kiIcon(kind === 'info' ? 'check' : 'alert', 14) : '';
+        box.innerHTML = '<span class="auth-alert-icon">' + ico + '</span>' + message;
       }
       function hideAlert() {
         var box = $('auth-alert');
@@ -2310,7 +2587,7 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
         var input = $(inputId), err = $(errId);
         if (input) input.setAttribute('aria-invalid', message ? 'true' : 'false');
         if (err) {
-          if (message) { err.hidden = false; err.textContent = '⚠ ' + message; }
+          if (message) { err.hidden = false; err.textContent = message; }
           else { err.hidden = true; err.textContent = ''; }
         }
         return !message;
@@ -2353,6 +2630,7 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
           level: user.experience || DEFAULT_PREFS.level,
           is_pro: !!user.is_pro
         };
+        window.currentUser = currentUser;
         updateChrome();
         if (typeof updateDynamicGreeting === 'function') updateDynamicGreeting();
       }
@@ -2371,6 +2649,7 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
 
       function enterSignedOut(notice) {
         currentUser = null;
+        window.currentUser = null;
         userPreferences = Object.assign({}, DEFAULT_PREFS);
         resetSessionScoring();
         try {
@@ -2419,18 +2698,36 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
         busy = true;
         KI.setLoading($('btn-login-submit'), true, 'SIGNING IN…');
         try {
-          const data = await KI.api('/api/login', { method: 'POST', body: { email: email, password: password }, allowAnonymous: true });
+          var rememberMe = !!($('login-remember') && $('login-remember').checked);
+          var totpCode = ($('login-totp') ? $('login-totp').value : '').trim();
+          const data = await KI.api('/api/login', {
+            method: 'POST',
+            body: { email: email, password: password, remember_me: rememberMe, totp_code: totpCode },
+            allowAnonymous: true
+          });
           if (data && data.status === 'success' && data.user) {
+            if (data.csrf_token && window.updateCsrfToken) window.updateCsrfToken(data.csrf_token);
             $('login-password').value = '';
+            if ($('login-totp')) $('login-totp').value = '';
+            if ($('login-2fa-wrap')) $('login-2fa-wrap').hidden = true;
+            KI.setLoading($('btn-login-submit'), false);
+            busy = false;
             await enterAuthenticated(data.user, data.message || 'Signed in successfully.');
+            return false;
           } else {
             showAlert((data && data.message) || 'Sign in failed. Please try again.');
           }
         } catch (err) {
-          showAlert(err.message || 'Sign in failed. Please try again.');
+          if (err && err.status === 403 && $('login-2fa-wrap')) {
+            $('login-2fa-wrap').hidden = false;
+            showAlert('Enter your 6-digit 2FA Authenticator code or backup code below.', 'info');
+          } else {
+            showAlert(err.message || 'Sign in failed. Please try again.');
+          }
+        } finally {
+          KI.setLoading($('btn-login-submit'), false);
+          busy = false;
         }
-        KI.setLoading($('btn-login-submit'), false);
-        busy = false;
         return false;
       }
 
@@ -2440,37 +2737,73 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
         hideAlert();
         var name = $('reg-name').value.trim();
         var email = $('reg-email').value.trim();
+        var phone = $('reg-phone') ? $('reg-phone').value.trim() : '';
         var p1 = $('reg-password').value;
         var p2 = $('reg-password2').value;
+        var termsAccepted = $('reg-terms') ? !!$('reg-terms').checked : true;
+        var strongPw = p1.length >= 8 && /[A-Za-z]/.test(p1) && /\d/.test(p1);
         var ok = true;
         ok = setFieldError('reg-name', 'reg-name-err', !name ? 'Full name is required.' : '') && ok;
         ok = setFieldError('reg-email', 'reg-email-err',
           !email ? 'Email address is required.' : (!EMAIL_RE.test(email) ? 'Enter a valid email address.' : '')) && ok;
+        if (phone && !/^[0-9+\-() ]{6,30}$/.test(phone)) {
+          ok = setFieldError('reg-phone', 'reg-phone-err', 'Enter a valid phone number or leave blank.') && ok;
+        } else {
+          setFieldError('reg-phone', 'reg-phone-err', '');
+        }
         ok = setFieldError('reg-password', 'reg-password-err',
-          !p1 ? 'Password is required.' : (p1.length < 6 ? 'Password must be at least 6 characters.' : '')) && ok;
+          !p1 ? 'Password is required.' : (!strongPw ? 'Password must be 8+ characters with at least one letter and one number.' : '')) && ok;
         ok = setFieldError('reg-password2', 'reg-password2-err',
           !p2 ? 'Please repeat your password.' : (p1 !== p2 ? 'Passwords do not match.' : '')) && ok;
+        ok = setFieldError('reg-terms', 'reg-terms-err',
+          !termsAccepted ? 'Please accept the Privacy Policy and Terms of Service.' : '') && ok;
         if (!ok) return false;
         busy = true;
         KI.setLoading($('btn-register-submit'), true, 'CREATING ACCOUNT…');
         try {
           const data = await KI.api('/api/register', {
             method: 'POST',
-            body: { name: name, email: email, password: p1, experience: $('reg-experience').value, goal: $('reg-goal').value },
+            body: {
+              name: name,
+              email: email,
+              phone: phone,
+              password: p1,
+              experience: $('reg-experience').value,
+              goal: $('reg-goal').value,
+              terms_accepted: termsAccepted
+            },
             allowAnonymous: true
           });
           if (data && data.status === 'success' && data.user) {
+            if (data.csrf_token && window.updateCsrfToken) window.updateCsrfToken(data.csrf_token);
             $('reg-password').value = ''; $('reg-password2').value = '';
+            KI.setLoading($('btn-register-submit'), false);
+            busy = false;
             await enterAuthenticated(data.user, data.message || 'Account created. Welcome to KI.AI!');
+            return false;
           } else {
             showAlert((data && data.message) || 'Registration failed. Please try again.');
           }
         } catch (err) {
           showAlert(err.message || 'Registration failed. Please try again.');
+        } finally {
+          KI.setLoading($('btn-register-submit'), false);
+          busy = false;
         }
-        KI.setLoading($('btn-register-submit'), false);
-        busy = false;
         return false;
+      }
+
+      function updateStrength(pw) {
+        var el = $('reg-pw-strength');
+        if (!el) return;
+        if (!pw) { el.textContent = ''; return; }
+        var score = 0;
+        if (pw.length >= 8) score++;
+        if (/[A-Za-z]/.test(pw) && /\d/.test(pw)) score++;
+        if (pw.length >= 12 || /[^A-Za-z0-9]/.test(pw)) score++;
+        if (score >= 3) { el.style.color = 'var(--status-success)'; el.textContent = 'Strength: Strong'; }
+        else if (score === 2) { el.style.color = 'var(--teal)'; el.textContent = 'Strength: Good (meets requirements)'; }
+        else { el.style.color = 'var(--status-warning)'; el.textContent = 'Strength: Weak — use 8+ characters with letters and digits'; }
       }
 
       async function logout() {
@@ -2478,6 +2811,7 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
         busy = true;
         try {
           await KI.api('/api/logout', { method: 'POST', allowAnonymous: true });
+          if (window.refreshCsrfToken) await window.refreshCsrfToken();
           enterSignedOut(null);
           KI.toast('Signed out successfully.', 'success');
         } catch (err) {
@@ -2511,7 +2845,11 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
           await enterAuthenticated(restored, welcomeMsg);
         } else {
           enterSignedOut(null);
-          open(null); // start signed-out users on the sign-in screen
+          ['login-email', 'login-password', 'login-totp', 'reg-name', 'reg-email', 'reg-phone', 'reg-password', 'reg-password2'].forEach(function (id) {
+            var inp = $(id);
+            if (inp) inp.value = '';
+          });
+          open(null); // start signed-out users on a clean empty sign-in screen
           if (authError) {
             showAlert(authError);
           }
@@ -2521,7 +2859,7 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
       }
 
       return {
-        setMode: setMode, togglePassword: togglePassword, open: open,
+        setMode: setMode, togglePassword: togglePassword, updateStrength: updateStrength, open: open,
         submitLogin: submitLogin, submitRegister: submitRegister,
         logout: logout, handleForbidden: handleForbidden,
         isProtected: isProtected, requireAuth: requireAuth, init: init,
@@ -2537,7 +2875,12 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
     let currentSessionPlan = null;
     let currentStepIndex = 0;
     let validHoldCount = 0;
+    let validHoldSecondsFloat = 0;
+    let lastHoldTickAtMs = null;
     let holdTimerInterval = null;
+    let transitionCountdownInterval = null;
+    let sessionStartedAtMs = null;
+    let isSessionCompleting = false;
     let currentPoseScore = 0;
     let displayedPoseScore = 0;
     let recognition = null;
@@ -2664,6 +3007,9 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
           }
 
           if (!this.poseInstance) {
+            if (typeof window.Pose !== 'function' && typeof window.ensureMediaPipeLoaded === 'function') {
+              await window.ensureMediaPipeLoaded();
+            }
             this.poseInstance = new Pose({
               locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/pose/${file}`
             });
@@ -2726,11 +3072,12 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
           this.updateUI();
 
           let lastFrameTime = 0;
-          const frameInterval = 50; // ~20 FPS throttle
+          const isLowPowerDevice = ((navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) || window.innerWidth <= 820);
+          const frameInterval = isLowPowerDevice ? 90 : 65; // Adaptive FPS throttle (~11-15 FPS)
 
           const loop = async (timestamp) => {
             if (this.state === CameraState.ACTIVE && this.videoElement && !this.videoElement.paused && !this.videoElement.ended) {
-              if (this.videoElement.readyState >= 2 && !this.isProcessingFrame) {
+              if (!document.hidden && this.videoElement.readyState >= 2 && !this.isProcessingFrame) {
                 if (!lastFrameTime || (timestamp - lastFrameTime >= frameInterval)) {
                   lastFrameTime = timestamp;
                   this.isProcessingFrame = true;
@@ -2932,7 +3279,7 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
 
         const cardMuteBtn = document.getElementById("hud-card-mute-btn");
         if (cardMuteBtn) {
-          cardMuteBtn.innerText = this.isMuted ? "🔊 UNMUTE" : "🔈 MUTE";
+          cardMuteBtn.innerText = this.isMuted ? "UNMUTE" : "MUTE";
         }
       }
 
@@ -3277,7 +3624,15 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
       }
       const el = document.getElementById("home-greeting");
       const who = (typeof currentUser !== 'undefined' && currentUser && currentUser.name) ? currentUser.name : "YOGI";
-      if (el) el.innerText = `${greeting}, ${who.toUpperCase()} 👋`;
+      if (el) el.innerText = `${greeting}, ${who.toUpperCase()}`;
+    }
+
+    function filterSettingsGroup(group, btn) {
+      document.querySelectorAll('#view-profile .settings-tab').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      document.querySelectorAll('#view-profile [data-settings-group]').forEach(card => {
+        card.style.display = (group === 'all' || card.dataset.settingsGroup === group) ? '' : 'none';
+      });
     }
 
     // No subscription tiers: every signed-in user has full access.
@@ -3303,6 +3658,9 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
         // tickers and stray voice cues when a session is abandoned).
         clearInterval(holdTimerInterval);
         holdTimerInterval = null;
+        clearInterval(transitionCountdownInterval);
+        transitionCountdownInterval = null;
+        isSessionCompleting = false;
         practicePaused = false;
         if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
       } else {
@@ -3336,6 +3694,9 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
       }
       clearInterval(holdTimerInterval);
       holdTimerInterval = null;
+      clearInterval(transitionCountdownInterval);
+      transitionCountdownInterval = null;
+      isSessionCompleting = false;
       practicePaused = false;
       if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
       switchView('home');
@@ -3415,16 +3776,20 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
         const data = await KI.api(`/api/daily-session/${currentUser.id}?duration=${userPreferences.duration_minutes}&goal=${encodeURIComponent(userPreferences.goal)}&level=${encodeURIComponent(userPreferences.level)}&focus=${encodeURIComponent(userPreferences.focus_area)}`);
         if (data.status === "success" && data.session) {
           currentSessionPlan = data.session;
-          document.getElementById("home-today-title").innerText = currentSessionPlan.title;
-          document.getElementById("home-today-desc").innerText = currentSessionPlan.description;
-          document.getElementById("home-today-meta").innerHTML = `
-            <span>⏱ ${currentSessionPlan.target_duration_minutes} Minutes</span>
+          const titleEl = document.getElementById("home-today-title");
+          const descEl = document.getElementById("home-today-desc");
+          const metaEl = document.getElementById("home-today-meta");
+          const progEl = document.getElementById("home-program-name");
+          if (titleEl) titleEl.innerText = currentSessionPlan.title;
+          if (descEl) descEl.innerText = currentSessionPlan.description;
+          if (metaEl) metaEl.innerHTML = `
+            <span>${currentSessionPlan.target_duration_minutes} Minutes</span>
             <span>•</span>
             <span>${currentSessionPlan.level} Level</span>
             <span>•</span>
             <span>${currentSessionPlan.focus_area}</span>
           `;
-          document.getElementById("home-program-name").innerText = `${currentSessionPlan.level} Level`;
+          if (progEl) progEl.innerText = `${currentSessionPlan.level} Level`;
         }
       } catch (e) {
         KI.toast(e.message || "Could not load today's session.", "error");
@@ -3484,6 +3849,8 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
       if (!currentUser) { Auth.open('Please sign in to start a practice session.'); return; }
       if (!currentSessionPlan || !currentSessionPlan.roadmap.length) return;
       currentStepIndex = 0;
+      sessionStartedAtMs = performance.now();
+      isSessionCompleting = false;
       resetSessionScoring();
       switchView("practice");
       loadRoadmapStep(currentStepIndex);
@@ -3525,6 +3892,8 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
       updateDemoReference(step);
 
       validHoldCount = 0;
+      validHoldSecondsFloat = 0;
+      lastHoldTickAtMs = performance.now();
       practicePaused = false;
       updatePauseBtn();
       updateHoldDisplay(0, step.hold_seconds);
@@ -3559,7 +3928,15 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
 
     function startIntelligentHoldTicker(targetHoldSeconds) {
       clearInterval(holdTimerInterval);
+      lastHoldTickAtMs = performance.now();
       holdTimerInterval = setInterval(() => {
+        if (practicePaused) {
+          lastHoldTickAtMs = performance.now();
+          return;
+        }
+        const nowMs = performance.now();
+        const deltaSec = Math.min(1.5, Math.max(0.05, (nowMs - (lastHoldTickAtMs || nowMs)) / 1000.0));
+        lastHoldTickAtMs = nowMs;
         const currentStep = currentSessionPlan?.roadmap[currentStepIndex];
         const poseId = currentStep?.target_pose_id || currentStep?.pose_id || currentStep?.name || 1;
 
@@ -3574,10 +3951,11 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
         const statusEl = document.getElementById("hud-hold-status");
 
         if (isValidHold) {
-          validHoldCount++;
+          validHoldSecondsFloat += deltaSec;
+          validHoldCount = Math.min(targetHoldSeconds, Math.floor(validHoldSecondsFloat + 0.05));
           updateHoldDisplay(validHoldCount, targetHoldSeconds);
           if (statusEl) {
-            statusEl.innerText = "✓ Valid hold ticking — Posture aligned & stable";
+            statusEl.innerText = "Valid hold ticking — Posture aligned & stable";
             statusEl.style.color = "var(--status-success)";
           }
 
@@ -3598,6 +3976,7 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
 
           if (validHoldCount >= targetHoldSeconds) {
             clearInterval(holdTimerInterval);
+            holdTimerInterval = null;
             triggerAutomaticTransition();
           }
         } else {
@@ -3612,7 +3991,7 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
             } else if (lastEvalData.pose_status === "ADJUST") {
               pauseReason = "Adjust highlighted joints";
             }
-            statusEl.innerText = `⏸ Hold Paused — ${pauseReason}`;
+            statusEl.innerText = `Hold Paused — ${pauseReason}`;
             statusEl.style.color = "var(--status-warning)";
           }
 
@@ -3631,10 +4010,11 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
             });
           }
         }
-      }, 1000);
+      }, 250);
     }
 
     function triggerAutomaticTransition() {
+      clearInterval(transitionCountdownInterval);
       const overlay = document.getElementById("transition-overlay");
       const nextStep = currentSessionPlan.roadmap[currentStepIndex + 1];
       
@@ -3660,12 +4040,13 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
         expiresAfterSeconds: 4
       });
 
-      const countdownInterval = setInterval(() => {
+      transitionCountdownInterval = setInterval(() => {
         count--;
         if (count > 0) {
           document.getElementById("trans-countdown-num").innerText = count;
         } else {
-          clearInterval(countdownInterval);
+          clearInterval(transitionCountdownInterval);
+          transitionCountdownInterval = null;
           overlay.style.display = "none";
           currentStepIndex++;
           loadRoadmapStep(currentStepIndex);
@@ -3675,6 +4056,9 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
 
     function skipCurrentExercise() {
       clearInterval(holdTimerInterval);
+      holdTimerInterval = null;
+      clearInterval(transitionCountdownInterval);
+      transitionCountdownInterval = null;
       window.VoiceManager.stop(false);
       currentStepIndex++;
       if (currentStepIndex < currentSessionPlan.roadmap.length) {
@@ -3691,14 +4075,23 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
     }
 
     async function completeFullSession() {
+      if (isSessionCompleting) return;
+      isSessionCompleting = true;
       clearInterval(holdTimerInterval);
+      holdTimerInterval = null;
+      clearInterval(transitionCountdownInterval);
+      transitionCountdownInterval = null;
       CameraManager.stopCamera();
       PoseEventDetector.reset();
       window.VoiceManager.onSessionCompleted();
 
-      // Honest summary: computed ONLY from real per-frame assessments
-      // recorded during this session. No samples => no score claimed.
+      // Honest summary: computed ONLY from real elapsed wall-clock duration and
+      // valid posture assessments recorded during this session.
       const avgAccuracy = getSessionAverage();
+      const elapsedSeconds = sessionStartedAtMs
+        ? Math.max(10, Math.round((performance.now() - sessionStartedAtMs) / 1000))
+        : (((currentSessionPlan && currentSessionPlan.target_duration_minutes) || 20) * 60);
+      sessionStartedAtMs = null;
       const poseNames = Object.keys(sessionPoseBest);
       let bestPose = "—";
       let bestScore = -1;
@@ -3713,7 +4106,7 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
       const completedCount = Math.min(currentStepIndex + 1, (currentSessionPlan && currentSessionPlan.roadmap && currentSessionPlan.roadmap.length) || 0);
 
       document.getElementById("summary-duration").innerText =
-        `${(currentSessionPlan && currentSessionPlan.target_duration_minutes) || 20} min`;
+        elapsedSeconds >= 60 ? `${Math.max(1, Math.round(elapsedSeconds / 60))} min` : `${elapsedSeconds} sec`;
       document.getElementById("summary-accuracy").innerText =
         avgAccuracy === null ? "No data" : `${avgAccuracy}%`;
       document.getElementById("summary-best-pose").innerText = bestPose;
@@ -3738,7 +4131,7 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
           method: "POST",
           body: {
             user_id: currentUser.id,
-            total_duration_seconds: ((currentSessionPlan && currentSessionPlan.target_duration_minutes) || 20) * 60,
+            total_duration_seconds: elapsedSeconds,
             average_accuracy: avgAccuracy === null ? 0 : avgAccuracy,
             completed_exercises: completedCount,
             total_exercises: (currentSessionPlan && currentSessionPlan.roadmap && currentSessionPlan.roadmap.length) || completedCount,
@@ -3868,11 +4261,16 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
       const stabDot = document.getElementById("hud-stability-dot");
       const stabLabel = document.getElementById("hud-stability-label");
       if (stabDot && stabLabel) {
+        stabDot.textContent = "";
+        stabDot.style.display = "inline-block";
+        stabDot.style.width = "8px";
+        stabDot.style.height = "8px";
+        stabDot.style.borderRadius = "50%";
         if (isStable) {
-          stabDot.innerText = "🟢";
+          stabDot.style.background = "#7FCB9B";
           stabLabel.innerText = "Stable";
         } else {
-          stabDot.innerText = "🟡";
+          stabDot.style.background = "#E8B45A";
           stabLabel.innerText = "Movement Detected";
         }
       }
@@ -4105,33 +4503,51 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
       const poseId = currentStep?.target_pose_id || currentStep?.pose_id || 1;
 
       try {
-        // Posture assessment uses the real backend contract; auth failures
-        // redirect to sign-in via KI.api, other errors pause silently here
-        // (the hold ticker already shows a paused reason) without faking data.
+        const videoEl = document.getElementById("webcam-video");
+        const lightingMsg = (typeof window.sampleCameraLighting === "function" && videoEl) ? window.sampleCameraLighting(videoEl) : "";
+        const aspectRatio = (videoEl && videoEl.videoHeight) ? Number((videoEl.videoWidth / videoEl.videoHeight).toFixed(4)) : 1.0;
         const evalData = await KI.api("/api/analyze_posture", {
           method: "POST",
           body: {
             landmarks: dict,
             pose_id: poseId,
-            stability: isStable
+            aspect_ratio: aspectRatio,
+            stability: isStable,
+            is_stable: isStable,
+            lighting_warning: lightingMsg
           }
         });
         if (evalData.status === "success") {
+          const isValidTracking = Boolean(evalData.is_body_visible && evalData.accuracy_valid !== false && evalData.display_score !== null && evalData.display_score !== undefined);
+          const symEl = document.getElementById("hud-sym-pill");
+          const balEl = document.getElementById("hud-bal-pill");
+          const envEl = document.getElementById("hud-env-warning");
+          if (symEl) symEl.textContent = "Symmetry: " + (isValidTracking ? Math.round(evalData.symmetry_score || 0) + "%" : "--%") + " • Conf: " + Math.round((evalData.tracking_confidence || 0) * 100) + "%";
+          if (balEl) balEl.textContent = "Balance: " + (isValidTracking ? Math.round(evalData.balance_score || 0) + "%" : "--%") + " • Stability: " + Math.round(evalData.movement_stability || 0) + "%";
+          if (envEl) {
+            const warnTxt = evalData.lighting_warning || evalData.occlusion_warning || evalData.framing_guidance || evalData.perspective_warning || "";
+            envEl.style.display = warnTxt ? "block" : "none";
+            envEl.textContent = warnTxt;
+          }
           lastEvalData = evalData;
           lastPoseStatus = evalData.pose_status || "WAITING";
           lastIncorrectJoints = evalData.incorrect_joints || [];
 
-          currentPoseScore = Math.round(evalData.overall_score || 0);
-          animateScoreNumber(currentPoseScore);
-
-          // Record a genuine sample for the session average (only when the
-          // body is actually visible — never invent assessments).
-          if (evalData.is_body_visible) {
+          if (isValidTracking) {
+            currentPoseScore = Math.round(evalData.overall_score || 0);
+            animateScoreNumber(currentPoseScore);
             recordSessionSample(
               (currentStep && currentStep.name) || evalData.expected_pose_name || evalData.target_pose_name,
               evalData.overall_score || 0,
               evalData.incorrect_joints || []
             );
+          } else {
+            const scoreEl = document.getElementById("hud-score");
+            if (scoreEl) scoreEl.innerText = "--%";
+            if (evalData.evaluation_status === "UNABLE_TO_EVALUATE") {
+              const fbEl = document.getElementById("hud-feedback");
+              if (fbEl) fbEl.innerText = evalData.primary_feedback || "Unable to evaluate — adjust camera position.";
+            }
           }
 
           updateBodyTrackingPill(evalData.tracking_state || "GOOD_TRACKING");
@@ -4139,17 +4555,20 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
 
           const rwBadge = document.getElementById("hud-right-wrong-badge");
           if (rwBadge) {
-            if (evalData.pose_status === "CORRECT") {
-              rwBadge.innerText = "✓ RIGHT POSTURE";
+            if (!isValidTracking) {
+              rwBadge.innerText = "ADJUST CAMERA";
+              rwBadge.className = "posture-eval-badge badge-waiting";
+            } else if (evalData.pose_status === "CORRECT") {
+              rwBadge.innerText = "RIGHT POSTURE";
               rwBadge.className = "posture-eval-badge badge-correct";
             } else if (evalData.pose_status === "WRONG_POSE") {
-              rwBadge.innerText = `✗ WRONG POSE (${evalData.detected_pose || "Different Pose"})`;
+              rwBadge.innerText = `WRONG POSE (${evalData.detected_pose || "Different Pose"})`;
               rwBadge.className = "posture-eval-badge badge-wrong";
             } else if (evalData.pose_status === "ADJUST") {
-              rwBadge.innerText = "⚠ ADJUST POSTURE";
+              rwBadge.innerText = "ADJUST POSTURE";
               rwBadge.className = "posture-eval-badge badge-adjust";
             } else {
-              rwBadge.innerText = "⚪ STEP INTO FRAME";
+              rwBadge.innerText = "STEP INTO FRAME";
               rwBadge.className = "posture-eval-badge badge-waiting";
             }
           }
@@ -4259,7 +4678,7 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
             <div class="demo-rule-item" style="flex-direction:column;align-items:stretch;gap:4px;">
               <div style="display:flex;justify-content:space-between;gap:8px;"><span>${formatJointName(r.joint_name || r.joint)}</span>
               <b>${Math.round(r.target_angle)}° (±${Math.round(r.tolerance)}°)</b></div>
-              ${r.feedback_message ? `<div style="font-size:11.5px;color:var(--muted);line-height:1.45;">⚠ Avoid: ${r.feedback_message}</div>` : ""}
+              ${r.feedback_message ? `<div style="font-size:11.5px;color:var(--muted);line-height:1.45;">Avoid: ${r.feedback_message}</div>` : ""}
             </div>
           `).join("");
         } else {
@@ -4297,7 +4716,7 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
     function updatePauseBtn() {
       const btn = document.getElementById("btn-pause-resume");
       const timer = document.getElementById("fs-timer");
-      if (btn) btn.innerHTML = practicePaused ? "▶ RESUME" : "⏸ PAUSE";
+      if (btn) btn.innerHTML = practicePaused ? "RESUME" : "PAUSE";
       if (timer) timer.classList.toggle("paused", practicePaused);
     }
 
@@ -4310,7 +4729,7 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
         if (window.VoiceManager) window.VoiceManager.stop(false);
         const statusEl = document.getElementById("hud-hold-status");
         if (statusEl) {
-          statusEl.innerText = "⏸ Paused by you — press Resume to continue";
+          statusEl.innerText = "Paused by you — press Resume to continue";
           statusEl.style.color = "var(--status-warning)";
         }
       } else {
@@ -4347,7 +4766,7 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
       const btn = document.getElementById("btn-fit");
       if (stage) stage.classList.toggle("fit-cover", cameraFitCover);
       if (btn) {
-        btn.innerText = cameraFitCover ? "⛶ FIT: FILL SCREEN" : "⛶ FIT: FULL BODY";
+        btn.innerText = cameraFitCover ? "FIT: FILL SCREEN" : "FIT: FULL BODY";
         btn.classList.toggle("active", cameraFitCover);
         btn.title = cameraFitCover
           ? "Cover fills the screen but may crop edges — switch back if limbs are cut off"
@@ -4524,6 +4943,7 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
       try {
         allPoses = await KI.api("/api/poses", { allowAnonymous: true });
         if (!Array.isArray(allPoses)) allPoses = [];
+        window.allPoses = allPoses;
         await loadPosePhotos();
         renderLibrary(allPoses);
       } catch (e) {
@@ -4539,11 +4959,30 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
     // (window.renderLibrary) using real /api/poses data with image-led cards.
     // The legacy placeholder definition was removed to avoid any stale UI.
 
-    function filterLibrary(query) {
+    var selectedLibraryDiff = "";
+    function setLibraryDifficulty(btn, diff) {
+      selectedLibraryDiff = diff || "";
+      document.querySelectorAll('.explore-filter-bar .filter-chip').forEach(function (c) { c.classList.remove('active'); });
+      if (btn) btn.classList.add('active');
+      applyLibraryFilters();
+    }
+    function applyLibraryFilters() {
       if (!Array.isArray(allPoses)) return;
-      const q = (query || "").toLowerCase();
-      const filtered = allPoses.filter(p => (p.name || "").toLowerCase().includes(q) || ((p.sanskrit_name || "").toLowerCase().includes(q)));
+      const q = (document.getElementById('library-search-input')?.value || "").trim().toLowerCase();
+      const cat = (document.getElementById('library-cat-filter')?.value || "").trim().toLowerCase();
+      const diff = (selectedLibraryDiff || "").toLowerCase();
+      const filtered = allPoses.filter(function (p) {
+        const matchQ = !q || (p.name || "").toLowerCase().includes(q) || ((p.sanskrit_name || "").toLowerCase().includes(q));
+        const matchDiff = !diff || (p.difficulty || "").toLowerCase() === diff;
+        const matchCat = !cat || (p.category || "").toLowerCase().includes(cat) || (p.goal || "").toLowerCase().includes(cat);
+        return matchQ && matchDiff && matchCat;
+      });
       renderLibrary(filtered);
+    }
+    function filterLibrary(query) {
+      const inp = document.getElementById('library-search-input');
+      if (inp && typeof query === 'string') inp.value = query;
+      applyLibraryFilters();
     }
 
     function practiceSinglePose(poseId, poseName) {
@@ -4592,11 +5031,8 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
     function poseDetailsImage(p) {
       const photo = (window.posePhotoFor) ? window.posePhotoFor(p) : null;
       if (photo) return { src: photo, kind: "photograph" };
-      let illus = p.image_path || "";
-      if (illus && illus.charAt(0) !== "/") illus = "/" + illus;
-      if (illus) return { src: illus, kind: "illustration" };
-      const slug = getPoseSlug(p.name);
-      return { src: `/assets/pose_figures/${slug}.svg`, kind: "figure" };
+      if (p && p.photo_webp_path) return { src: p.photo_webp_path.startsWith("/") ? p.photo_webp_path : "/" + p.photo_webp_path, kind: "photograph" };
+      return { src: null, kind: "unavailable" };
     }
 
     function openPoseDetails(poseId) {
@@ -4624,11 +5060,13 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
       }
 
       document.getElementById("pose-details-kicker").innerText =
-        `POSE GUIDE · ${img.kind === "photograph" ? "REFERENCE PHOTO" : "ILLUSTRATED REFERENCE"}`;
+        `POSE GUIDE · ${img.kind === "photograph" ? "REFERENCE PHOTOGRAPH" : "PHOTOGRAPH UNAVAILABLE"}`;
       document.getElementById("pose-details-body").innerHTML = `
-        <div style="border-radius:14px;overflow:hidden;border:1px solid var(--border-subtle);margin-bottom:18px;background:#1b1a1d;">
-          <img src="${img.src}" alt="${escH(p.name)} reference ${img.kind}" style="width:100%;aspect-ratio:16/9;object-fit:cover;display:block;"
-               onerror="this.onerror=null;this.src='/assets/pose_figures/tadasana.svg';">
+        <div style="border-radius:14px;overflow:hidden;border:1px solid var(--border-subtle);margin-bottom:18px;background:var(--surface-2);">
+          ${img.src
+            ? `<img src="${img.src}" alt="${escH(p.name)} reference ${img.kind}" style="width:100%;max-height:420px;object-fit:contain;background:var(--surface-2);display:block;margin:0 auto;"
+                 onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'pose-photo-unavailable',textContent:'Studio reference photograph unavailable for ${escH(p.name)}'}))">`
+            : `<div class="pose-photo-unavailable" style="padding:48px 20px;text-align:center;color:var(--muted);font-size:13px;">Studio reference photograph unavailable for ${escH(p.name)}.</div>`}
         </div>
         <h2 style="font-size:28px;">${escH(p.name)}</h2>
         <div style="font-size:13px;color:var(--pink-light);font-weight:600;margin:2px 0 4px;">${escH(p.sanskrit_name || "")}</div>
@@ -4642,7 +5080,7 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
         <ol style="margin:0 0 18px 20px;display:flex;flex-direction:column;gap:8px;font-size:13.5px;line-height:1.6;">
           ${steps.map(s => `<li>${escH(s)}</li>`).join("")}
         </ol>` : `<p style="font-size:13px;color:var(--dim);margin-bottom:18px;">Step-by-step instructions for this pose have not been added yet.</p>`}
-        ${breathSteps.length ? `<div class="demo-breathing-bar" style="border-radius:10px;margin-bottom:18px;"><span>💨</span><span>${escH(breathSteps[0])}</span></div>` : ""}
+        ${breathSteps.length ? `<div class="demo-breathing-bar" style="border-radius:10px;margin-bottom:18px;">${window.kiIcon ? kiIcon('wind', 15) : ''}<span>${escH(breathSteps[0])}</span></div>` : ""}
         ${rules.length ? `<div class="section-title-micro">COMMON MISTAKES &amp; CORRECTIONS</div>
         <div class="demo-rules-list" style="margin-bottom:18px;">
           ${rules.map(r => `<div class="demo-rule-item"><span>${escH(r.feedback_message || r.joint_name)}</span><b>${Math.round(r.target_angle)}° (±${Math.round(r.tolerance)}°)</b></div>`).join("")}
@@ -4653,7 +5091,7 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
         <ul style="margin:0 0 18px 20px;font-size:13.5px;color:var(--muted);display:flex;flex-direction:column;gap:6px;">
           ${benefits.map(b => `<li>${escH(b)}</li>`).join("")}
         </ul>` : ""}
-        ${p.precautions ? `<div style="background:rgba(232,180,90,0.08);border-left:3px solid var(--status-warning);padding:12px 16px;border-radius:10px;font-size:13px;margin-bottom:20px;line-height:1.55;"><b>⚠ Safety:</b> ${escH(p.precautions)}</div>` : ""}
+        ${p.precautions ? `<div style="background:rgba(232,180,90,0.08);border-left:3px solid var(--status-warning);padding:12px 16px;border-radius:10px;font-size:13px;margin-bottom:20px;line-height:1.55;"><b>Safety Note:</b> ${escH(p.precautions)}</div>` : ""}
         <div style="display:flex;gap:12px;flex-wrap:wrap;">
           <button class="btn btn-terracotta" style="flex:1;" onclick="closePoseDetails();practiceSinglePose(${Number(p.id)}, '${escH(p.name).replace(/'/g, "\\'")}')">PRACTISE THIS POSE →</button>
           <button class="btn btn-secondary" style="flex:1;" onclick="closePoseDetails()">CLOSE</button>
@@ -4838,7 +5276,7 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
           const tgt = Math.round(j.target_angle);
           const tol = Math.round(j.tolerance);
           const ok = !!j.is_correct;
-          return `<tr><td>${name}</td><td style="text-align:right;">${meas}°</td><td style="text-align:right;">${tgt}° ±${tol}°</td><td style="text-align:right;">${ok ? "🟢" : "🔴"}</td></tr>`;
+          return `<tr><td>${name}</td><td style="text-align:right;">${meas}°</td><td style="text-align:right;">${tgt}° ±${tol}°</td><td style="text-align:right;font-weight:700;color:${ok ? 'var(--status-success)' : 'var(--status-error)'};">${ok ? "OK" : "ADJUST"}</td></tr>`;
         },
 
         // ---- real assessment events (called from the tracking pipeline) ----
@@ -4847,22 +5285,22 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
           let key = "idle", msg = "";
           if (!evalData.is_body_visible) {
             key = "error";
-            msg = `👁️ <b>I can't see you reliably.</b> ${this.esc(evalData.primary_feedback || "Step back so your full body is in frame.")}`;
+            msg = `<b>I can't see you reliably.</b> ${this.esc(evalData.primary_feedback || "Step back so your full body is in frame.")}`;
           } else if (evalData.pose_status === "WRONG_POSE") {
             key = "incorrect_pose";
-            msg = `🤔 That looks like <b>${this.esc(evalData.detected_pose || "a different pose")}</b> — let's move into <b>${this.esc(poseName || "the target pose")}</b>. No rush, I'm watching kindly.`;
+            msg = `That looks like <b>${this.esc(evalData.detected_pose || "a different pose")}</b> — let's move into <b>${this.esc(poseName || "the target pose")}</b>. No rush, I'm watching carefully.`;
           } else if (evalData.pose_status === "ADJUST") {
             const bad = (evalData.incorrect_joints || []).slice(0, 2);
             const jr = (evalData.joint_results || []).find(j => bad.includes(j.joint_name));
             const tip = jr && jr.feedback_message ? ` ${this.esc(jr.feedback_message)}.` : "";
-            msg = `💡 <b>Nearly there</b> (${Math.round(evalData.overall_score || 0)}%).${tip}`;
+            msg = `<b>Nearly there</b> (${Math.round(evalData.overall_score || 0)}%).${tip}`;
             key = "adjust_pose";
           } else if (evalData.pose_status === "CORRECT") {
             key = "correct_pose";
-            msg = `😊 <b>Beautiful form</b> in ${this.esc(poseName || "this pose")} — ${Math.round(evalData.overall_score || 0)}%. Hold steady and breathe.`;
+            msg = `<b>Strong alignment</b> in ${this.esc(poseName || "this pose")} — ${Math.round(evalData.overall_score || 0)}%. Hold steady and breathe.`;
           } else {
             key = "idle";
-            msg = `🧘 Step into the frame and I'll track your <b>${this.esc(poseName || "pose")}</b> with you.`;
+            msg = `Step into the frame and I'll track your <b>${this.esc(poseName || "pose")}</b> with you.`;
           }
           if (key === this._assessKey) { this._assessCount++; }
           else { this._assessKey = key; this._assessCount = 1; }
@@ -4873,21 +5311,21 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
 
         onAssessmentError() {
           if (this.setState("error")) {
-            this.status(`📡 <b>Assessment unavailable</b> — I lost contact with the posture service. Your camera view is unaffected; I'll resume when results arrive.`);
+            this.status(`<b>Assessment unavailable</b> — I lost contact with the posture service. Your camera view is unaffected; I'll resume when results arrive.`);
           }
         },
 
         onHoldComplete(score, poseName) {
           const token = ++this._celebrateToken;
           if (this.setState("celebrating")) {
-            this.status(`🎉 <b>Hold complete!</b> ${this.esc(poseName || "That pose")} held at ${Math.round(score || 0)}%. Lovely control.`);
+            this.status(`<b>Hold complete!</b> ${this.esc(poseName || "That pose")} held at ${Math.round(score || 0)}%. Lovely control.`);
           }
           setTimeout(() => { if (token === this._celebrateToken) this.setState("idle"); }, 3600);
         },
 
         onListening(on) {
           this.setState(on ? "listening" : "idle");
-          if (on) this.status(`🎙️ <b>Listening…</b> speak now, I'm all ears.`);
+          if (on) this.status(`<b>Listening…</b> speak now.`);
         },
 
         onThinking(on) {
@@ -4917,7 +5355,7 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
           }
           this.renderChips();
           if (!this._lastEval && !document.getElementById("kiki-status")) {
-            this.status(`👋 <b>Hi, I'm Kiki!</b> Practice with your camera and I'll react to your real form — or ask me about any pose below.`);
+            this.status(`<b>Hi, I'm Kiki.</b> Practice with your camera and I'll react to your real form — or ask me about any pose below.`);
           }
         },
 
@@ -4966,7 +5404,7 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
 
           if (!ctx) {
             this.setState("confused");
-            this.say(`Hmm — I don't have a pose in focus. Open any pose's <b>Learn 📖</b> guide or start a practice, then ask me again.`);
+            this.say(`Hmm — I don't have a pose in focus. Open any pose's <b>Learn</b> guide or start a practice, then ask me again.`);
             return;
           }
           const p = ctx.pose;
@@ -4976,22 +5414,22 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
           if (wantsSteps) {
             this.setState("idle");
             const top = steps.slice(0, 4).map((s, i) => `${i + 1}. ${this.esc(s)}`).join("<br>");
-            this.say(`🧘 <b>${this.esc(p.name)}</b> — from its own guide:<br>${top || "No written steps stored for this pose yet."}<br><button class="btn btn-secondary" style="min-height:36px;font-size:12px;margin-top:8px;" onclick="openPoseDetails(${Number(p.id)})">FULL GUIDE 📖</button>`);
+            this.say(`<b>${this.esc(p.name)}</b> — from its own guide:<br>${top || "No written steps stored for this pose yet."}<br><button class="btn btn-secondary" style="min-height:36px;font-size:12px;margin-top:8px;" onclick="openPoseDetails(${Number(p.id)})">FULL GUIDE</button>`);
             return;
           }
           if (wantsBreath) {
             this.setState("idle");
             const breathy = steps.filter(s => /breath|inhale|exhale|breathe/i.test(String(s)));
             this.say(breathy.length
-              ? `💨 <b>Breathing for ${this.esc(p.name)}:</b><br>${breathy.map(s => `• ${this.esc(s)}`).join("<br>")}<br><span style="color:var(--dim);font-size:12px;">Quoted from the pose's verified instructions.</span>`
-              : `💨 This pose's stored instructions don't include a specific breathing cue — breathe slowly through your nose and never hold your breath to force a shape.`);
+              ? `<b>Breathing for ${this.esc(p.name)}:</b><br>${breathy.map(s => `• ${this.esc(s)}`).join("<br>")}<br><span style="color:var(--dim);font-size:12px;">Quoted from the pose's verified instructions.</span>`
+              : `This pose's stored instructions don't include a specific breathing cue — breathe slowly through your nose and never hold your breath to force a shape.`);
             return;
           }
           if (wantsSafety) {
             this.setState("idle");
             this.say(p.precautions
-              ? `⚠️ <b>Safety for ${this.esc(p.name)}:</b> ${this.esc(p.precautions)}<br><span style="color:var(--dim);font-size:12px;">This is general guidance, not medical advice — skip anything that hurts.</span>`
-              : `⚠️ No specific precautions are stored for ${this.esc(p.name)}. As a rule: skip anything that causes sharp pain, and tell your teacher about injuries.`);
+              ? `<b>Safety for ${this.esc(p.name)}:</b> ${this.esc(p.precautions)}<br><span style="color:var(--dim);font-size:12px;">This is general guidance, not medical advice — skip anything that hurts.</span>`
+              : `No specific precautions are stored for ${this.esc(p.name)}. As a rule: skip anything that causes sharp pain, and tell your teacher about injuries.`);
             return;
           }
           if (wantsFix) {
@@ -5002,10 +5440,10 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
                 const tip = j.feedback_message ? ` — ${this.esc(j.feedback_message)}` : "";
                 return `• <b>${this.esc(j.formatted_name || j.joint_name)}</b>: you ${Math.round(j.actual_angle)}°, target ${Math.round(j.target_angle)}° (±${Math.round(j.tolerance)}°)${tip}`;
               }).join("<br>");
-              this.say(`🔧 <b>Measured right now</b> in ${this.esc(p.name)}:<br>${lines}`);
+              this.say(`<b>Measured right now</b> in ${this.esc(p.name)}:<br>${lines}`);
             } else if (ev) {
               this.setState("correct_pose");
-              this.say(`✨ Nothing to fix — your last assessment in <b>${this.esc(p.name)}</b> scored ${Math.round(ev.overall_score || 0)}% with no incorrect joints. Hold it steady!`);
+              this.say(`Nothing to fix — your last assessment in <b>${this.esc(p.name)}</b> scored ${Math.round(ev.overall_score || 0)}% with no incorrect joints. Hold it steady!`);
             } else {
               this.setState("confused");
               this.say(`I have <b>no live assessment</b> for ${this.esc(p.name)} yet — start the camera practice and I'll point at exactly what to adjust.`);
@@ -5016,7 +5454,7 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
             if (ev) {
               this.setState(ev.pose_status === "CORRECT" ? "correct_pose" : "adjust_pose");
               const rows = (ev.joint_results || []).slice(0, 6).map(j => this.jointLine(j)).join("");
-              this.say(`📊 <b>Your live score: ${Math.round(ev.overall_score || 0)}%</b> (${this.esc(ev.score_level || ev.pose_status || "")}) in ${this.esc(p.name)}.${ev.is_hold_valid ? " Valid hold — timer is counting." : " Hold not valid yet — timer is paused."}<table class="kiki-angle-table">${rows}</table>`);
+              this.say(`<b>Your live score: ${Math.round(ev.overall_score || 0)}%</b> (${this.esc(ev.score_level || ev.pose_status || "")}) in ${this.esc(p.name)}.${ev.is_hold_valid ? " Valid hold — timer is counting." : " Hold not valid yet — timer is paused."}<table class="kiki-angle-table">${rows}</table>`);
             } else {
               this.setState("confused");
               this.say(`No score measured yet for <b>${this.esc(p.name)}</b> — scores only come from live camera assessments. Start practising and ask again!`);
@@ -5091,7 +5529,7 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
         updateSpeakBtn() {
           const btn = document.getElementById("kiki-speak-toggle");
           if (btn) {
-            btn.innerText = this._speakOn ? "🔊" : "🔇";
+            btn.innerHTML = window.kiIcon ? kiIcon(this._speakOn ? "volume2" : "volumeX", 15) : (this._speakOn ? "ON" : "OFF");
             btn.title = this._speakOn ? "Read replies aloud: ON (female voice)" : "Read replies aloud: OFF";
             btn.classList.toggle("kiki-off", !this._speakOn);
           }
@@ -5153,7 +5591,7 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
       const btn = input ? input.parentElement.querySelector("button") : null;
       const email = (input.value || "").trim();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        if (msg) { msg.style.color = "var(--status-error)"; msg.innerText = "⚠ Please enter a valid email address to join the beta list."; }
+        if (msg) { msg.style.color = "var(--status-error)"; msg.innerText = "Please enter a valid email address to join the beta list."; }
         input.focus();
         return;
       }
@@ -5167,11 +5605,11 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
         });
         if (msg) {
           msg.style.color = "var(--status-success)";
-          msg.innerText = "✓ " + (data.message || "You joined the Karate AI beta waitlist!");
+          msg.innerText = (data.message || "You joined the Karate AI beta waitlist!");
         }
         input.value = "";
       } catch (e) {
-        if (msg) { msg.style.color = "var(--status-error)"; msg.innerText = "⚠ " + (e.message || "Could not join the beta list."); }
+        if (msg) { msg.style.color = "var(--status-error)"; msg.innerText = (e.message || "Could not join the beta list."); }
       }
       if (btn) { btn.disabled = false; }
     }
@@ -5239,14 +5677,16 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
   }
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function poseImageFor(p) {
-    // Professional reference photographs (static/images/poses/) are
-    // discovered server-side via GET /api/pose-photos, so a photo URL is
-    // only ever used when the file genuinely exists. Otherwise the bundled
-    // illustration is used — never a broken image, never a wrong-pose photo.
+    // Verified reference photographs (static/images/poses/) are discovered
+    // server-side via GET /api/pose-photos or p.photo_webp_path. Never fall back
+    // to inaccurate stick-figure SVGs inside the Pose Library.
     var photo = posePhotoFor(p);
     if (photo) return photo;
-    if (p && p.image_path) { var ip = p.image_path; if (ip.charAt(0) !== '/') ip = '/' + ip; return ip; }
-    return '/assets/images/yoga/' + poseSlug(p && p.name) + '.png';
+    if (p && p.photo_webp_path) {
+      var wp = String(p.photo_webp_path);
+      return wp.charAt(0) === '/' ? wp : '/' + wp;
+    }
+    return null;
   }
   // Server-confirmed photo map: {poseId: url}. Populated once from
   // /api/pose-photos; empty until real photo files are added.
@@ -5279,49 +5719,58 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
     var grid = document.getElementById('library-grid');
     if (grid && Array.isArray(poses)) {
       grid.innerHTML = poses.map(function (p) {
-        var img = poseImageFor(p), fig = poseFigureFor(p);
+        var img = poseImageFor(p);
         var desc = p.description ? esc(p.description.substring(0, 110)) + (p.description.length > 110 ? '...' : '') : 'Alignment targets verified live by the KI.AI engine.';
         var safeName = esc(p.name).replace(/'/g, "\\'");
+        var mediaHtml = img
+          ? '<img src="' + img + '" alt="' + esc(p.name) + ' yoga pose reference photograph" loading="lazy" style="object-fit:contain;background:#F3EFE8;" onerror="this.outerHTML=\'<div style=&quot;display:flex;align-items:center;justify-content:center;height:100%;padding:16px;text-align:center;color:var(--muted);font-size:12.5px;&quot;>Reference photograph unavailable</div>\'">'
+          : '<div style="display:flex;align-items:center;justify-content:center;height:100%;padding:16px;text-align:center;color:var(--muted);font-size:12.5px;">Reference photograph unavailable</div>';
         return '<article class="pose-card reveal in">' +
-          '<div class="pose-card-img"><img src="' + img + '" alt="' + esc(p.name) + ' yoga pose demonstration" loading="lazy" onerror="this.onerror=null;this.src=\'' + fig + '\';">' +
+          '<div class="pose-card-img">' + mediaHtml +
           '<span class="pose-diff">' + esc(p.difficulty || p.level || 'All levels') + '</span></div>' +
           '<div class="pose-card-body"><h3>' + esc(p.name) + '</h3>' +
           '<div class="pose-sanskrit">' + esc(p.sanskrit_name || '') + '</div>' +
           '<p>' + desc + '</p>' +
           '<div class="pose-card-actions">' +
-          '<button class="btn btn-secondary" style="flex:1;min-height:40px;padding:6px 12px;font-size:12px;" onclick="openPoseDetails(' + p.id + ')">Learn 📖</button>' +
+          '<button class="btn btn-secondary" style="flex:1;min-height:40px;padding:6px 12px;font-size:12px;" onclick="openPoseDetails(' + p.id + ')">Learn</button>' +
           '<button class="btn btn-secondary" style="flex:1;min-height:40px;padding:6px 12px;font-size:12px;" onclick="practiceSinglePose(' + p.id + ', \'' + safeName + '\')">Practice →</button>' +
           '</div></div></article>';
       }).join('');
     }
-    /* Home collection preview: first 6 non-sequence poses with images */
+    /* Home collection preview: first 6 non-sequence poses with photos */
     var home = document.getElementById('home-pose-grid');
     if (home && Array.isArray(poses) && typeof allPoses !== 'undefined') {
       var picks = poses.filter(function (p) { return p.name && p.name.toLowerCase().indexOf('step') !== 0; }).slice(0, 6);
       if (!picks.length) picks = poses.slice(0, 6);
       home.innerHTML = picks.map(function (p, i) {
-        var img = poseImageFor(p), fig = poseFigureFor(p);
+        var img = poseImageFor(p);
         var safeName = esc(p.name).replace(/'/g, "\\'");
         var labels = ['01 / THE PRACTICE', '02 / THE MOVEMENT', '03 / THE BALANCE', '04 / THE FLOW', '05 / THE RESTORE', '06 / THE POWER'];
+        var mediaHtml = img
+          ? '<img src="' + img + '" alt="' + esc(p.name) + ' yoga pose" loading="lazy" style="object-fit:contain;background:#F3EFE8;">'
+          : '<div style="display:flex;align-items:center;justify-content:center;height:100%;padding:16px;text-align:center;color:var(--muted);font-size:12.5px;">Reference photograph unavailable</div>';
         return '<article class="pose-card reveal in" style="--reveal-delay:' + (i * 70) + 'ms">' +
-          '<div class="pose-card-img"><img src="' + img + '" alt="' + esc(p.name) + ' yoga pose" loading="lazy" onerror="this.onerror=null;this.src=\'' + fig + '\';">' +
+          '<div class="pose-card-img">' + mediaHtml +
           '<span class="pose-diff">' + esc(p.difficulty || 'All levels') + '</span></div>' +
           '<div class="pose-card-body"><span class="meta-label" style="font-size:10px;">' + labels[i % labels.length] + '</span>' +
           '<h3 style="margin-top:4px;">' + esc(p.name) + '</h3>' +
           '<div class="pose-sanskrit">' + esc(p.sanskrit_name || '') + '</div>' +
-          '<div class="pose-card-actions"><button class="btn btn-secondary" style="flex:1;min-height:42px;font-size:12.5px;" onclick="openPoseDetails(' + p.id + ')">LEARN 📖</button><button class="btn btn-terracotta" style="flex:1.4;min-height:42px;font-size:12.5px;" onclick="practiceSinglePose(' + p.id + ', \'' + safeName + '\')">PRACTISE →</button></div>' +
+          '<div class="pose-card-actions"><button class="btn btn-secondary" style="flex:1;min-height:42px;font-size:12.5px;" onclick="openPoseDetails(' + p.id + ')">LEARN</button><button class="btn btn-terracotta" style="flex:1.4;min-height:42px;font-size:12.5px;" onclick="practiceSinglePose(' + p.id + ', \'' + safeName + '\')">PRACTISE →</button></div>' +
           '</div></article>';
       }).join('');
     }
   };
 
-  /* Real-data progress charts with honest empty state (no invented stats) */
+  /* Real-data progress charts with honest empty state (lazy-loads Chart.js on demand) */
   var chartRefs = [];
-  window.renderCharts = function () {
+  window.renderCharts = async function () {
     var user = (typeof currentUser !== 'undefined') ? currentUser : null;
     var emptyEl = document.getElementById('progress-empty-state');
     function showEmpty(show) { if (emptyEl) emptyEl.style.display = show ? 'block' : 'none'; }
     if (!user) { showEmpty(true); return; }
+    if (typeof window.Chart !== 'function' && typeof window.ensureChartJsLoaded === 'function') {
+      try { await window.ensureChartJsLoaded(); } catch (e) {}
+    }
     var uid = user.id;
     function draw(progression, breakdown) {
       chartRefs.forEach(function (c) { try { c.destroy(); } catch (e) {} });
@@ -5398,6 +5847,6 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
   });
 })();
 </script>
-
+<script src="/static/js/production_app.js"></script>
 </body>
 </html>

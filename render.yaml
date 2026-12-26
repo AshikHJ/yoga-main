@@ -1,9 +1,31 @@
 services:
   - type: web
-    name: ki-ai-posture-intelligence
+    name: ki-ai-yoga-coach
     runtime: python
-    buildCommand: pip install -r requirements.txt
-    startCommand: gunicorn web_app:app
+    buildCommand: pip install --upgrade pip && pip install -r requirements.txt
+    preDeployCommand: python3 -m database.migrations
+    startCommand: gunicorn -c gunicorn.conf.py web_app:app
+    healthCheckPath: /healthz
     envVars:
       - key: PYTHON_VERSION
         value: 3.12.0
+      - key: FLASK_ENV
+        value: production
+      - key: FORCE_HTTPS
+        value: "true"
+      - key: CSRF_STRICT
+        value: "true"
+      - key: KI_AI_DEMO_MODE
+        value: "false"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: ADMIN_TOKEN
+        sync: false

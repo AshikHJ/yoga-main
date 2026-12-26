@@ -1,0 +1,346 @@
+{
+  "status": "COMPLETE",
+  "total_required_poses": 24,
+  "verified_present": 24,
+  "missing_count": 0,
+  "upload_endpoint": "POST /api/admin/poses/<pose_id>/photo",
+  "assets": [
+    {
+      "pose_id": 1,
+      "name": "Tadasana",
+      "sanskrit_name": "T\u0101\u1e0d\u0101sana (Mountain Pose)",
+      "category": "Standing",
+      "required_filename_webp": "static/images/poses/tadasana-mountain.webp",
+      "required_thumbnail_spec": "WebP <= 80KB, 640x480 or 800x600 (4:3) / full-body visible on neutral warm studio background",
+      "status": "VERIFIED_PRESENT",
+      "existing_files": [
+        "static/images/poses/tadasana-mountain.webp"
+      ],
+      "fallback_svg": "assets/pose_figures/tadasana.svg",
+      "source_license": "KI.AI Sunlit Studio WebP (local studio generation)"
+    },
+    {
+      "pose_id": 2,
+      "name": "Virabhadrasana II",
+      "sanskrit_name": "V\u012brabhadr\u0101sana II (Warrior II)",
+      "category": "Strength",
+      "required_filename_webp": "static/images/poses/virabhadrasana-warrior-ii.webp",
+      "required_thumbnail_spec": "WebP <= 80KB, 640x480 or 800x600 (4:3) / full-body visible on neutral warm studio background",
+      "status": "VERIFIED_PRESENT",
+      "existing_files": [
+        "static/images/poses/virabhadrasana-warrior-ii.webp"
+      ],
+      "fallback_svg": "assets/pose_figures/virabhadrasana_ii.svg",
+      "source_license": "KI.AI Sunlit Studio WebP (local studio generation)"
+    },
+    {
+      "pose_id": 3,
+      "name": "Vrikshasana",
+      "sanskrit_name": "V\u1e5bk\u1e63\u0101sana (Tree Pose)",
+      "category": "Balance",
+      "required_filename_webp": "static/images/poses/vrikshasana-tree.webp",
+      "required_thumbnail_spec": "WebP <= 80KB, 640x480 or 800x600 (4:3) / full-body visible on neutral warm studio background",
+      "status": "VERIFIED_PRESENT",
+      "existing_files": [
+        "static/images/poses/vrikshasana-tree.jpg",
+        "static/images/poses/vrikshasana-tree.webp"
+      ],
+      "fallback_svg": "assets/pose_figures/vrikshasana.svg",
+      "source_license": "KI.AI Sunlit Studio WebP (local studio generation)"
+    },
+    {
+      "pose_id": 4,
+      "name": "Trikonasana",
+      "sanskrit_name": "Utthita Triko\u1e47\u0101sana (Extended Triangle)",
+      "category": "Flexibility",
+      "required_filename_webp": "static/images/poses/trikonasana-triangle.webp",
+      "required_thumbnail_spec": "WebP <= 80KB, 640x480 or 800x600 (4:3) / full-body visible on neutral warm studio background",
+      "status": "VERIFIED_PRESENT",
+      "existing_files": [
+        "static/images/poses/trikonasana-triangle.webp"
+      ],
+      "fallback_svg": "assets/pose_figures/trikonasana.svg",
+      "source_license": "KI.AI Sunlit Studio WebP (local studio generation)"
+    },
+    {
+      "pose_id": 5,
+      "name": "Utkatasana",
+      "sanskrit_name": "Utka\u1e6d\u0101sana (Chair Pose)",
+      "category": "Strength",
+      "required_filename_webp": "static/images/poses/utkatasana-chair.webp",
+      "required_thumbnail_spec": "WebP <= 80KB, 640x480 or 800x600 (4:3) / full-body visible on neutral warm studio background",
+      "status": "VERIFIED_PRESENT",
+      "existing_files": [
+        "static/images/poses/utkatasana-chair.webp"
+      ],
+      "fallback_svg": "assets/pose_figures/utkatasana.svg",
+      "source_license": "KI.AI Sunlit Studio WebP (local studio generation)"
+    },
+    {
+      "pose_id": 6,
+      "name": "Bhujangasana",
+      "sanskrit_name": "Bhuja\u1e45g\u0101sana (Cobra Pose)",
+      "category": "Flexibility",
+      "required_filename_webp": "static/images/poses/bhujangasana-cobra.webp",
+      "required_thumbnail_spec": "WebP <= 80KB, 640x480 or 800x600 (4:3) / full-body visible on neutral warm studio background",
+      "status": "VERIFIED_PRESENT",
+      "existing_files": [
+        "static/images/poses/bhujangasana-cobra.webp"
+      ],
+      "fallback_svg": "assets/pose_figures/bhujangasana.svg",
+      "source_license": "KI.AI Sunlit Studio WebP (local studio generation)"
+    },
+    {
+      "pose_id": 7,
+      "name": "Balasana",
+      "sanskrit_name": "B\u0101l\u0101sana (Child's Pose)",
+      "category": "Relaxation",
+      "required_filename_webp": "static/images/poses/balasana-child.webp",
+      "required_thumbnail_spec": "WebP <= 80KB, 640x480 or 800x600 (4:3) / full-body visible on neutral warm studio background",
+      "status": "VERIFIED_PRESENT",
+      "existing_files": [
+        "static/images/poses/balasana-child.webp"
+      ],
+      "fallback_svg": "assets/pose_figures/balasana.svg",
+      "source_license": "KI.AI Sunlit Studio WebP (local studio generation)"
+    },
+    {
+      "pose_id": 8,
+      "name": "Adho Mukha Svanasana",
+      "sanskrit_name": "Adho Mukha \u015av\u0101n\u0101sana (Downward-Facing Dog)",
+      "category": "Strength",
+      "required_filename_webp": "static/images/poses/adho-mukha-svanasana-downdog.webp",
+      "required_thumbnail_spec": "WebP <= 80KB, 640x480 or 800x600 (4:3) / full-body visible on neutral warm studio background",
+      "status": "VERIFIED_PRESENT",
+      "existing_files": [
+        "static/images/poses/adho-mukha-svanasana-downdog.webp"
+      ],
+      "fallback_svg": "assets/pose_figures/adho_mukha_svanasana.svg",
+      "source_license": "KI.AI Sunlit Studio WebP (local studio generation)"
+    },
+    {
+      "pose_id": 9,
+      "name": "Setu Bandhasana",
+      "sanskrit_name": "Setu Bandh\u0101sana (Bridge Pose)",
+      "category": "Flexibility",
+      "required_filename_webp": "static/images/poses/setu-bandhasana-bridge.webp",
+      "required_thumbnail_spec": "WebP <= 80KB, 640x480 or 800x600 (4:3) / full-body visible on neutral warm studio background",
+      "status": "VERIFIED_PRESENT",
+      "existing_files": [
+        "static/images/poses/setu-bandhasana-bridge.webp"
+      ],
+      "fallback_svg": "assets/pose_figures/setu_bandhasana.svg",
+      "source_license": "KI.AI Sunlit Studio WebP (local studio generation)"
+    },
+    {
+      "pose_id": 10,
+      "name": "Dhanurasana",
+      "sanskrit_name": "Dhanur\u0101sana (Bow Pose)",
+      "category": "Flexibility",
+      "required_filename_webp": "static/images/poses/dhanurasana-bow.webp",
+      "required_thumbnail_spec": "WebP <= 80KB, 640x480 or 800x600 (4:3) / full-body visible on neutral warm studio background",
+      "status": "VERIFIED_PRESENT",
+      "existing_files": [
+        "static/images/poses/dhanurasana-bow.webp"
+      ],
+      "fallback_svg": "assets/pose_figures/dhanurasana.svg",
+      "source_license": "KI.AI Sunlit Studio WebP (local studio generation)"
+    },
+    {
+      "pose_id": 11,
+      "name": "Natarajasana",
+      "sanskrit_name": "Na\u1e6dar\u0101j\u0101sana (Dancer Pose)",
+      "category": "Balance",
+      "required_filename_webp": "static/images/poses/natarajasana-dancer.webp",
+      "required_thumbnail_spec": "WebP <= 80KB, 640x480 or 800x600 (4:3) / full-body visible on neutral warm studio background",
+      "status": "VERIFIED_PRESENT",
+      "existing_files": [
+        "static/images/poses/natarajasana-dancer.webp"
+      ],
+      "fallback_svg": "assets/pose_figures/natarajasana.svg",
+      "source_license": "Wikimedia Commons (File:Mr-yoga-lord_of_dance_5.jpg, CC BY-SA 4.0, Mr. Yoga)"
+    },
+    {
+      "pose_id": 12,
+      "name": "Sukhasana",
+      "sanskrit_name": "Sukh\u0101sana (Easy Pose)",
+      "category": "Sitting",
+      "required_filename_webp": "static/images/poses/sukhasana-easy.webp",
+      "required_thumbnail_spec": "WebP <= 80KB, 640x480 or 800x600 (4:3) / full-body visible on neutral warm studio background",
+      "status": "VERIFIED_PRESENT",
+      "existing_files": [
+        "static/images/poses/sukhasana-easy.webp"
+      ],
+      "fallback_svg": "assets/pose_figures/sukhasana.svg",
+      "source_license": "Wikimedia Commons (File:L2045152_retouch_flattened2_preview.jpg, CC BY-SA 4.0)"
+    },
+    {
+      "pose_id": 13,
+      "name": "Step 1: Pranamasana",
+      "sanskrit_name": "Pranamasana",
+      "category": "Surya Namaskar",
+      "required_filename_webp": "static/images/poses/surya-namaskar-01-pranamasana.webp",
+      "required_thumbnail_spec": "WebP <= 80KB, 640x480 or 800x600 (4:3) / full-body visible on neutral warm studio background",
+      "status": "VERIFIED_PRESENT",
+      "existing_files": [
+        "static/images/poses/surya-namaskar-01-pranamasana.webp"
+      ],
+      "fallback_svg": "assets/pose_figures/pranamasana.svg",
+      "source_license": "Wikimedia Commons (File:Mr-yoga-mountain-pose-hands_in_prayer.jpg, CC BY-SA 4.0, Mr. Yoga)"
+    },
+    {
+      "pose_id": 14,
+      "name": "Step 2: Hasta Uttanasana",
+      "sanskrit_name": "Hasta Uttanasana",
+      "category": "Surya Namaskar",
+      "required_filename_webp": "static/images/poses/surya-namaskar-02-hasta-uttanasana.webp",
+      "required_thumbnail_spec": "WebP <= 80KB, 640x480 or 800x600 (4:3) / full-body visible on neutral warm studio background",
+      "status": "VERIFIED_PRESENT",
+      "existing_files": [
+        "static/images/poses/surya-namaskar-02-hasta-uttanasana.webp"
+      ],
+      "fallback_svg": "assets/pose_figures/hasta_uttanasana.svg",
+      "source_license": "Wikimedia Commons (File:Mr-yoga-upward_salute_2.jpg, CC BY-SA 4.0, Mr. Yoga)"
+    },
+    {
+      "pose_id": 15,
+      "name": "Step 3: Uttanasana",
+      "sanskrit_name": "Uttanasana",
+      "category": "Surya Namaskar",
+      "required_filename_webp": "static/images/poses/surya-namaskar-03-uttanasana.webp",
+      "required_thumbnail_spec": "WebP <= 80KB, 640x480 or 800x600 (4:3) / full-body visible on neutral warm studio background",
+      "status": "VERIFIED_PRESENT",
+      "existing_files": [
+        "static/images/poses/surya-namaskar-03-uttanasana.webp"
+      ],
+      "fallback_svg": "assets/pose_figures/uttanasana.svg",
+      "source_license": "Wikimedia Commons (File:Uttanasana_finita_1300px.jpg, CC BY-SA 4.0)"
+    },
+    {
+      "pose_id": 16,
+      "name": "Step 4: Ashwa Sanchalanasana (Right Leg Back)",
+      "sanskrit_name": "Ashwa Sanchalanasana",
+      "category": "Surya Namaskar",
+      "required_filename_webp": "static/images/poses/surya-namaskar-04-ashwa-sanchalanasana.webp",
+      "required_thumbnail_spec": "WebP <= 80KB, 640x480 or 800x600 (4:3) / full-body visible on neutral warm studio background",
+      "status": "VERIFIED_PRESENT",
+      "existing_files": [
+        "static/images/poses/surya-namaskar-04-ashwa-sanchalanasana.webp"
+      ],
+      "fallback_svg": "assets/pose_figures/ashwa_sanchalanasana_r.svg",
+      "source_license": "Wikimedia Commons (File:Ashwasanchalanasana_1.jpg, CC BY-SA 4.0)"
+    },
+    {
+      "pose_id": 17,
+      "name": "Step 5: Dandasana (Plank Pose)",
+      "sanskrit_name": "Phalakasana / Dandasana",
+      "category": "Surya Namaskar",
+      "required_filename_webp": "static/images/poses/surya-namaskar-05-dandasana-plank.webp",
+      "required_thumbnail_spec": "WebP <= 80KB, 640x480 or 800x600 (4:3) / full-body visible on neutral warm studio background",
+      "status": "VERIFIED_PRESENT",
+      "existing_files": [
+        "static/images/poses/surya-namaskar-05-dandasana-plank.webp"
+      ],
+      "fallback_svg": "assets/pose_figures/dandasana.svg",
+      "source_license": "Wikimedia Commons (File:Chaturanga-Dandasana_high_Yoga-Asana_Nina-Mel.jpg, CC BY 3.0, Nina Mel)"
+    },
+    {
+      "pose_id": 18,
+      "name": "Step 6: Ashtanga Namaskara",
+      "sanskrit_name": "Ashtanga Namaskara",
+      "category": "Surya Namaskar",
+      "required_filename_webp": "static/images/poses/surya-namaskar-06-ashtanga-namaskara.webp",
+      "required_thumbnail_spec": "WebP <= 80KB, 640x480 or 800x600 (4:3) / full-body visible on neutral warm studio background",
+      "status": "VERIFIED_PRESENT",
+      "existing_files": [
+        "static/images/poses/surya-namaskar-06-ashtanga-namaskara.webp"
+      ],
+      "fallback_svg": "assets/pose_figures/ashtanga_namaskara.svg",
+      "source_license": "Wikimedia Commons (File:6Ashtanga_Namaskara.JPG, CC BY-SA 3.0)"
+    },
+    {
+      "pose_id": 19,
+      "name": "Step 7: Bhujangasana (Cobra Pose)",
+      "sanskrit_name": "Bhujangasana",
+      "category": "Surya Namaskar",
+      "required_filename_webp": "static/images/poses/surya-namaskar-07-bhujangasana.webp",
+      "required_thumbnail_spec": "WebP <= 80KB, 640x480 or 800x600 (4:3) / full-body visible on neutral warm studio background",
+      "status": "VERIFIED_PRESENT",
+      "existing_files": [
+        "static/images/poses/surya-namaskar-07-bhujangasana.webp"
+      ],
+      "fallback_svg": "assets/pose_figures/bhujangasana.svg",
+      "source_license": "KI.AI Sunlit Studio WebP (local studio generation)"
+    },
+    {
+      "pose_id": 20,
+      "name": "Step 8: Parvatasana / Downward Dog",
+      "sanskrit_name": "Parvatasana",
+      "category": "Surya Namaskar",
+      "required_filename_webp": "static/images/poses/surya-namaskar-08-parvatasana.webp",
+      "required_thumbnail_spec": "WebP <= 80KB, 640x480 or 800x600 (4:3) / full-body visible on neutral warm studio background",
+      "status": "VERIFIED_PRESENT",
+      "existing_files": [
+        "static/images/poses/surya-namaskar-08-parvatasana.webp"
+      ],
+      "fallback_svg": "assets/pose_figures/parvatasana.svg",
+      "source_license": "KI.AI Sunlit Studio WebP (local studio generation)"
+    },
+    {
+      "pose_id": 21,
+      "name": "Step 9: Ashwa Sanchalanasana (Right Leg Forward)",
+      "sanskrit_name": "Ashwa Sanchalanasana",
+      "category": "Surya Namaskar",
+      "required_filename_webp": "static/images/poses/surya-namaskar-09-ashwa-sanchalanasana.webp",
+      "required_thumbnail_spec": "WebP <= 80KB, 640x480 or 800x600 (4:3) / full-body visible on neutral warm studio background",
+      "status": "VERIFIED_PRESENT",
+      "existing_files": [
+        "static/images/poses/surya-namaskar-09-ashwa-sanchalanasana.webp"
+      ],
+      "fallback_svg": "assets/pose_figures/ashwa_sanchalanasana_l.svg",
+      "source_license": "Wikimedia Commons (File:Ashwa_sanchalanasana_zamkovoi.jpg, CC BY-SA 4.0)"
+    },
+    {
+      "pose_id": 22,
+      "name": "Step 10: Uttanasana (Forward Fold)",
+      "sanskrit_name": "Uttanasana",
+      "category": "Surya Namaskar",
+      "required_filename_webp": "static/images/poses/surya-namaskar-10-uttanasana.webp",
+      "required_thumbnail_spec": "WebP <= 80KB, 640x480 or 800x600 (4:3) / full-body visible on neutral warm studio background",
+      "status": "VERIFIED_PRESENT",
+      "existing_files": [
+        "static/images/poses/surya-namaskar-10-uttanasana.webp"
+      ],
+      "fallback_svg": "assets/pose_figures/uttanasana.svg",
+      "source_license": "Wikimedia Commons (File:Uttanasana_finita_1300px.jpg, CC BY-SA 4.0, reused symmetrical pose)"
+    },
+    {
+      "pose_id": 23,
+      "name": "Step 11: Hasta Uttanasana",
+      "sanskrit_name": "Hasta Uttanasana",
+      "category": "Surya Namaskar",
+      "required_filename_webp": "static/images/poses/surya-namaskar-11-hasta-uttanasana.webp",
+      "required_thumbnail_spec": "WebP <= 80KB, 640x480 or 800x600 (4:3) / full-body visible on neutral warm studio background",
+      "status": "VERIFIED_PRESENT",
+      "existing_files": [
+        "static/images/poses/surya-namaskar-11-hasta-uttanasana.webp"
+      ],
+      "fallback_svg": "assets/pose_figures/hasta_uttanasana.svg",
+      "source_license": "Wikimedia Commons (File:Mr-yoga-upward_salute_2.jpg, CC BY-SA 4.0, reused symmetrical pose)"
+    },
+    {
+      "pose_id": 24,
+      "name": "Step 12: Pranamasana / Relax",
+      "sanskrit_name": "Pranamasana",
+      "category": "Surya Namaskar",
+      "required_filename_webp": "static/images/poses/surya-namaskar-12-pranamasana.webp",
+      "required_thumbnail_spec": "WebP <= 80KB, 640x480 or 800x600 (4:3) / full-body visible on neutral warm studio background",
+      "status": "VERIFIED_PRESENT",
+      "existing_files": [
+        "static/images/poses/surya-namaskar-12-pranamasana.webp"
+      ],
+      "fallback_svg": "assets/pose_figures/pranamasana.svg",
+      "source_license": "Wikimedia Commons (File:Mr-yoga-mountain-pose-hands_in_prayer.jpg, CC BY-SA 4.0, reused symmetrical pose)"
+    }
+  ]
+}

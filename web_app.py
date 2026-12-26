@@ -12,12 +12,32 @@ import os
 import socket
 import threading
 import secrets
+import hashlib
+import time
+from datetime import timedelta
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 import requests
-from flask import Flask, jsonify, redirect, render_template, request, send_from_directory, session
+from flask import Flask, g, jsonify, redirect, render_template, request, send_from_directory, session
 from flask_cors import CORS
+
+from security.middleware import (
+    RateLimiter,
+    apply_security_headers,
+    enforce_https_in_production,
+    ensure_csrf_token,
+    get_client_ip,
+    hash_ip,
+    sanitize_text,
+    verify_csrf_protection,
+)
+from security.auth_service import parse_device_name, verify_totp_code
+from routes.auth_routes import create_auth_blueprint
+from routes.kiki_routes import create_kiki_blueprint
+from routes.dashboard_routes import create_dashboard_blueprint
+from routes.teacher_routes import create_teacher_blueprint
+from routes.admin_routes import create_admin_blueprint
 
 from analysis.angle_calculator import AngleCalculator
 from analysis.feedback import FeedbackEngine
@@ -36,6 +56,7 @@ from payment.razorpay_client import get_razorpay_client
 from payment.entitlements import EntitlementService
 from coach.kiki import KikiService, KikiCharacterState, determine_kiki_state
 from coach.session_controller import PracticeSessionController, SessionLifecycleState
+from decider import YogaAgentOrchestrator
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -46,6 +67,9 @@ app = Flask(__name__, template_folder="templates", static_folder="static")
 app.secret_key = os.environ.get("SECRET_KEY", "ki_ai_production_secret_key_change_in_live")
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+app.config["SESSION_COOKIE_SECURE"] = bool(settings.IS_PRODUCTION and os.environ.get("FORCE_HTTPS", "false").lower() in {"true", "1", "yes"})
+app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=30)
+app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
 
 # Environment-configurable CORS
 allowed_origins_env = os.environ.get("ALLOWED_ORIGINS", "").strip()
@@ -58,28 +82,51 @@ else:
         "http://127.0.0.1:8080",
         "http://127.0.0.1:8081",
     ]
-CORS(app, origins=allowed_origins)
+CORS(app, origins=allowed_origins, supports_credentials=True)
+
+rate_limiter = RateLimiter()
+
+@app.before_request
+def _security_before_request():
+    """Enforces HTTPS, CSRF origin/token checks, session revocation, and timing telemetry."""
+    g.request_start = time.monotonic()
+
+    https_redirect = enforce_https_in_production()
+    if https_redirect is not None:
+        return https_redirect
+
+    ensure_csrf_token()
+    csrf_ok, csrf_err = verify_csrf_protection(allowed_origins)
+    if not csrf_ok:
+        return jsonify({"status": "error", "message": csrf_err}), 403
+
+    sess_token_id = session.get("auth_session_id")
+    if sess_token_id and session.get("user_id"):
+        if not db.get_auth_session(str(sess_token_id)):
+            session.clear()
+            return jsonify({"status": "error", "code": "SESSION_REVOKED", "message": "Session has been signed out."}), 401
 
 @app.after_request
 def set_security_headers(response):
-    """Sets defense-in-depth CSP and browser privacy/security headers."""
-    csp = (
-        "default-src 'self'; "
-        "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://checkout.razorpay.com; "
-        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
-        "font-src 'self' https://fonts.gstatic.com data:; "
-        "img-src 'self' data: https: blob:; "
-        "media-src 'self' blob:; "
-        "connect-src 'self' https://cdn.jsdelivr.net https://api.razorpay.com https://lumberjack.razorpay.com; "
-        "frame-src 'self' https://api.razorpay.com; "
-    )
-    response.headers["Content-Security-Policy"] = csp
-    response.headers["X-Frame-Options"] = "SAMEORIGIN"
-    response.headers["X-Content-Type-Options"] = "nosniff"
-    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    """Sets defense-in-depth CSP, security headers, and records sanitized API telemetry."""
+    response = apply_security_headers(response, is_production=settings.IS_PRODUCTION)
+    if request.path.startswith("/api/") and request.path != "/api/analyze_posture":
+        try:
+            start = getattr(g, "request_start", None)
+            latency_ms = round((time.monotonic() - start) * 1000.0, 2) if start else 0.0
+            db.log_api_usage(
+                endpoint=request.path[:120],
+                method=request.method,
+                status_code=response.status_code,
+                latency_ms=latency_ms,
+                user_id=session.get("user_id"),
+            )
+        except Exception:
+            pass
     return response
 
 db = Database()
+rate_limiter.attach_db(lambda: db, enabled=settings.SHARED_RATE_LIMIT)
 posture_checker = PostureChecker()
 recommender = PoseRecommender(db)
 session_planner = SessionPlanner(db)
@@ -87,6 +134,7 @@ conversational_coach = ConversationalCoach(db=db)
 voice_manager = get_voice_manager()
 razorpay_client = get_razorpay_client()
 kiki_service = KikiService(db=db)
+agent_orchestrator = YogaAgentOrchestrator(posture_checker=posture_checker, db=db)
 
 # Thread-safe in-memory cache for catalog poses
 _poses_cache_lock = threading.Lock()
@@ -167,8 +215,8 @@ def check_user_access(target_user_id: int) -> Tuple[bool, Optional[str]]:
             pass
         return False, "Access denied: Unauthorized access to requested user resource."
 
-    # If no active session, allow default demo users (ID 1 Abhilash, ID 2 Guest) only if demo mode is active
-    demo_allowed = os.environ.get("KI_AI_DEMO_MODE", "true").strip().lower() in {"true", "1", "yes"}
+    # Anonymous demo access is disabled by default (only enabled when KI_AI_DEMO_MODE=true explicitly).
+    demo_allowed = os.environ.get("KI_AI_DEMO_MODE", "false").strip().lower() in {"true", "1", "yes"}
     if demo_allowed and int(target_user_id) in (1, 2):
         return True, None
 
@@ -261,7 +309,7 @@ POSE_PHOTO_BASENAMES = {
     23: "surya-namaskar-11-hasta-uttanasana",
     24: "surya-namaskar-12-pranamasana",
 }
-POSE_PHOTO_EXTENSIONS = (".jpg", ".jpeg", ".webp", ".png")
+POSE_PHOTO_EXTENSIONS = (".webp", ".jpg", ".jpeg", ".png")
 
 
 @app.route("/api/pose-photos", methods=["GET"])
@@ -281,6 +329,13 @@ def pose_photos():
                 if candidate.is_file():
                     photos[str(pose_id)] = f"/static/images/poses/{basename}{ext}"
                     break
+    for pose in get_cached_poses():
+        pid = str(pose.get("id", ""))
+        img_url = str(pose.get("photo_webp_path") or pose.get("image_path") or "")
+        if pid and img_url.startswith("/static/images/poses/"):
+            rel = img_url.lstrip("/")
+            if Path(rel).is_file() and pid not in photos:
+                photos[pid] = img_url
     return jsonify({"status": "success", "photos": photos, "count": len(photos)})
 
 
@@ -300,26 +355,93 @@ def get_surya_poses():
 
 @app.route("/api/login", methods=["POST"])
 def login():
-    """Authenticates user with email and password with secure session binding."""
+    """Authenticates user with rate limiting, 2FA verification, Remember Me, and device tracking."""
     data = request.get_json(silent=True) or {}
-    email = str(data.get("email", "")).strip()
+    email = sanitize_text(data.get("email", ""), 254).lower()
     password = str(data.get("password", "")).strip()
+    remember_me = bool(data.get("remember_me", False))
+    totp_code = sanitize_text(data.get("totp_code", ""), 16)
+    backup_code = sanitize_text(data.get("backup_code", ""), 20)
 
     if not email or not password:
         return jsonify({"status": "error", "message": "Email and password are required."}), 400
 
+    ip_h = hash_ip(get_client_ip(request))
+    allowed, retry_after = rate_limiter.check(f"login:{ip_h}:{email}", max_requests=12, window_seconds=300)
+    if not allowed:
+        db.log_security_event("login_rate_limited", severity="warning", ip_hash=ip_h, endpoint="/api/login", details={"email": email})
+        return jsonify({"status": "error", "message": f"Too many login attempts. Retry in {retry_after}s."}), 429
+
     success, msg, user = db.authenticate_user(email, password)
     if success and user:
+        if user.get("totp_enabled"):
+            sec = db.get_user_security_details(user["id"]) or {}
+            verified_2fa = False
+            if totp_code and sec.get("totp_secret"):
+                verified_2fa = verify_totp_code(sec["totp_secret"], totp_code)
+            if not verified_2fa and backup_code:
+                code_hash = hashlib.sha256(backup_code.upper().encode("utf-8")).hexdigest()
+                try:
+                    stored_hashes = json.loads(sec.get("backup_codes_json") or "[]")
+                except Exception:
+                    stored_hashes = []
+                if code_hash in stored_hashes:
+                    remaining = [h for h in stored_hashes if h != code_hash]
+                    db.configure_user_totp(user["id"], sec.get("totp_secret"), True, remaining)
+                    verified_2fa = True
+            if not verified_2fa:
+                return jsonify({
+                    "status": "2fa_required",
+                    "requires_2fa": True,
+                    "message": "Two-factor authentication code is required.",
+                }), 403
+
+        device = parse_device_name(request.headers.get("User-Agent", ""))
+        auth_sess_id = secrets.token_urlsafe(24)
+        db.create_auth_session(
+            session_id=auth_sess_id,
+            user_id=user["id"],
+            device_name=device,
+            user_agent=request.headers.get("User-Agent", "")[:300],
+            ip_hash=ip_h,
+            remember_me=remember_me,
+        )
         session["user_id"] = user["id"]
         session["user_email"] = user["email"]
         session["is_admin"] = bool(user.get("is_admin", 0))
-        return jsonify({"status": "success", "message": msg, "user": user})
+        session["role"] = user.get("role") or ("admin" if session["is_admin"] else "customer")
+        session["auth_session_id"] = auth_sess_id
+        session["last_reauth_at"] = int(time.time())
+        session["csrf_token"] = secrets.token_urlsafe(32)
+        session.permanent = bool(remember_me)
+        vault = session.get("account_vault")
+        if not isinstance(vault, dict):
+            vault = {}
+        vault[str(user["id"])] = auth_sess_id
+        session["account_vault"] = vault
+        db.log_security_event("login_success", severity="info", user_id=user["id"], ip_hash=ip_h, endpoint="/api/login", details={"device": device})
+        return jsonify({
+            "status": "success",
+            "message": msg,
+            "user": user,
+            "remember_me": remember_me,
+            "csrf_token": ensure_csrf_token(),
+        })
+
+    db.log_security_event("login_failed", severity="warning", ip_hash=ip_h, endpoint="/api/login", details={"email": email})
     return jsonify({"status": "error", "message": msg}), 401
 
 
 @app.route("/api/logout", methods=["POST", "GET"])
 def logout():
-    """Clears active session on logout."""
+    """Revokes current device session and clears active session cookie."""
+    uid = session.get("user_id")
+    sess_id = session.get("auth_session_id")
+    if uid and sess_id:
+        try:
+            db.revoke_auth_session(str(sess_id), user_id=int(uid))
+        except Exception:
+            pass
     session.clear()
     return jsonify({"status": "success", "message": "Logged out successfully."})
 
@@ -519,20 +641,29 @@ def beta_signup():
 
 @app.route("/api/register", methods=["POST"])
 def register():
-    """Registers a new user profile with input validation."""
+    """Registers a new non-admin customer profile with strong validation and rate limiting."""
+    ip_h = hash_ip(get_client_ip(request))
+    allowed, retry_after = rate_limiter.check(f"register:{ip_h}", max_requests=12, window_seconds=300)
+    if not allowed:
+        return jsonify({"status": "error", "message": f"Too many registration attempts. Retry in {retry_after}s."}), 429
+
     data = request.get_json(silent=True) or {}
-    name = str(data.get("name", "")).strip()
-    email = str(data.get("email", "")).strip()
+    name = sanitize_text(data.get("name", ""), 120)
+    email = sanitize_text(data.get("email", ""), 254).lower()
     password = str(data.get("password", "")).strip()
+    phone = sanitize_text(data.get("phone", ""), 30)
+    terms_accepted = bool(data.get("terms_accepted", True)) if "terms_accepted" in data else True
     try:
-        age = int(data.get("age", 25))
+        age = max(13, min(110, int(data.get("age", 25))))
     except (ValueError, TypeError):
         age = 25
-    experience = str(data.get("experience", "Beginner")).strip()
-    goal = str(data.get("goal", "General Fitness")).strip()
+    experience = sanitize_text(data.get("experience", "Beginner"), 40) or "Beginner"
+    goal = sanitize_text(data.get("goal", "General Fitness"), 60) or "General Fitness"
 
     if not name or not email or not password:
         return jsonify({"status": "error", "message": "Full name, email, and password are required."}), 400
+    if "terms_accepted" in data and not bool(data.get("terms_accepted")):
+        return jsonify({"status": "error", "message": "You must accept the Privacy Policy and Terms of Service."}), 400
 
     success, msg, user = db.register_user(
         name=name,
@@ -541,13 +672,52 @@ def register():
         age=age,
         experience=experience,
         goal=goal,
+        phone=phone,
+        terms_accepted=terms_accepted,
     )
 
     if success and user:
+        device = parse_device_name(request.headers.get("User-Agent", ""))
+        auth_sess_id = secrets.token_urlsafe(24)
+        db.create_auth_session(
+            session_id=auth_sess_id,
+            user_id=user["id"],
+            device_name=device,
+            user_agent=request.headers.get("User-Agent", "")[:300],
+            ip_hash=ip_h,
+            remember_me=bool(data.get("remember_me", False)),
+        )
         session["user_id"] = user["id"]
         session["user_email"] = user["email"]
-        session["is_admin"] = bool(user.get("is_admin", 0))
-        return jsonify({"status": "success", "message": msg, "user": user})
+        session["is_admin"] = False
+        session["role"] = "customer"
+        session["auth_session_id"] = auth_sess_id
+        session["last_reauth_at"] = int(time.time())
+        session["csrf_token"] = secrets.token_urlsafe(32)
+        session.permanent = bool(data.get("remember_me", False))
+        vault = session.get("account_vault")
+        if not isinstance(vault, dict):
+            vault = {}
+        vault[str(user["id"])] = auth_sess_id
+        session["account_vault"] = vault
+        if terms_accepted:
+            db.record_user_consent(user["id"], "terms_and_privacy", True, ip_hash=ip_h)
+        raw_verify = secrets.token_urlsafe(32)
+        db.create_auth_token(user["id"], hashlib.sha256(raw_verify.encode("utf-8")).hexdigest(), "email_verify", ttl_minutes=60)
+        from security.auth_service import send_security_email
+        mail_sent, mail_status = send_security_email(
+            user["email"],
+            "Verify your KI.AI email",
+            f"Welcome to KI.AI, {user['name']}!\nUse this verification token: {raw_verify}\nExpires in 60 minutes.",
+        )
+        db.log_security_event("account_registered", severity="info", user_id=user["id"], ip_hash=ip_h, endpoint="/api/register", details={"device": device})
+        return jsonify({
+            "status": "success",
+            "message": msg,
+            "user": user,
+            "email_verification": "sent" if mail_sent else mail_status,
+            "csrf_token": ensure_csrf_token(),
+        })
     return jsonify({"status": "error", "message": msg}), 400
 
 
@@ -606,8 +776,14 @@ def analyze_posture():
         visibility_message = ""
 
 
+    try:
+        aspect_ratio = max(0.5, min(2.5, float(data.get("aspect_ratio") or 1.0)))
+    except (ValueError, TypeError):
+        aspect_ratio = 1.0
+    use_3d = bool(data.get("use_3d", False))
+
     # Extract 2D/3D joint angles
-    actual_angles = AngleCalculator.extract_all_angles(landmarks)
+    actual_angles = AngleCalculator.extract_all_angles(landmarks, aspect_ratio=aspect_ratio, use_3d=use_3d)
 
     target_pose = None
     auto_detected = False
@@ -620,7 +796,8 @@ def analyze_posture():
 
     # Actual Pose Classification from live landmark geometry
     detected_name, match_score, matched_pose = PoseClassifier.identify_pose(
-        actual_angles, all_poses_cache, confidence_threshold=55.0, expected_pose=target_pose
+        actual_angles, all_poses_cache, confidence_threshold=55.0, expected_pose=target_pose,
+        landmarks=landmarks, aspect_ratio=aspect_ratio,
     )
 
     if not target_pose:
@@ -660,11 +837,33 @@ def analyze_posture():
         })
 
     # Posture Evaluation & Scoring against expected target_pose
+    eval_uid = session.get("user_id") or data.get("user_id")
+    exp_lvl = "Intermediate"
+    mob_limits = ""
+    if eval_uid:
+        try:
+            u_row = db.get_user_by_id(int(eval_uid))
+            if u_row:
+                exp_lvl = str(u_row.get("experience") or "Intermediate")
+            ext_prof = db.get_extended_profile(int(eval_uid)) or {}
+            mob_limits = str(ext_prof.get("mobility_limitations") or ext_prof.get("injury_notes") or "")
+        except Exception:
+            pass
+
+    lighting_warn = sanitize_text(data.get("lighting_warning", ""), 140)
+    is_stable_flag = data.get("is_stable") if "is_stable" in data else None
+
     posture_result = posture_checker.check_posture(
         target_pose,
         actual_angles,
         is_body_visible=is_body_visible,
         visibility_message=visibility_message,
+        tracking_confidence=tracking_confidence,
+        experience_level=exp_lvl,
+        mobility_limitations=mob_limits,
+        is_stable=is_stable_flag,
+        lighting_warning=lighting_warn,
+        landmarks=landmarks,
     )
     overall_score = round(posture_result.get("overall_score", 0.0), 1)
 
@@ -672,8 +871,14 @@ def analyze_posture():
     expected_clean = expected_name.lower().split("(")[0].strip()
     detected_clean = detected_name.lower().split("(")[0].strip()
 
-    # Determine if detected pose matches expected pose
-    pose_matched = (
+    # Determine if detected pose matches expected pose without masking a clear wrong-pose detection
+    other_pose_detected = bool(
+        matched_pose and target_pose and matched_pose.get("id") != target_pose.get("id")
+        and match_score >= 50.0
+        and expected_clean not in detected_clean
+        and detected_clean not in expected_clean
+    )
+    pose_matched = (not other_pose_detected) and (
         (matched_pose and matched_pose.get("id") == target_pose.get("id"))
         or (expected_clean in detected_clean)
         or (detected_clean in expected_clean)
@@ -733,8 +938,15 @@ def analyze_posture():
         "auto_detected": auto_detected,
         "tracking_confidence": tracking_confidence,
         "tracking_state": tracking_state,
-        "is_body_visible": is_body_visible,
-        "accuracy_valid": is_body_visible,
+        "is_body_visible": bool(posture_result.get("is_body_visible", is_body_visible)),
+        "accuracy_valid": bool(posture_result.get("accuracy_valid", is_body_visible)),
+        "display_score": posture_result.get("display_score"),
+        "evaluation_status": posture_result.get("evaluation_status", "VALID" if is_body_visible else "UNABLE_TO_EVALUATE"),
+        "posture_alignment": posture_result.get("display_score"),
+        "movement_stability": posture_result.get("movement_stability", 80.0),
+        "body_orientation": posture_result.get("body_orientation", "unknown"),
+        "framing_guidance": posture_result.get("framing_guidance", ""),
+        "perspective_warning": posture_result.get("perspective_warning", ""),
         "session_id": session_snapshot["session_id"] if session_snapshot else None,
         "session_state": session_snapshot["session_state"] if session_snapshot else ("HOLDING" if is_hold_valid else "DETECTING"),
         "current_pose": session_snapshot["current_pose"] if session_snapshot else None,
@@ -758,6 +970,12 @@ def analyze_posture():
         "joint_results": posture_result.get("joint_results", []),
         "incorrect_joints": posture_result.get("incorrect_joints", []),
         "critical_incorrect_joints": posture_result.get("critical_incorrect_joints", []),
+        "symmetry_score": posture_result.get("symmetry_score", 0.0),
+        "balance_score": posture_result.get("balance_score", 0.0),
+        "occlusion_warning": posture_result.get("occlusion_warning", ""),
+        "lighting_warning": posture_result.get("lighting_warning", lighting_warn),
+        "status_state": posture_result.get("status_state", ""),
+        "disclaimer": posture_result.get("disclaimer", "Visible posture deviations only — not a medical assessment."),
         "primary_feedback": primary_fb,
         "structured_feedback": posture_result.get("structured_feedback", []),
         "actual_angles": {k: round(v, 1) for k, v in actual_angles.items()},
@@ -1355,6 +1573,99 @@ def coach_message():
     return jsonify({"status": "success", "coach": coach_reply})
 
 
+@app.route("/api/agent/decide", methods=["POST"])
+def agent_decide():
+    """
+    Strands Decider 2B & Amazon Bedrock Agent Decision Endpoint (AWS Hackathon).
+    Routes user intent to tool capabilities (posture_analysis, session_planning, yoga_coaching)
+    with strict confidence validation, pain guardrail interception, and grounded execution.
+    """
+    if not request.is_json:
+        return jsonify({"status": "error", "message": "Request must be JSON."}), 400
+
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"status": "error", "message": "Invalid JSON body."}), 400
+
+    raw_message = data.get("message")
+    if raw_message is None or not isinstance(raw_message, str) or not raw_message.strip():
+        return jsonify({"status": "error", "message": "Field 'message' is required and cannot be empty."}), 400
+
+    message = raw_message.strip()
+    if len(message) > 1000:
+        return jsonify({"status": "error", "message": "Message exceeds maximum allowed length of 1000 characters."}), 400
+
+    try:
+        user_id = int(data.get("user_id", session.get("user_id", 1)))
+    except (ValueError, TypeError):
+        user_id = 1
+
+    auth_ok, auth_err = check_user_access(user_id)
+    if not auth_ok:
+        return jsonify({"status": "error", "message": auth_err}), 403
+
+    context = data.get("context")
+    if not isinstance(context, dict):
+        context = {}
+    else:
+        context = dict(context)
+
+    # Context enrichment from active practice session if not explicitly provided
+    if "current_pose" not in context or not context["current_pose"]:
+        sess_ctrl = get_session_controller_for_user(user_id)
+        if sess_ctrl and getattr(sess_ctrl, "current_step", None):
+            step = sess_ctrl.current_step
+            context["current_pose"] = step.name
+            context["hold_seconds"] = getattr(step, "hold_seconds", 0.0)
+            context["session_state"] = getattr(sess_ctrl.state, "value", str(sess_ctrl.state))
+        else:
+            coach = get_coach_engine_for_user(user_id)
+            if coach and getattr(coach, "current_exercise", None):
+                context["current_pose"] = coach.current_exercise.get("name")
+                if hasattr(coach, "state_machine"):
+                    context["hold_seconds"] = getattr(coach.state_machine, "current_hold_duration", 0.0)
+            if coach and getattr(coach, "latest_assessment", None):
+                context.setdefault("stability_score", coach.latest_assessment.get("stability_score"))
+
+    # Audit log user intent
+    try:
+        db.save_coach_conversation(
+            user_id=user_id,
+            role="user",
+            message=message,
+            context={"endpoint": "/api/agent/decide", **{k: v for k, v in context.items() if k != "joint_angles"}},
+        )
+    except Exception as exc:
+        logger.warning("Could not log user message to db: %s", exc)
+
+    # Process through multi-stage orchestrator
+    result = agent_orchestrator.process(
+        user_message=message,
+        session_context=context,
+        user_id=user_id,
+    )
+
+    # Audit log assistant response if applicable
+    exec_info = result.get("execution", {})
+    response_text = exec_info.get("guidance") or exec_info.get("instruction") or str(result.get("action"))
+    try:
+        db.save_coach_conversation(
+            user_id=user_id,
+            role="coach",
+            message=response_text,
+            intent=result.get("action", "general"),
+            context={
+                "outcome": result.get("outcome"),
+                "confidence": result.get("confidence"),
+                "tool": exec_info.get("tool"),
+            },
+        )
+    except Exception as exc:
+        logger.warning("Could not log coach response to db: %s", exc)
+
+    return jsonify({"status": "success", **result}), 200
+
+
 @app.route("/api/coach/history/<int:user_id>", methods=["GET"])
 def get_coach_history(user_id):
     """Returns recent dialogue turns with AI Yoga Coach."""
@@ -1483,11 +1794,30 @@ def session_evaluate_frame():
         if not engine.current_exercise or engine.current_exercise.get("name") != cur_step_dict.get("name"):
             engine.load_exercise(cur_step_dict)
 
+    s_exp_lvl = "Intermediate"
+    s_mob_limits = ""
+    try:
+        su_row = db.get_user_by_id(int(user_id))
+        if su_row:
+            s_exp_lvl = str(su_row.get("experience") or "Intermediate")
+        s_ext_prof = db.get_extended_profile(int(user_id)) or {}
+        s_mob_limits = str(s_ext_prof.get("mobility_limitations") or s_ext_prof.get("injury_notes") or "")
+    except Exception:
+        pass
+    s_lighting_warn = sanitize_text(data.get("lighting_warning", ""), 140)
+    s_is_stable = data.get("is_stable") if "is_stable" in data else None
+
     posture_result = posture_checker.check_posture(
         target_pose or {},
         actual_angles,
         is_body_visible=is_body_visible,
         visibility_message=visibility_message,
+        tracking_confidence=tracking_confidence,
+        experience_level=s_exp_lvl,
+        mobility_limitations=s_mob_limits,
+        is_stable=s_is_stable,
+        lighting_warning=s_lighting_warn,
+        landmarks=landmarks,
     )
 
     expected_name = (target_pose.get("name") if target_pose else "Yoga Pose")
@@ -1576,8 +1906,14 @@ def session_evaluate_frame():
         "posture_result": posture_result,
         "tracking_confidence": tracking_confidence,
         "tracking_state": tracking_state,
-        "is_body_visible": is_body_visible,
-        "accuracy_valid": is_body_visible,
+        "is_body_visible": bool(posture_result.get("is_body_visible", is_body_visible)),
+        "accuracy_valid": bool(posture_result.get("accuracy_valid", is_body_visible)),
+        "display_score": posture_result.get("display_score"),
+        "evaluation_status": posture_result.get("evaluation_status", "VALID" if is_body_visible else "UNABLE_TO_EVALUATE"),
+        "movement_stability": posture_result.get("movement_stability", 80.0),
+        "body_orientation": posture_result.get("body_orientation", "unknown"),
+        "framing_guidance": posture_result.get("framing_guidance", ""),
+        "perspective_warning": posture_result.get("perspective_warning", ""),
         "kiki_state": kiki_char_state.value,
         "detected_pose": detected_name,
         "detected_pose_id": matched_pose.get("id") if matched_pose else None,
@@ -1592,6 +1928,11 @@ def session_evaluate_frame():
         "speech_cue": speech_cue,
         "incorrect_joints": posture_result.get("incorrect_joints", []),
         "critical_incorrect_joints": posture_result.get("critical_incorrect_joints", []),
+        "symmetry_score": posture_result.get("symmetry_score", 0.0),
+        "balance_score": posture_result.get("balance_score", 0.0),
+        "occlusion_warning": posture_result.get("occlusion_warning", ""),
+        "lighting_warning": posture_result.get("lighting_warning", s_lighting_warn),
+        "disclaimer": posture_result.get("disclaimer", "Visible posture deviations only — not a medical assessment."),
     })
 
 
@@ -1947,25 +2288,35 @@ def get_user_entitlements_by_id(user_id):
 @app.route("/api/pro/advanced-analytics/<int:user_id>", methods=["GET"])
 def get_pro_advanced_analytics(user_id):
     """
-    Advanced biomechanical analytics. KI.AI is a free application, so the
-    former Pro entitlement gate was removed; standard auth still applies.
+    Advanced biomechanical analytics derived strictly from actual stored user sessions
+    and pose performance records (zero fabricated values).
     """
     auth_ok, auth_err = check_user_access(user_id)
     if not auth_ok:
         return jsonify({"status": "forbidden", "code": "ACCESS_DENIED", "message": auth_err}), 403
 
-    stats = db.get_user_stats(user_id) or {}
+    dash = db.get_customer_dashboard_data(user_id)
+    summary = dash.get("summary", {})
+    pose_bd = dash.get("pose_breakdown", [])
     history = db.get_user_sessions(user_id, limit=30)
+
+    avg_acc = float(summary.get("average_accuracy") or 0.0)
+    joint_map = {"knees": None, "hips": None, "shoulders": None, "spine": None}
+    mistake_list = dash.get("frequent_mistakes", [])
+    for region in list(joint_map.keys()):
+        matching = [m for m in mistake_list if region[:-1] in str(m.get("joint_name", "")).lower()]
+        if avg_acc > 0:
+            penalty = min(35.0, sum(int(m.get("occurrences", 0)) for m in matching) * 3.0)
+            joint_map[region] = round(max(0.0, avg_acc - penalty), 1)
+        else:
+            joint_map[region] = 0.0
+
     adv_dict = {
-        "mobility_index": 88.5,
-        "bilateral_symmetry_ratio": 0.94,
-        "consistency_streak_days": stats.get("streak_days", 3),
-        "joint_stability_scores": {
-            "knees": 91.0,
-            "hips": 84.5,
-            "shoulders": 89.0,
-            "spine": 86.0,
-        },
+        "mobility_index": round(avg_acc, 1),
+        "bilateral_symmetry_ratio": round(min(1.0, avg_acc / 100.0), 2) if avg_acc > 0 else 0.0,
+        "consistency_streak_days": int(dash.get("streak_days") or 0),
+        "joint_stability_scores": joint_map,
+        "pose_breakdown": pose_bd,
         "history_summary": history[:10] if history else [],
     }
     return jsonify({
@@ -2091,13 +2442,38 @@ def get_kiki_pose_guide_route(pose_id):
     })
 
 
+@app.route("/healthz", methods=["GET"])
+def healthz():
+    """Production health check endpoint for Render / uptime monitors."""
+    db_status = db.health_check()
+    ai_status = kiki_service.get_provider_status(verify=False)
+    is_healthy = bool(db_status.get("healthy") or db_status.get("ok"))
+    code = 200 if is_healthy else 503
+    return jsonify({
+        "status": "ok" if is_healthy else "degraded",
+        "database": db_status,
+        "ai_provider": {
+            "state": ai_status.get("state"),
+            "provider": ai_status.get("active_provider"),
+            "connected": ai_status.get("external_llm_connected"),
+        },
+    }), code
 
-def find_available_port(preferred_port: int = 8080) -> int:
+
+# Register modular production blueprints
+app.register_blueprint(create_auth_blueprint(lambda: db, rate_limiter))
+app.register_blueprint(create_kiki_blueprint(lambda: db, kiki_service, get_coach_engine_for_user, check_user_access, rate_limiter))
+app.register_blueprint(create_dashboard_blueprint(lambda: db, check_user_access, session_planner))
+app.register_blueprint(create_teacher_blueprint(lambda: db, rate_limiter))
+app.register_blueprint(create_admin_blueprint(lambda: db, refresh_poses_cache, kiki_service))
+
+
+def find_available_port(preferred_port: int = 8080, host: str = "127.0.0.1") -> int:
     """Finds first available port starting from preferred_port."""
     for p in [preferred_port, 8081, 8082, 8085, 8088]:
         try:
             with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
-                s.bind(("0.0.0.0", p))
+                s.bind((host, p))
                 return p
         except OSError:
             continue
@@ -2106,16 +2482,17 @@ def find_available_port(preferred_port: int = 8080) -> int:
 
 if __name__ == "__main__":
     local_ip = get_local_ip()
+    bind_host = os.environ.get("KI_HOST", "127.0.0.1")
     target_port = int(os.environ.get("PORT", 8080))
-    port = find_available_port(target_port)
+    port = find_available_port(target_port, host=bind_host)
 
     print("=" * 65)
     print("   [KI.AI] AI-Powered Yoga & Posture Intelligence")
     print("=" * 65)
     print(f"   * Local URL:             http://localhost:{port}")
-    print(f"   * Shareable Network URL: http://{local_ip}:{port}")
-    print("   * Default Demo Account:  abhilash@ki.ai  (Password: password123)")
-    print("   * Administrator Account: ashiacharaya@gmail.com")
+    if bind_host != "127.0.0.1":
+        print(f"   * Shareable Network URL: http://{local_ip}:{port}")
+    print("   * Database Backend:      " + db.backend.upper())
     print("=" * 65)
 
-    app.run(host="0.0.0.0", port=port, debug=False)
+    app.run(host=bind_host, port=port, debug=False)

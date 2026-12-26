@@ -1,0 +1,2874 @@
+[
+  {
+    "name": "tadasana_standard",
+    "expected_pose": "Tadasana",
+    "should_be_valid": true,
+    "expected_correct": true,
+    "exp": "Intermediate",
+    "landmarks": {
+      "NOSE": {
+        "x": 0.5,
+        "y": 0.12,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_SHOULDER": {
+        "x": 0.57,
+        "y": 0.24,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_SHOULDER": {
+        "x": 0.43,
+        "y": 0.24,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_ELBOW": {
+        "x": 0.59,
+        "y": 0.37,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_ELBOW": {
+        "x": 0.41,
+        "y": 0.37,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_WRIST": {
+        "x": 0.6,
+        "y": 0.5,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_WRIST": {
+        "x": 0.4,
+        "y": 0.5,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_HIP": {
+        "x": 0.55,
+        "y": 0.52,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_HIP": {
+        "x": 0.45,
+        "y": 0.52,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_KNEE": {
+        "x": 0.55,
+        "y": 0.72,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_KNEE": {
+        "x": 0.45,
+        "y": 0.72,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_ANKLE": {
+        "x": 0.55,
+        "y": 0.9,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_ANKLE": {
+        "x": 0.45,
+        "y": 0.9,
+        "z": 0.0,
+        "visibility": 0.96
+      }
+    }
+  },
+  {
+    "name": "tadasana_tall_torso",
+    "expected_pose": "Tadasana",
+    "should_be_valid": true,
+    "expected_correct": true,
+    "exp": "Intermediate",
+    "landmarks": {
+      "NOSE": {
+        "x": 0.5,
+        "y": 0.0668,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_SHOULDER": {
+        "x": 0.57,
+        "y": 0.2036,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_SHOULDER": {
+        "x": 0.43,
+        "y": 0.2036,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_ELBOW": {
+        "x": 0.59,
+        "y": 0.3518,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_ELBOW": {
+        "x": 0.41,
+        "y": 0.3518,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_WRIST": {
+        "x": 0.6,
+        "y": 0.5,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_WRIST": {
+        "x": 0.4,
+        "y": 0.5,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_HIP": {
+        "x": 0.55,
+        "y": 0.5228,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_HIP": {
+        "x": 0.45,
+        "y": 0.5228,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_KNEE": {
+        "x": 0.55,
+        "y": 0.7508,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_KNEE": {
+        "x": 0.45,
+        "y": 0.7508,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_ANKLE": {
+        "x": 0.55,
+        "y": 0.956,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_ANKLE": {
+        "x": 0.45,
+        "y": 0.956,
+        "z": 0.0,
+        "visibility": 0.96
+      }
+    }
+  },
+  {
+    "name": "tadasana_wide_shoulders",
+    "expected_pose": "Tadasana",
+    "should_be_valid": true,
+    "expected_correct": true,
+    "exp": "Beginner",
+    "landmarks": {
+      "NOSE": {
+        "x": 0.5,
+        "y": 0.12,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_SHOULDER": {
+        "x": 0.5854,
+        "y": 0.24,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_SHOULDER": {
+        "x": 0.4146,
+        "y": 0.24,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_ELBOW": {
+        "x": 0.6098,
+        "y": 0.37,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_ELBOW": {
+        "x": 0.3902,
+        "y": 0.37,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_WRIST": {
+        "x": 0.622,
+        "y": 0.5,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_WRIST": {
+        "x": 0.378,
+        "y": 0.5,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_HIP": {
+        "x": 0.561,
+        "y": 0.52,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_HIP": {
+        "x": 0.439,
+        "y": 0.52,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_KNEE": {
+        "x": 0.561,
+        "y": 0.72,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_KNEE": {
+        "x": 0.439,
+        "y": 0.72,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_ANKLE": {
+        "x": 0.561,
+        "y": 0.9,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_ANKLE": {
+        "x": 0.439,
+        "y": 0.9,
+        "z": 0.0,
+        "visibility": 0.96
+      }
+    }
+  },
+  {
+    "name": "tadasana_far_camera",
+    "expected_pose": "Tadasana",
+    "should_be_valid": true,
+    "expected_correct": true,
+    "exp": "Beginner",
+    "landmarks": {
+      "NOSE": {
+        "x": 0.5,
+        "y": 0.2644,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_SHOULDER": {
+        "x": 0.5455,
+        "y": 0.3388,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_SHOULDER": {
+        "x": 0.4545,
+        "y": 0.3388,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_ELBOW": {
+        "x": 0.5585,
+        "y": 0.4194,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_ELBOW": {
+        "x": 0.4415,
+        "y": 0.4194,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_WRIST": {
+        "x": 0.565,
+        "y": 0.5,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_WRIST": {
+        "x": 0.435,
+        "y": 0.5,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_HIP": {
+        "x": 0.5325,
+        "y": 0.5124,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_HIP": {
+        "x": 0.4675,
+        "y": 0.5124,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_KNEE": {
+        "x": 0.5325,
+        "y": 0.6364,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_KNEE": {
+        "x": 0.4675,
+        "y": 0.6364,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_ANKLE": {
+        "x": 0.5325,
+        "y": 0.748,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_ANKLE": {
+        "x": 0.4675,
+        "y": 0.748,
+        "z": 0.0,
+        "visibility": 0.96
+      }
+    }
+  },
+  {
+    "name": "tadasana_offcenter_left",
+    "expected_pose": "Tadasana",
+    "should_be_valid": true,
+    "expected_correct": true,
+    "exp": "Intermediate",
+    "landmarks": {
+      "NOSE": {
+        "x": 0.32,
+        "y": 0.12,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_SHOULDER": {
+        "x": 0.39,
+        "y": 0.24,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_SHOULDER": {
+        "x": 0.25,
+        "y": 0.24,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_ELBOW": {
+        "x": 0.41,
+        "y": 0.37,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_ELBOW": {
+        "x": 0.23,
+        "y": 0.37,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_WRIST": {
+        "x": 0.42,
+        "y": 0.5,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_WRIST": {
+        "x": 0.22,
+        "y": 0.5,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_HIP": {
+        "x": 0.37,
+        "y": 0.52,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_HIP": {
+        "x": 0.27,
+        "y": 0.52,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_KNEE": {
+        "x": 0.37,
+        "y": 0.72,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_KNEE": {
+        "x": 0.27,
+        "y": 0.72,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_ANKLE": {
+        "x": 0.37,
+        "y": 0.9,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_ANKLE": {
+        "x": 0.27,
+        "y": 0.9,
+        "z": 0.0,
+        "visibility": 0.96
+      }
+    }
+  },
+  {
+    "name": "tadasana_borderline_conf_052",
+    "expected_pose": "Tadasana",
+    "should_be_valid": true,
+    "expected_correct": true,
+    "exp": "Intermediate",
+    "landmarks": {
+      "NOSE": {
+        "x": 0.5,
+        "y": 0.12,
+        "z": 0.0,
+        "visibility": 0.52
+      },
+      "LEFT_SHOULDER": {
+        "x": 0.57,
+        "y": 0.24,
+        "z": 0.0,
+        "visibility": 0.52
+      },
+      "RIGHT_SHOULDER": {
+        "x": 0.43,
+        "y": 0.24,
+        "z": 0.0,
+        "visibility": 0.52
+      },
+      "LEFT_ELBOW": {
+        "x": 0.59,
+        "y": 0.37,
+        "z": 0.0,
+        "visibility": 0.52
+      },
+      "RIGHT_ELBOW": {
+        "x": 0.41,
+        "y": 0.37,
+        "z": 0.0,
+        "visibility": 0.52
+      },
+      "LEFT_WRIST": {
+        "x": 0.6,
+        "y": 0.5,
+        "z": 0.0,
+        "visibility": 0.52
+      },
+      "RIGHT_WRIST": {
+        "x": 0.4,
+        "y": 0.5,
+        "z": 0.0,
+        "visibility": 0.52
+      },
+      "LEFT_HIP": {
+        "x": 0.55,
+        "y": 0.52,
+        "z": 0.0,
+        "visibility": 0.52
+      },
+      "RIGHT_HIP": {
+        "x": 0.45,
+        "y": 0.52,
+        "z": 0.0,
+        "visibility": 0.52
+      },
+      "LEFT_KNEE": {
+        "x": 0.55,
+        "y": 0.72,
+        "z": 0.0,
+        "visibility": 0.52
+      },
+      "RIGHT_KNEE": {
+        "x": 0.45,
+        "y": 0.72,
+        "z": 0.0,
+        "visibility": 0.52
+      },
+      "LEFT_ANKLE": {
+        "x": 0.55,
+        "y": 0.9,
+        "z": 0.0,
+        "visibility": 0.52
+      },
+      "RIGHT_ANKLE": {
+        "x": 0.45,
+        "y": 0.9,
+        "z": 0.0,
+        "visibility": 0.52
+      }
+    }
+  },
+  {
+    "name": "tadasana_low_conf_028",
+    "expected_pose": "Tadasana",
+    "should_be_valid": false,
+    "expected_correct": false,
+    "exp": "Intermediate",
+    "landmarks": {
+      "NOSE": {
+        "x": 0.5,
+        "y": 0.12,
+        "z": 0.0,
+        "visibility": 0.28
+      },
+      "LEFT_SHOULDER": {
+        "x": 0.57,
+        "y": 0.24,
+        "z": 0.0,
+        "visibility": 0.28
+      },
+      "RIGHT_SHOULDER": {
+        "x": 0.43,
+        "y": 0.24,
+        "z": 0.0,
+        "visibility": 0.28
+      },
+      "LEFT_ELBOW": {
+        "x": 0.59,
+        "y": 0.37,
+        "z": 0.0,
+        "visibility": 0.28
+      },
+      "RIGHT_ELBOW": {
+        "x": 0.41,
+        "y": 0.37,
+        "z": 0.0,
+        "visibility": 0.28
+      },
+      "LEFT_WRIST": {
+        "x": 0.6,
+        "y": 0.5,
+        "z": 0.0,
+        "visibility": 0.28
+      },
+      "RIGHT_WRIST": {
+        "x": 0.4,
+        "y": 0.5,
+        "z": 0.0,
+        "visibility": 0.28
+      },
+      "LEFT_HIP": {
+        "x": 0.55,
+        "y": 0.52,
+        "z": 0.0,
+        "visibility": 0.28
+      },
+      "RIGHT_HIP": {
+        "x": 0.45,
+        "y": 0.52,
+        "z": 0.0,
+        "visibility": 0.28
+      },
+      "LEFT_KNEE": {
+        "x": 0.55,
+        "y": 0.72,
+        "z": 0.0,
+        "visibility": 0.28
+      },
+      "RIGHT_KNEE": {
+        "x": 0.45,
+        "y": 0.72,
+        "z": 0.0,
+        "visibility": 0.28
+      },
+      "LEFT_ANKLE": {
+        "x": 0.55,
+        "y": 0.9,
+        "z": 0.0,
+        "visibility": 0.28
+      },
+      "RIGHT_ANKLE": {
+        "x": 0.45,
+        "y": 0.9,
+        "z": 0.0,
+        "visibility": 0.28
+      }
+    }
+  },
+  {
+    "name": "tadasana_very_low_conf_012",
+    "expected_pose": "Tadasana",
+    "should_be_valid": false,
+    "expected_correct": false,
+    "exp": "Beginner",
+    "landmarks": {
+      "NOSE": {
+        "x": 0.5,
+        "y": 0.12,
+        "z": 0.0,
+        "visibility": 0.12
+      },
+      "LEFT_SHOULDER": {
+        "x": 0.57,
+        "y": 0.24,
+        "z": 0.0,
+        "visibility": 0.12
+      },
+      "RIGHT_SHOULDER": {
+        "x": 0.43,
+        "y": 0.24,
+        "z": 0.0,
+        "visibility": 0.12
+      },
+      "LEFT_ELBOW": {
+        "x": 0.59,
+        "y": 0.37,
+        "z": 0.0,
+        "visibility": 0.12
+      },
+      "RIGHT_ELBOW": {
+        "x": 0.41,
+        "y": 0.37,
+        "z": 0.0,
+        "visibility": 0.12
+      },
+      "LEFT_WRIST": {
+        "x": 0.6,
+        "y": 0.5,
+        "z": 0.0,
+        "visibility": 0.12
+      },
+      "RIGHT_WRIST": {
+        "x": 0.4,
+        "y": 0.5,
+        "z": 0.0,
+        "visibility": 0.12
+      },
+      "LEFT_HIP": {
+        "x": 0.55,
+        "y": 0.52,
+        "z": 0.0,
+        "visibility": 0.12
+      },
+      "RIGHT_HIP": {
+        "x": 0.45,
+        "y": 0.52,
+        "z": 0.0,
+        "visibility": 0.12
+      },
+      "LEFT_KNEE": {
+        "x": 0.55,
+        "y": 0.72,
+        "z": 0.0,
+        "visibility": 0.12
+      },
+      "RIGHT_KNEE": {
+        "x": 0.45,
+        "y": 0.72,
+        "z": 0.0,
+        "visibility": 0.12
+      },
+      "LEFT_ANKLE": {
+        "x": 0.55,
+        "y": 0.9,
+        "z": 0.0,
+        "visibility": 0.12
+      },
+      "RIGHT_ANKLE": {
+        "x": 0.45,
+        "y": 0.9,
+        "z": 0.0,
+        "visibility": 0.12
+      }
+    }
+  },
+  {
+    "name": "vrikshasana_right_leg",
+    "expected_pose": "Vrikshasana",
+    "should_be_valid": true,
+    "expected_correct": true,
+    "exp": "Beginner",
+    "landmarks": {
+      "NOSE": {
+        "x": 0.5,
+        "y": 0.12,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_SHOULDER": {
+        "x": 0.57,
+        "y": 0.24,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_SHOULDER": {
+        "x": 0.43,
+        "y": 0.24,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_ELBOW": {
+        "x": 0.64,
+        "y": 0.36,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_ELBOW": {
+        "x": 0.36,
+        "y": 0.36,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_WRIST": {
+        "x": 0.52,
+        "y": 0.28,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_WRIST": {
+        "x": 0.48,
+        "y": 0.28,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_HIP": {
+        "x": 0.55,
+        "y": 0.52,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_HIP": {
+        "x": 0.45,
+        "y": 0.52,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_KNEE": {
+        "x": 0.55,
+        "y": 0.72,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_KNEE": {
+        "x": 0.33,
+        "y": 0.63,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_ANKLE": {
+        "x": 0.55,
+        "y": 0.9,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_ANKLE": {
+        "x": 0.53,
+        "y": 0.6,
+        "z": 0.0,
+        "visibility": 0.96
+      }
+    }
+  },
+  {
+    "name": "vrikshasana_left_mirrored",
+    "expected_pose": "Vrikshasana",
+    "should_be_valid": true,
+    "expected_correct": true,
+    "exp": "Beginner",
+    "landmarks": {
+      "NOSE": {
+        "x": 0.5,
+        "y": 0.12,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_SHOULDER": {
+        "x": 0.57,
+        "y": 0.24,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_SHOULDER": {
+        "x": 0.43,
+        "y": 0.24,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_ELBOW": {
+        "x": 0.64,
+        "y": 0.36,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_ELBOW": {
+        "x": 0.36,
+        "y": 0.36,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_WRIST": {
+        "x": 0.52,
+        "y": 0.28,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_WRIST": {
+        "x": 0.48,
+        "y": 0.28,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_HIP": {
+        "x": 0.55,
+        "y": 0.52,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_HIP": {
+        "x": 0.45,
+        "y": 0.52,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_KNEE": {
+        "x": 0.67,
+        "y": 0.63,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_KNEE": {
+        "x": 0.45,
+        "y": 0.72,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_ANKLE": {
+        "x": 0.47,
+        "y": 0.6,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_ANKLE": {
+        "x": 0.45,
+        "y": 0.9,
+        "z": 0.0,
+        "visibility": 0.96
+      }
+    }
+  },
+  {
+    "name": "warrior_ii_left_lead",
+    "expected_pose": "Virabhadrasana II",
+    "should_be_valid": true,
+    "expected_correct": true,
+    "exp": "Intermediate",
+    "landmarks": {
+      "NOSE": {
+        "x": 0.5,
+        "y": 0.12,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_SHOULDER": {
+        "x": 0.57,
+        "y": 0.24,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_SHOULDER": {
+        "x": 0.43,
+        "y": 0.24,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_ELBOW": {
+        "x": 0.7,
+        "y": 0.24,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_ELBOW": {
+        "x": 0.3,
+        "y": 0.24,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_WRIST": {
+        "x": 0.83,
+        "y": 0.24,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_WRIST": {
+        "x": 0.17,
+        "y": 0.24,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_HIP": {
+        "x": 0.55,
+        "y": 0.52,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_HIP": {
+        "x": 0.45,
+        "y": 0.52,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_KNEE": {
+        "x": 0.71,
+        "y": 0.53,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_KNEE": {
+        "x": 0.34,
+        "y": 0.71,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_ANKLE": {
+        "x": 0.71,
+        "y": 0.86,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_ANKLE": {
+        "x": 0.24,
+        "y": 0.9,
+        "z": 0.0,
+        "visibility": 0.96
+      }
+    }
+  },
+  {
+    "name": "warrior_ii_right_mirrored",
+    "expected_pose": "Virabhadrasana II",
+    "should_be_valid": true,
+    "expected_correct": true,
+    "exp": "Intermediate",
+    "landmarks": {
+      "NOSE": {
+        "x": 0.5,
+        "y": 0.12,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_SHOULDER": {
+        "x": 0.57,
+        "y": 0.24,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_SHOULDER": {
+        "x": 0.43,
+        "y": 0.24,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_ELBOW": {
+        "x": 0.7,
+        "y": 0.24,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_ELBOW": {
+        "x": 0.3,
+        "y": 0.24,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_WRIST": {
+        "x": 0.83,
+        "y": 0.24,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_WRIST": {
+        "x": 0.17,
+        "y": 0.24,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_HIP": {
+        "x": 0.55,
+        "y": 0.52,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_HIP": {
+        "x": 0.45,
+        "y": 0.52,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_KNEE": {
+        "x": 0.66,
+        "y": 0.71,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_KNEE": {
+        "x": 0.29,
+        "y": 0.53,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_ANKLE": {
+        "x": 0.76,
+        "y": 0.9,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_ANKLE": {
+        "x": 0.29,
+        "y": 0.86,
+        "z": 0.0,
+        "visibility": 0.96
+      }
+    }
+  },
+  {
+    "name": "trikonasana_aligned",
+    "expected_pose": "Trikonasana",
+    "should_be_valid": true,
+    "expected_correct": true,
+    "exp": "Intermediate",
+    "landmarks": {
+      "NOSE": {
+        "x": 0.5,
+        "y": 0.12,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_SHOULDER": {
+        "x": 0.62,
+        "y": 0.42,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_SHOULDER": {
+        "x": 0.48,
+        "y": 0.34,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_ELBOW": {
+        "x": 0.7,
+        "y": 0.58,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_ELBOW": {
+        "x": 0.4,
+        "y": 0.19,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_WRIST": {
+        "x": 0.78,
+        "y": 0.74,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_WRIST": {
+        "x": 0.32,
+        "y": 0.04,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_HIP": {
+        "x": 0.55,
+        "y": 0.52,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_HIP": {
+        "x": 0.45,
+        "y": 0.52,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_KNEE": {
+        "x": 0.68,
+        "y": 0.71,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_KNEE": {
+        "x": 0.34,
+        "y": 0.71,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_ANKLE": {
+        "x": 0.81,
+        "y": 0.9,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_ANKLE": {
+        "x": 0.23,
+        "y": 0.9,
+        "z": 0.0,
+        "visibility": 0.96
+      }
+    }
+  },
+  {
+    "name": "utkatasana_chair_profile",
+    "expected_pose": "Utkatasana",
+    "should_be_valid": true,
+    "expected_correct": true,
+    "exp": "Intermediate",
+    "landmarks": {
+      "NOSE": {
+        "x": 0.58,
+        "y": 0.32,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_SHOULDER": {
+        "x": 0.53,
+        "y": 0.42,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_SHOULDER": {
+        "x": 0.51,
+        "y": 0.42,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_ELBOW": {
+        "x": 0.65,
+        "y": 0.3,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_ELBOW": {
+        "x": 0.63,
+        "y": 0.3,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_WRIST": {
+        "x": 0.76,
+        "y": 0.2,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_WRIST": {
+        "x": 0.74,
+        "y": 0.2,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_HIP": {
+        "x": 0.42,
+        "y": 0.65,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_HIP": {
+        "x": 0.4,
+        "y": 0.65,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_KNEE": {
+        "x": 0.6,
+        "y": 0.68,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_KNEE": {
+        "x": 0.58,
+        "y": 0.68,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_ANKLE": {
+        "x": 0.56,
+        "y": 0.9,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_ANKLE": {
+        "x": 0.54,
+        "y": 0.9,
+        "z": 0.0,
+        "visibility": 0.96
+      }
+    }
+  },
+  {
+    "name": "bhujangasana_cobra",
+    "expected_pose": "Bhujangasana",
+    "should_be_valid": true,
+    "expected_correct": true,
+    "exp": "Beginner",
+    "landmarks": {
+      "NOSE": {
+        "x": 0.22,
+        "y": 0.46,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_SHOULDER": {
+        "x": 0.32,
+        "y": 0.52,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_SHOULDER": {
+        "x": 0.32,
+        "y": 0.54,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_ELBOW": {
+        "x": 0.33,
+        "y": 0.67,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_ELBOW": {
+        "x": 0.33,
+        "y": 0.69,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_WRIST": {
+        "x": 0.3,
+        "y": 0.8,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_WRIST": {
+        "x": 0.3,
+        "y": 0.82,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_HIP": {
+        "x": 0.54,
+        "y": 0.76,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_HIP": {
+        "x": 0.54,
+        "y": 0.78,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_KNEE": {
+        "x": 0.72,
+        "y": 0.8,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_KNEE": {
+        "x": 0.72,
+        "y": 0.82,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_ANKLE": {
+        "x": 0.9,
+        "y": 0.82,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_ANKLE": {
+        "x": 0.9,
+        "y": 0.84,
+        "z": 0.0,
+        "visibility": 0.96
+      }
+    }
+  },
+  {
+    "name": "adho_mukha_downdog",
+    "expected_pose": "Adho Mukha Svanasana",
+    "should_be_valid": true,
+    "expected_correct": true,
+    "exp": "Beginner",
+    "landmarks": {
+      "NOSE": {
+        "x": 0.44,
+        "y": 0.64,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_SHOULDER": {
+        "x": 0.38,
+        "y": 0.56,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_SHOULDER": {
+        "x": 0.36,
+        "y": 0.58,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_ELBOW": {
+        "x": 0.28,
+        "y": 0.72,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_ELBOW": {
+        "x": 0.26,
+        "y": 0.74,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_WRIST": {
+        "x": 0.18,
+        "y": 0.88,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_WRIST": {
+        "x": 0.16,
+        "y": 0.9,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_HIP": {
+        "x": 0.56,
+        "y": 0.28,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_HIP": {
+        "x": 0.54,
+        "y": 0.3,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_KNEE": {
+        "x": 0.72,
+        "y": 0.58,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_KNEE": {
+        "x": 0.7,
+        "y": 0.6,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_ANKLE": {
+        "x": 0.88,
+        "y": 0.88,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_ANKLE": {
+        "x": 0.86,
+        "y": 0.9,
+        "z": 0.0,
+        "visibility": 0.96
+      }
+    }
+  },
+  {
+    "name": "setu_bandhasana_bridge",
+    "expected_pose": "Setu Bandhasana",
+    "should_be_valid": true,
+    "expected_correct": true,
+    "exp": "Beginner",
+    "landmarks": {
+      "NOSE": {
+        "x": 0.18,
+        "y": 0.74,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_SHOULDER": {
+        "x": 0.28,
+        "y": 0.76,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_SHOULDER": {
+        "x": 0.28,
+        "y": 0.78,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_ELBOW": {
+        "x": 0.42,
+        "y": 0.78,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_ELBOW": {
+        "x": 0.42,
+        "y": 0.8,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_WRIST": {
+        "x": 0.56,
+        "y": 0.78,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_WRIST": {
+        "x": 0.56,
+        "y": 0.8,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_HIP": {
+        "x": 0.56,
+        "y": 0.56,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_HIP": {
+        "x": 0.56,
+        "y": 0.58,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_KNEE": {
+        "x": 0.76,
+        "y": 0.56,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_KNEE": {
+        "x": 0.76,
+        "y": 0.58,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_ANKLE": {
+        "x": 0.76,
+        "y": 0.86,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_ANKLE": {
+        "x": 0.76,
+        "y": 0.88,
+        "z": 0.0,
+        "visibility": 0.96
+      }
+    }
+  },
+  {
+    "name": "balasana_child_pose",
+    "expected_pose": "Balasana",
+    "should_be_valid": true,
+    "expected_correct": true,
+    "exp": "Beginner",
+    "landmarks": {
+      "NOSE": {
+        "x": 0.3,
+        "y": 0.82,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_SHOULDER": {
+        "x": 0.4,
+        "y": 0.78,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_SHOULDER": {
+        "x": 0.4,
+        "y": 0.8,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_ELBOW": {
+        "x": 0.24,
+        "y": 0.82,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_ELBOW": {
+        "x": 0.24,
+        "y": 0.84,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_WRIST": {
+        "x": 0.1,
+        "y": 0.86,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_WRIST": {
+        "x": 0.1,
+        "y": 0.88,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_HIP": {
+        "x": 0.64,
+        "y": 0.66,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_HIP": {
+        "x": 0.64,
+        "y": 0.68,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_KNEE": {
+        "x": 0.56,
+        "y": 0.82,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_KNEE": {
+        "x": 0.56,
+        "y": 0.84,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_ANKLE": {
+        "x": 0.76,
+        "y": 0.86,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_ANKLE": {
+        "x": 0.76,
+        "y": 0.88,
+        "z": 0.0,
+        "visibility": 0.96
+      }
+    }
+  },
+  {
+    "name": "natarajasana_dancer",
+    "expected_pose": "Natarajasana",
+    "should_be_valid": true,
+    "expected_correct": true,
+    "exp": "Advanced",
+    "landmarks": {
+      "NOSE": {
+        "x": 0.34,
+        "y": 0.24,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_SHOULDER": {
+        "x": 0.38,
+        "y": 0.34,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_SHOULDER": {
+        "x": 0.38,
+        "y": 0.36,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_ELBOW": {
+        "x": 0.24,
+        "y": 0.26,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_ELBOW": {
+        "x": 0.5,
+        "y": 0.24,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_WRIST": {
+        "x": 0.1,
+        "y": 0.2,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_WRIST": {
+        "x": 0.62,
+        "y": 0.22,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_HIP": {
+        "x": 0.5,
+        "y": 0.52,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_HIP": {
+        "x": 0.5,
+        "y": 0.54,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_KNEE": {
+        "x": 0.5,
+        "y": 0.72,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_KNEE": {
+        "x": 0.68,
+        "y": 0.5,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_ANKLE": {
+        "x": 0.5,
+        "y": 0.9,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_ANKLE": {
+        "x": 0.66,
+        "y": 0.26,
+        "z": 0.0,
+        "visibility": 0.96
+      }
+    }
+  },
+  {
+    "name": "natarajasana_dancer_mirrored",
+    "expected_pose": "Natarajasana",
+    "should_be_valid": true,
+    "expected_correct": true,
+    "exp": "Advanced",
+    "landmarks": {
+      "NOSE": {
+        "x": 0.66,
+        "y": 0.24,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_SHOULDER": {
+        "x": 0.62,
+        "y": 0.36,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_SHOULDER": {
+        "x": 0.62,
+        "y": 0.34,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_ELBOW": {
+        "x": 0.5,
+        "y": 0.24,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_ELBOW": {
+        "x": 0.76,
+        "y": 0.26,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_WRIST": {
+        "x": 0.38,
+        "y": 0.22,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_WRIST": {
+        "x": 0.9,
+        "y": 0.2,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_HIP": {
+        "x": 0.5,
+        "y": 0.54,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_HIP": {
+        "x": 0.5,
+        "y": 0.52,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_KNEE": {
+        "x": 0.32,
+        "y": 0.5,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_KNEE": {
+        "x": 0.5,
+        "y": 0.72,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_ANKLE": {
+        "x": 0.34,
+        "y": 0.26,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_ANKLE": {
+        "x": 0.5,
+        "y": 0.9,
+        "z": 0.0,
+        "visibility": 0.96
+      }
+    }
+  },
+  {
+    "name": "wrong_dancer_for_cobra",
+    "expected_pose": "Bhujangasana",
+    "should_be_valid": true,
+    "expected_correct": false,
+    "exp": "Beginner",
+    "landmarks": {
+      "NOSE": {
+        "x": 0.34,
+        "y": 0.24,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_SHOULDER": {
+        "x": 0.38,
+        "y": 0.34,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_SHOULDER": {
+        "x": 0.38,
+        "y": 0.36,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_ELBOW": {
+        "x": 0.24,
+        "y": 0.26,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_ELBOW": {
+        "x": 0.5,
+        "y": 0.24,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_WRIST": {
+        "x": 0.1,
+        "y": 0.2,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_WRIST": {
+        "x": 0.62,
+        "y": 0.22,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_HIP": {
+        "x": 0.5,
+        "y": 0.52,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_HIP": {
+        "x": 0.5,
+        "y": 0.54,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_KNEE": {
+        "x": 0.5,
+        "y": 0.72,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_KNEE": {
+        "x": 0.68,
+        "y": 0.5,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_ANKLE": {
+        "x": 0.5,
+        "y": 0.9,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_ANKLE": {
+        "x": 0.66,
+        "y": 0.26,
+        "z": 0.0,
+        "visibility": 0.96
+      }
+    }
+  },
+  {
+    "name": "wrong_cobra_for_dancer",
+    "expected_pose": "Natarajasana",
+    "should_be_valid": true,
+    "expected_correct": false,
+    "exp": "Advanced",
+    "landmarks": {
+      "NOSE": {
+        "x": 0.22,
+        "y": 0.46,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_SHOULDER": {
+        "x": 0.32,
+        "y": 0.52,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_SHOULDER": {
+        "x": 0.32,
+        "y": 0.54,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_ELBOW": {
+        "x": 0.33,
+        "y": 0.67,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_ELBOW": {
+        "x": 0.33,
+        "y": 0.69,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_WRIST": {
+        "x": 0.3,
+        "y": 0.8,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_WRIST": {
+        "x": 0.3,
+        "y": 0.82,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_HIP": {
+        "x": 0.54,
+        "y": 0.76,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_HIP": {
+        "x": 0.54,
+        "y": 0.78,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_KNEE": {
+        "x": 0.72,
+        "y": 0.8,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_KNEE": {
+        "x": 0.72,
+        "y": 0.82,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_ANKLE": {
+        "x": 0.9,
+        "y": 0.82,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_ANKLE": {
+        "x": 0.9,
+        "y": 0.84,
+        "z": 0.0,
+        "visibility": 0.96
+      }
+    }
+  },
+  {
+    "name": "wrong_tadasana_for_warrior",
+    "expected_pose": "Virabhadrasana II",
+    "should_be_valid": true,
+    "expected_correct": false,
+    "exp": "Intermediate",
+    "landmarks": {
+      "NOSE": {
+        "x": 0.5,
+        "y": 0.12,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_SHOULDER": {
+        "x": 0.57,
+        "y": 0.24,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_SHOULDER": {
+        "x": 0.43,
+        "y": 0.24,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_ELBOW": {
+        "x": 0.59,
+        "y": 0.37,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_ELBOW": {
+        "x": 0.41,
+        "y": 0.37,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_WRIST": {
+        "x": 0.6,
+        "y": 0.5,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_WRIST": {
+        "x": 0.4,
+        "y": 0.5,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_HIP": {
+        "x": 0.55,
+        "y": 0.52,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_HIP": {
+        "x": 0.45,
+        "y": 0.52,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_KNEE": {
+        "x": 0.55,
+        "y": 0.72,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_KNEE": {
+        "x": 0.45,
+        "y": 0.72,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_ANKLE": {
+        "x": 0.55,
+        "y": 0.9,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_ANKLE": {
+        "x": 0.45,
+        "y": 0.9,
+        "z": 0.0,
+        "visibility": 0.96
+      }
+    }
+  },
+  {
+    "name": "wrong_tadasana_for_trikonasana",
+    "expected_pose": "Trikonasana",
+    "should_be_valid": true,
+    "expected_correct": false,
+    "exp": "Intermediate",
+    "landmarks": {
+      "NOSE": {
+        "x": 0.5,
+        "y": 0.12,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_SHOULDER": {
+        "x": 0.57,
+        "y": 0.24,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_SHOULDER": {
+        "x": 0.43,
+        "y": 0.24,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_ELBOW": {
+        "x": 0.59,
+        "y": 0.37,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_ELBOW": {
+        "x": 0.41,
+        "y": 0.37,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_WRIST": {
+        "x": 0.6,
+        "y": 0.5,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_WRIST": {
+        "x": 0.4,
+        "y": 0.5,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_HIP": {
+        "x": 0.55,
+        "y": 0.52,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_HIP": {
+        "x": 0.45,
+        "y": 0.52,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_KNEE": {
+        "x": 0.55,
+        "y": 0.72,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_KNEE": {
+        "x": 0.45,
+        "y": 0.72,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_ANKLE": {
+        "x": 0.55,
+        "y": 0.9,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_ANKLE": {
+        "x": 0.45,
+        "y": 0.9,
+        "z": 0.0,
+        "visibility": 0.96
+      }
+    }
+  },
+  {
+    "name": "wrong_tadasana_for_cobra",
+    "expected_pose": "Bhujangasana",
+    "should_be_valid": true,
+    "expected_correct": false,
+    "exp": "Beginner",
+    "landmarks": {
+      "NOSE": {
+        "x": 0.5,
+        "y": 0.12,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_SHOULDER": {
+        "x": 0.57,
+        "y": 0.24,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_SHOULDER": {
+        "x": 0.43,
+        "y": 0.24,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_ELBOW": {
+        "x": 0.59,
+        "y": 0.37,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_ELBOW": {
+        "x": 0.41,
+        "y": 0.37,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_WRIST": {
+        "x": 0.6,
+        "y": 0.5,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_WRIST": {
+        "x": 0.4,
+        "y": 0.5,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_HIP": {
+        "x": 0.55,
+        "y": 0.52,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_HIP": {
+        "x": 0.45,
+        "y": 0.52,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_KNEE": {
+        "x": 0.55,
+        "y": 0.72,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_KNEE": {
+        "x": 0.45,
+        "y": 0.72,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_ANKLE": {
+        "x": 0.55,
+        "y": 0.9,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_ANKLE": {
+        "x": 0.45,
+        "y": 0.9,
+        "z": 0.0,
+        "visibility": 0.96
+      }
+    }
+  },
+  {
+    "name": "wrong_tadasana_for_downdog",
+    "expected_pose": "Adho Mukha Svanasana",
+    "should_be_valid": true,
+    "expected_correct": false,
+    "exp": "Beginner",
+    "landmarks": {
+      "NOSE": {
+        "x": 0.5,
+        "y": 0.12,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_SHOULDER": {
+        "x": 0.57,
+        "y": 0.24,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_SHOULDER": {
+        "x": 0.43,
+        "y": 0.24,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_ELBOW": {
+        "x": 0.59,
+        "y": 0.37,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_ELBOW": {
+        "x": 0.41,
+        "y": 0.37,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_WRIST": {
+        "x": 0.6,
+        "y": 0.5,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_WRIST": {
+        "x": 0.4,
+        "y": 0.5,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_HIP": {
+        "x": 0.55,
+        "y": 0.52,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_HIP": {
+        "x": 0.45,
+        "y": 0.52,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_KNEE": {
+        "x": 0.55,
+        "y": 0.72,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_KNEE": {
+        "x": 0.45,
+        "y": 0.72,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_ANKLE": {
+        "x": 0.55,
+        "y": 0.9,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_ANKLE": {
+        "x": 0.45,
+        "y": 0.9,
+        "z": 0.0,
+        "visibility": 0.96
+      }
+    }
+  },
+  {
+    "name": "wrong_tadasana_for_chair",
+    "expected_pose": "Utkatasana",
+    "should_be_valid": true,
+    "expected_correct": false,
+    "exp": "Intermediate",
+    "landmarks": {
+      "NOSE": {
+        "x": 0.5,
+        "y": 0.12,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_SHOULDER": {
+        "x": 0.57,
+        "y": 0.24,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_SHOULDER": {
+        "x": 0.43,
+        "y": 0.24,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_ELBOW": {
+        "x": 0.59,
+        "y": 0.37,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_ELBOW": {
+        "x": 0.41,
+        "y": 0.37,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_WRIST": {
+        "x": 0.6,
+        "y": 0.5,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_WRIST": {
+        "x": 0.4,
+        "y": 0.5,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_HIP": {
+        "x": 0.55,
+        "y": 0.52,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_HIP": {
+        "x": 0.45,
+        "y": 0.52,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_KNEE": {
+        "x": 0.55,
+        "y": 0.72,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_KNEE": {
+        "x": 0.45,
+        "y": 0.72,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_ANKLE": {
+        "x": 0.55,
+        "y": 0.9,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_ANKLE": {
+        "x": 0.45,
+        "y": 0.9,
+        "z": 0.0,
+        "visibility": 0.96
+      }
+    }
+  },
+  {
+    "name": "wrong_tadasana_for_child",
+    "expected_pose": "Balasana",
+    "should_be_valid": true,
+    "expected_correct": false,
+    "exp": "Beginner",
+    "landmarks": {
+      "NOSE": {
+        "x": 0.5,
+        "y": 0.12,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_SHOULDER": {
+        "x": 0.57,
+        "y": 0.24,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_SHOULDER": {
+        "x": 0.43,
+        "y": 0.24,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_ELBOW": {
+        "x": 0.59,
+        "y": 0.37,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_ELBOW": {
+        "x": 0.41,
+        "y": 0.37,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_WRIST": {
+        "x": 0.6,
+        "y": 0.5,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_WRIST": {
+        "x": 0.4,
+        "y": 0.5,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_HIP": {
+        "x": 0.55,
+        "y": 0.52,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_HIP": {
+        "x": 0.45,
+        "y": 0.52,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_KNEE": {
+        "x": 0.55,
+        "y": 0.72,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_KNEE": {
+        "x": 0.45,
+        "y": 0.72,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_ANKLE": {
+        "x": 0.55,
+        "y": 0.9,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_ANKLE": {
+        "x": 0.45,
+        "y": 0.9,
+        "z": 0.0,
+        "visibility": 0.96
+      }
+    }
+  },
+  {
+    "name": "wrong_tadasana_for_bridge",
+    "expected_pose": "Setu Bandhasana",
+    "should_be_valid": true,
+    "expected_correct": false,
+    "exp": "Beginner",
+    "landmarks": {
+      "NOSE": {
+        "x": 0.5,
+        "y": 0.12,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_SHOULDER": {
+        "x": 0.57,
+        "y": 0.24,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_SHOULDER": {
+        "x": 0.43,
+        "y": 0.24,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_ELBOW": {
+        "x": 0.59,
+        "y": 0.37,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_ELBOW": {
+        "x": 0.41,
+        "y": 0.37,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_WRIST": {
+        "x": 0.6,
+        "y": 0.5,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_WRIST": {
+        "x": 0.4,
+        "y": 0.5,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_HIP": {
+        "x": 0.55,
+        "y": 0.52,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_HIP": {
+        "x": 0.45,
+        "y": 0.52,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_KNEE": {
+        "x": 0.55,
+        "y": 0.72,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_KNEE": {
+        "x": 0.45,
+        "y": 0.72,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_ANKLE": {
+        "x": 0.55,
+        "y": 0.9,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_ANKLE": {
+        "x": 0.45,
+        "y": 0.9,
+        "z": 0.0,
+        "visibility": 0.96
+      }
+    }
+  },
+  {
+    "name": "wrong_tree_for_warrior",
+    "expected_pose": "Virabhadrasana II",
+    "should_be_valid": true,
+    "expected_correct": false,
+    "exp": "Intermediate",
+    "landmarks": {
+      "NOSE": {
+        "x": 0.5,
+        "y": 0.12,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_SHOULDER": {
+        "x": 0.57,
+        "y": 0.24,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_SHOULDER": {
+        "x": 0.43,
+        "y": 0.24,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_ELBOW": {
+        "x": 0.64,
+        "y": 0.36,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_ELBOW": {
+        "x": 0.36,
+        "y": 0.36,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_WRIST": {
+        "x": 0.52,
+        "y": 0.28,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_WRIST": {
+        "x": 0.48,
+        "y": 0.28,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_HIP": {
+        "x": 0.55,
+        "y": 0.52,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_HIP": {
+        "x": 0.45,
+        "y": 0.52,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_KNEE": {
+        "x": 0.55,
+        "y": 0.72,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_KNEE": {
+        "x": 0.33,
+        "y": 0.63,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_ANKLE": {
+        "x": 0.55,
+        "y": 0.9,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_ANKLE": {
+        "x": 0.53,
+        "y": 0.6,
+        "z": 0.0,
+        "visibility": 0.96
+      }
+    }
+  },
+  {
+    "name": "wrong_warrior_for_tree",
+    "expected_pose": "Vrikshasana",
+    "should_be_valid": true,
+    "expected_correct": false,
+    "exp": "Beginner",
+    "landmarks": {
+      "NOSE": {
+        "x": 0.5,
+        "y": 0.12,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_SHOULDER": {
+        "x": 0.57,
+        "y": 0.24,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_SHOULDER": {
+        "x": 0.43,
+        "y": 0.24,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_ELBOW": {
+        "x": 0.7,
+        "y": 0.24,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_ELBOW": {
+        "x": 0.3,
+        "y": 0.24,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_WRIST": {
+        "x": 0.83,
+        "y": 0.24,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_WRIST": {
+        "x": 0.17,
+        "y": 0.24,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_HIP": {
+        "x": 0.55,
+        "y": 0.52,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_HIP": {
+        "x": 0.45,
+        "y": 0.52,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_KNEE": {
+        "x": 0.71,
+        "y": 0.53,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_KNEE": {
+        "x": 0.34,
+        "y": 0.71,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_ANKLE": {
+        "x": 0.71,
+        "y": 0.86,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_ANKLE": {
+        "x": 0.24,
+        "y": 0.9,
+        "z": 0.0,
+        "visibility": 0.96
+      }
+    }
+  },
+  {
+    "name": "wrong_cobra_for_downdog",
+    "expected_pose": "Adho Mukha Svanasana",
+    "should_be_valid": true,
+    "expected_correct": false,
+    "exp": "Beginner",
+    "landmarks": {
+      "NOSE": {
+        "x": 0.22,
+        "y": 0.46,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_SHOULDER": {
+        "x": 0.32,
+        "y": 0.52,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_SHOULDER": {
+        "x": 0.32,
+        "y": 0.54,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_ELBOW": {
+        "x": 0.33,
+        "y": 0.67,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_ELBOW": {
+        "x": 0.33,
+        "y": 0.69,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_WRIST": {
+        "x": 0.3,
+        "y": 0.8,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_WRIST": {
+        "x": 0.3,
+        "y": 0.82,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_HIP": {
+        "x": 0.54,
+        "y": 0.76,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_HIP": {
+        "x": 0.54,
+        "y": 0.78,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_KNEE": {
+        "x": 0.72,
+        "y": 0.8,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_KNEE": {
+        "x": 0.72,
+        "y": 0.82,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_ANKLE": {
+        "x": 0.9,
+        "y": 0.82,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_ANKLE": {
+        "x": 0.9,
+        "y": 0.84,
+        "z": 0.0,
+        "visibility": 0.96
+      }
+    }
+  },
+  {
+    "name": "occluded_lower_body_tadasana",
+    "expected_pose": "Tadasana",
+    "should_be_valid": false,
+    "expected_correct": false,
+    "exp": "Intermediate",
+    "occlude_lower": true,
+    "landmarks": {
+      "NOSE": {
+        "x": 0.5,
+        "y": 0.12,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_SHOULDER": {
+        "x": 0.57,
+        "y": 0.24,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_SHOULDER": {
+        "x": 0.43,
+        "y": 0.24,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_ELBOW": {
+        "x": 0.59,
+        "y": 0.37,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_ELBOW": {
+        "x": 0.41,
+        "y": 0.37,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_WRIST": {
+        "x": 0.6,
+        "y": 0.5,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_WRIST": {
+        "x": 0.4,
+        "y": 0.5,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_HIP": {
+        "x": 0.55,
+        "y": 0.52,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "RIGHT_HIP": {
+        "x": 0.45,
+        "y": 0.52,
+        "z": 0.0,
+        "visibility": 0.96
+      },
+      "LEFT_KNEE": {
+        "x": 0.55,
+        "y": 0.72,
+        "z": 0.0,
+        "visibility": 0.08
+      },
+      "RIGHT_KNEE": {
+        "x": 0.45,
+        "y": 0.72,
+        "z": 0.0,
+        "visibility": 0.08
+      },
+      "LEFT_ANKLE": {
+        "x": 0.55,
+        "y": 0.9,
+        "z": 0.0,
+        "visibility": 0.08
+      },
+      "RIGHT_ANKLE": {
+        "x": 0.45,
+        "y": 0.9,
+        "z": 0.0,
+        "visibility": 0.08
+      }
+    }
+  }
+]

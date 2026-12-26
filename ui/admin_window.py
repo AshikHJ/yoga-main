@@ -345,16 +345,30 @@ class AdminWindow(QWidget):
         table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         table.verticalHeader().setVisible(False)
 
-        mock_users = [
-            (1, "Abhilash Sharma", "abhilash@ki.ai", "Beginner", "General Fitness", "92.4%", "Active"),
-            (2, "Priya Patel", "priya@example.com", "Intermediate", "Flexibility", "94.1%", "Active"),
-            (3, "Rahul Verma", "rahul@example.com", "Advanced", "Strength", "89.5%", "Active"),
-            (4, "Elena Rostova", "elena@gmail.com", "Beginner", "Balance", "86.2%", "Active"),
-            (5, "Marcus Chen", "marcus@yahoo.com", "Intermediate", "Stress Relief", "95.0%", "Active"),
-        ]
+        real_users = []
+        try:
+            with self.db.get_connection() as conn:
+                rows = conn.execute(
+                    "SELECT id, name, email, experience_level, goal, role FROM users ORDER BY id ASC LIMIT 100;"
+                ).fetchall()
+                for row in rows:
+                    r = dict(row)
+                    stats = self.db.get_user_stats(r["id"])
+                    acc = f"{stats.get('avg_score', 0.0):.1f}%" if stats.get("total_sessions") else "No sessions"
+                    real_users.append((
+                        r["id"],
+                        r.get("name", ""),
+                        r.get("email", ""),
+                        r.get("experience_level", "Beginner"),
+                        r.get("goal", "General Wellness"),
+                        acc,
+                        r.get("role", "customer").title(),
+                    ))
+        except Exception:
+            real_users = []
 
-        table.setRowCount(len(mock_users))
-        for r, u in enumerate(mock_users):
+        table.setRowCount(len(real_users))
+        for r, u in enumerate(real_users):
             for c, val in enumerate(u):
                 item = QTableWidgetItem(str(val))
                 item.setTextAlignment(Qt.AlignCenter)

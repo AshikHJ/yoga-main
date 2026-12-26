@@ -44,7 +44,21 @@
       }
     ],
     "figure_path": "assets/pose_figures/pranamasana.svg",
-    "pose_figure": "assets/pose_figures/pranamasana.svg"
+    "pose_figure": "assets/pose_figures/pranamasana.svg",
+    "target_muscles": [
+      "Full-body kinetic chain",
+      "Core",
+      "Shoulders",
+      "Hamstrings"
+    ],
+    "breathing_instructions": "Exhale \u2014 Bring palms together in front of the chest.",
+    "common_mistakes": [
+      "Rushing between breath transitions",
+      "Holding breath during extension"
+    ],
+    "contraindications": "Keep weight evenly distributed across both feet; avoid locking knees.",
+    "beginner_modifications": "Soften knees slightly and move at half-speed pace guided by breath.",
+    "advanced_variations": "Hold aligned posture 5 full steady breaths with engaged bandhas."
   },
   {
     "step_number": 2,
@@ -91,7 +105,21 @@
       }
     ],
     "figure_path": "assets/pose_figures/hasta_uttanasana.svg",
-    "pose_figure": "assets/pose_figures/hasta_uttanasana.svg"
+    "pose_figure": "assets/pose_figures/hasta_uttanasana.svg",
+    "target_muscles": [
+      "Full-body kinetic chain",
+      "Core",
+      "Shoulders",
+      "Hamstrings"
+    ],
+    "breathing_instructions": "Inhale \u2014 Sweep arms up and gently arch the upper back.",
+    "common_mistakes": [
+      "Rushing between breath transitions",
+      "Holding breath during extension"
+    ],
+    "contraindications": "Avoid over-compressing the lumbar spine; lift from the chest.",
+    "beginner_modifications": "Soften knees slightly and move at half-speed pace guided by breath.",
+    "advanced_variations": "Hold aligned posture 5 full steady breaths with engaged bandhas."
   },
   {
     "step_number": 3,
@@ -131,7 +159,21 @@
       }
     ],
     "figure_path": "assets/pose_figures/uttanasana.svg",
-    "pose_figure": "assets/pose_figures/uttanasana.svg"
+    "pose_figure": "assets/pose_figures/uttanasana.svg",
+    "target_muscles": [
+      "Full-body kinetic chain",
+      "Core",
+      "Shoulders",
+      "Hamstrings"
+    ],
+    "breathing_instructions": "Exhale \u2014 Fold forward from the hips, bringing hands toward the floor.",
+    "common_mistakes": [
+      "Rushing between breath transitions",
+      "Holding breath during extension"
+    ],
+    "contraindications": "Bend knees slightly if hamstrings or lower back feel strained.",
+    "beginner_modifications": "Soften knees slightly and move at half-speed pace guided by breath.",
+    "advanced_variations": "Hold aligned posture 5 full steady breaths with engaged bandhas."
   },
   {
     "step_number": 4,
@@ -171,7 +213,21 @@
       }
     ],
     "figure_path": "assets/pose_figures/ashwa_sanchalanasana_r.svg",
-    "pose_figure": "assets/pose_figures/ashwa_sanchalanasana_r.svg"
+    "pose_figure": "assets/pose_figures/ashwa_sanchalanasana_r.svg",
+    "target_muscles": [
+      "Full-body kinetic chain",
+      "Core",
+      "Shoulders",
+      "Hamstrings"
+    ],
+    "breathing_instructions": "Inhale \u2014 Step right leg far back, drop right knee, gaze forward.",
+    "common_mistakes": [
+      "Rushing between breath transitions",
+      "Holding breath during extension"
+    ],
+    "contraindications": "Ensure front left knee does not drift past left toes.",
+    "beginner_modifications": "Soften knees slightly and move at half-speed pace guided by breath.",
+    "advanced_variations": "Hold aligned posture 5 full steady breaths with engaged bandhas."
   },
   {
     "step_number": 5,
@@ -211,7 +267,21 @@
       }
     ],
     "figure_path": "assets/pose_figures/dandasana.svg",
-    "pose_figure": "assets/pose_figures/dandasana.svg"
+    "pose_figure": "assets/pose_figures/dandasana.svg",
+    "target_muscles": [
+      "Full-body kinetic chain",
+      "Core",
+      "Shoulders",
+      "Hamstrings"
+    ],
+    "breathing_instructions": "Retain Breath \u2014 Step left leg back to join right leg in high plank.",
+    "common_mistakes": [
+      "Rushing between breath transitions",
+      "Holding breath during extension"
+    ],
+    "contraindications": "Do not let hips sag or poke excessively upward.",
+    "beginner_modifications": "Soften knees slightly and move at half-speed pace guided by breath.",
+    "advanced_variations": "Hold aligned posture 5 full steady breaths with engaged bandhas."
   },
   {
     "step_number": 6,
@@ -251,7 +321,21 @@
       }
     ],
     "figure_path": "assets/pose_figures/ashtanga_namaskara.svg",
-    "pose_figure": "assets/pose_figures/ashtanga_namaskara.svg"
+    "pose_figure": "assets/pose_figures/ashtanga_namaskara.svg",
+    "target_muscles": [
+      "Full-body kinetic chain",
+      "Core",
+      "Shoulders",
+      "Hamstrings"
+    ],
+    "breathing_instructions": "Exhale \u2014 Lower knees, chest, and chin to floor with hips lifted.",
+    "common_mistakes": [
+      "Rushing between breath transitions",
+      "Holding breath during extension"
+    ],
+    "contraindications": "Keep elbows tucked close to ribcage.",
+    "beginner_modifications": "Soften knees slightly and move at half-speed pace guided by breath.",
+    "advanced_variations": "Hold aligned posture 5 full steady breaths with engaged bandhas."
   },
   {
     "step_number": 7,
@@ -291,7 +375,21 @@
       }
     ],
     "figure_path": "assets/pose_figures/bhujangasana.svg",
-    "pose_figure": "assets/pose_figures/bhujangasana.svg"
+    "pose_figure": "assets/pose_figures/bhujangasana.svg",
+    "target_muscles": [
+      "Full-body kinetic chain",
+      "Core",
+      "Shoulders",
+      "Hamstrings"
+    ],
+    "breathing_instructions": "Inhale \u2014 Slide chest forward and lift upward into Cobra.",
+    "common_mistakes": [
+      "Rushing between breath transitions",
+      "Holding breath during extension"
+    ],
+    "contraindications": "Do not force height with arm strength; use spinal extensors.",
+    "beginner_modifications": "Soften knees slightly and move at half-speed pace guided by breath.",
+    "advanced_variations": "Hold aligned posture 5 full steady breaths with engaged bandhas."
   },
   {
     "step_number": 8,
@@ -331,7 +429,21 @@
       }
     ],
     "figure_path": "assets/pose_figures/parvatasana.svg",
-    "pose_figure": "assets/pose_figures/parvatasana.svg"
+    "pose_figure": "assets/pose_figures/parvatasana.svg",
+    "target_muscles": [
+      "Full-body kinetic chain",
+      "Core",
+      "Shoulders",
+      "Hamstrings"
+    ],
+    "breathing_instructions": "Exhale \u2014 Tuck toes and lift hips upward into inverted V.",
+    "common_mistakes": [
+      "Rushing between breath transitions",
+      "Holding breath during extension"
+    ],
+    "contraindications": "Press evenly into palms to protect wrists.",
+    "beginner_modifications": "Soften knees slightly and move at half-speed pace guided by breath.",
+    "advanced_variations": "Hold aligned posture 5 full steady breaths with engaged bandhas."
   },
   {
     "step_number": 9,
@@ -371,7 +483,21 @@
       }
     ],
     "figure_path": "assets/pose_figures/ashwa_sanchalanasana_l.svg",
-    "pose_figure": "assets/pose_figures/ashwa_sanchalanasana_l.svg"
+    "pose_figure": "assets/pose_figures/ashwa_sanchalanasana_l.svg",
+    "target_muscles": [
+      "Full-body kinetic chain",
+      "Core",
+      "Shoulders",
+      "Hamstrings"
+    ],
+    "breathing_instructions": "Inhale \u2014 Step right foot forward between hands, drop left knee.",
+    "common_mistakes": [
+      "Rushing between breath transitions",
+      "Holding breath during extension"
+    ],
+    "contraindications": "Keep front right knee vertically stacked over right ankle.",
+    "beginner_modifications": "Soften knees slightly and move at half-speed pace guided by breath.",
+    "advanced_variations": "Hold aligned posture 5 full steady breaths with engaged bandhas."
   },
   {
     "step_number": 10,
@@ -411,7 +537,21 @@
       }
     ],
     "figure_path": "assets/pose_figures/uttanasana.svg",
-    "pose_figure": "assets/pose_figures/uttanasana.svg"
+    "pose_figure": "assets/pose_figures/uttanasana.svg",
+    "target_muscles": [
+      "Full-body kinetic chain",
+      "Core",
+      "Shoulders",
+      "Hamstrings"
+    ],
+    "breathing_instructions": "Exhale \u2014 Step left foot forward beside right, folding down.",
+    "common_mistakes": [
+      "Rushing between breath transitions",
+      "Holding breath during extension"
+    ],
+    "contraindications": "Avoid rounding the upper back aggressively.",
+    "beginner_modifications": "Soften knees slightly and move at half-speed pace guided by breath.",
+    "advanced_variations": "Hold aligned posture 5 full steady breaths with engaged bandhas."
   },
   {
     "step_number": 11,
@@ -451,7 +591,21 @@
       }
     ],
     "figure_path": "assets/pose_figures/hasta_uttanasana.svg",
-    "pose_figure": "assets/pose_figures/hasta_uttanasana.svg"
+    "pose_figure": "assets/pose_figures/hasta_uttanasana.svg",
+    "target_muscles": [
+      "Full-body kinetic chain",
+      "Core",
+      "Shoulders",
+      "Hamstrings"
+    ],
+    "breathing_instructions": "Inhale \u2014 Sweep arms overhead, arch spine slightly backward.",
+    "common_mistakes": [
+      "Rushing between breath transitions",
+      "Holding breath during extension"
+    ],
+    "contraindications": "Keep glutes slightly engaged to protect lower back.",
+    "beginner_modifications": "Soften knees slightly and move at half-speed pace guided by breath.",
+    "advanced_variations": "Hold aligned posture 5 full steady breaths with engaged bandhas."
   },
   {
     "step_number": 12,
@@ -491,6 +645,20 @@
       }
     ],
     "figure_path": "assets/pose_figures/pranamasana.svg",
-    "pose_figure": "assets/pose_figures/pranamasana.svg"
+    "pose_figure": "assets/pose_figures/pranamasana.svg",
+    "target_muscles": [
+      "Full-body kinetic chain",
+      "Core",
+      "Shoulders",
+      "Hamstrings"
+    ],
+    "breathing_instructions": "Exhale \u2014 Lower hands to heart center and breathe steadily.",
+    "common_mistakes": [
+      "Rushing between breath transitions",
+      "Holding breath during extension"
+    ],
+    "contraindications": "Observe body sensations without sudden movements.",
+    "beginner_modifications": "Soften knees slightly and move at half-speed pace guided by breath.",
+    "advanced_variations": "Hold aligned posture 5 full steady breaths with engaged bandhas."
   }
 ]

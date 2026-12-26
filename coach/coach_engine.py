@@ -26,6 +26,8 @@ class CoachEngine:
         self.stability_frames_count = 0
         self.consecutive_invalid_frames = 0
         self.latest_assessment: Optional[Dict[str, Any]] = None
+        self._ema_score: Optional[float] = None
+        self._was_aligned: bool = False
 
     def load_exercise(self, exercise: Dict[str, Any]):
         """Initializes state machine for a new roadmap exercise."""
@@ -35,6 +37,8 @@ class CoachEngine:
         self.state_machine.reset_hold_timer()
         self.stability_frames_count = 0
         self.consecutive_invalid_frames = 0
+        self._ema_score = None
+        self._was_aligned = False
         
         # Transition to preparing/detecting
         if self.state_machine.current_state in {SessionState.IDLE, SessionState.INTRO, SessionState.TRANSITION, SessionState.NEXT_POSE}:
@@ -62,8 +66,25 @@ class CoachEngine:
         expected_name = (self.current_exercise.get("name") if self.current_exercise else "Yoga Pose").strip().lower()
         detected_clean = (detected_pose_name or "").strip().lower()
 
-        overall_score = float(posture_eval.get("overall_score", 0.0))
-        is_aligned = overall_score >= 78.0
+        raw_score = float(posture_eval.get("overall_score", 0.0))
+        # Temporal EMA smoothing prevents frame-to-frame noise from flickering state
+        if not is_body_visible:
+            self._ema_score = None
+            self._was_aligned = False
+            overall_score = 0.0
+        elif self._ema_score is None:
+            self._ema_score = raw_score
+            overall_score = raw_score
+        else:
+            self._ema_score = round((0.45 * raw_score) + (0.55 * self._ema_score), 1)
+            overall_score = self._ema_score
+
+        # Hysteresis: enter aligned state at >= 78.0%, exit only if smoothed score drops < 73.0%
+        if self._was_aligned:
+            is_aligned = overall_score >= 73.0
+        else:
+            is_aligned = overall_score >= 78.0
+        self._was_aligned = is_aligned
         pose_matched = (expected_name in detected_clean) or (detected_clean in expected_name) or ("step" in expected_name and "surya" in detected_clean)
 
         speech_cue: Optional[str] = None

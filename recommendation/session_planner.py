@@ -47,10 +47,17 @@ class SessionPlanner:
         """
         user = self.db.get_user_by_id(user_id) or {}
         stats = self.db.get_user_stats(user_id) or {}
+        ext_profile = self.db.get_user_profile_extended(user_id) if hasattr(self.db, "get_user_profile_extended") else {}
+        mem_prefs = self.db.get_memory_preferences(user_id) if hasattr(self.db, "get_memory_preferences") else {}
+        memories = self.db.get_customer_memories(user_id) if (mem_prefs.get("memory_consent") and hasattr(self.db, "get_customer_memories")) else []
+
         user_goal = goal or user.get("goal", "General Fitness")
         user_level = level or user.get("experience", "Beginner")
+        limitations = (ext_profile.get("mobility_limitations") or "").lower()
+        discomfort_notes = " ".join(m["memory_value"].lower() for m in memories if m.get("category") == "safety")
+        has_discomfort = bool(limitations or discomfort_notes)
 
-        # Map experience string to program level name
+        # Map experience string to program level name + safety anti-escalation gate
         if "adv" in user_level.lower():
             level_key = "Advanced"
         elif "inter" in user_level.lower():
@@ -58,11 +65,22 @@ class SessionPlanner:
         else:
             level_key = "Beginner"
 
+        # Never escalate difficulty if user has insufficient accuracy (<70%) or reported discomfort
+        avg_s = float(stats.get("avg_score", 0.0) or 0.0)
+        tot_s = int(stats.get("total_sessions", 0) or 0)
+        safety_downgraded = False
+        if level_key == "Advanced" and (has_discomfort or (tot_s > 0 and avg_s < 70.0)):
+            level_key = "Intermediate"
+            safety_downgraded = True
+        elif level_key == "Intermediate" and (has_discomfort or (tot_s >= 2 and avg_s < 65.0)):
+            level_key = "Beginner"
+            safety_downgraded = True
+
         program_info = self.LEVEL_TITLES[level_key]
         all_poses = self.db.get_all_poses()
         surya_poses = self.db.get_surya_namaskar_poses()
 
-        # Build exercise list based on program level and duration
+        # Build exercise list based on program level, goal, duration, and limitations
         exercises = self._assemble_roadmap_exercises(
             level_key=level_key,
             goal=user_goal,
@@ -70,12 +88,17 @@ class SessionPlanner:
             all_poses=all_poses,
             surya_poses=surya_poses,
             stats=stats,
+            limitations=f"{limitations} {discomfort_notes}".strip(),
         )
 
         focus = focus_area or self._determine_focus_area(user_goal, level_key)
         total_exercises = len(exercises)
         total_seconds = sum(e.get("duration", e.get("duration_seconds", 30)) for e in exercises)
         plan_id = f"plan_{user_id}_{level_key.lower()}_{duration_minutes}m"
+
+        reason = f"Customized for your {user_goal} goal and {level_key} progression."
+        if safety_downgraded:
+            reason += " Pacing kept gentle due to recent tracking score or reported discomfort."
 
         return {
             "id": plan_id,
@@ -92,7 +115,8 @@ class SessionPlanner:
             "estimated_duration": total_seconds,
             "estimated_duration_seconds": total_seconds,
             "difficulty": level_key,
-            "reason": f"Customized for your {user_goal} goal and {level_key} progression.",
+            "safety_downgraded": safety_downgraded,
+            "reason": reason,
             "exercises": exercises,
             "roadmap": exercises,
             "total_exercises": total_exercises,
@@ -114,8 +138,12 @@ class SessionPlanner:
             return "Proprioception & Ankle Alignment"
         elif "posture" in goal_lower:
             return "Shoulder Retraction & Spinal Extension"
-        elif "relax" in goal_lower:
-            return "Parasympathetic Decompression"
+        elif "morning" in goal_lower:
+            return "Energizing Morning Wake-up Flow"
+        elif "evening" in goal_lower:
+            return "Restorative Evening Unwind"
+        elif "stress" in goal_lower or "relax" in goal_lower:
+            return "Parasympathetic Decompression & Breath"
         return "Full Body Posture Alignment"
 
     def _assemble_roadmap_exercises(
@@ -126,10 +154,14 @@ class SessionPlanner:
         all_poses: List[Dict[str, Any]],
         surya_poses: List[Dict[str, Any]],
         stats: Dict[str, Any],
+        limitations: str = "",
     ) -> List[Dict[str, Any]]:
-        """Assembles ordered step-by-step roadmap items for a session."""
+        """Assembles ordered step-by-step roadmap items for a session tailored to goal, level & safety."""
         roadmap = []
         step_id = 1
+        goal_lower = (goal or "").lower()
+        is_restorative_goal = any(k in goal_lower for k in ("relax", "stress", "evening"))
+        is_morning_goal = "morning" in goal_lower
 
         # 1. BREATHING & INTRO
         roadmap.append({
@@ -186,22 +218,36 @@ class SessionPlanner:
                         return v
             return all_poses[0] if all_poses else None
 
-        # 3. LEVEL SPECIFIC POSES & SEQUENCING
-        if level_key == "Beginner":
+        # 3. LEVEL & GOAL SPECIFIC POSES & SEQUENCING
+        if is_restorative_goal:
+            sukhasana = find_pose(["sukhasana", "easy"])
+            balasana = find_pose(["child", "balasana"])
+            setu = find_pose(["bridge", "setu"])
+            bhujanga = find_pose(["cobra", "bhujangasana"])
+            tadasana = find_pose(["mountain", "tadasana"])
+            for p, h in [(sukhasana, 30), (tadasana, 20), (bhujanga, 20), (setu, 25), (balasana, 35)]:
+                if p:
+                    roadmap.append(self._pose_to_exercise(step_id, p, hold_seconds=h))
+                    step_id += 1
+        elif level_key == "Beginner":
             tadasana = find_pose(["mountain", "tadasana"])
             vrikshasana = find_pose(["tree", "vrikshasana"])
+            trikonasana = find_pose(["triangle", "trikonasana"])
             balasana = find_pose(["child", "balasana"])
 
             if tadasana:
                 roadmap.append(self._pose_to_exercise(step_id, tadasana, hold_seconds=20, cue="Ground both feet evenly, pull belly inward, stack shoulders over hips."))
                 step_id += 1
 
-            if vrikshasana:
+            if vrikshasana and "knee" not in limitations:
                 roadmap.append(self._pose_to_exercise(step_id, vrikshasana, hold_seconds=25, cue="Fix gaze on a single point ahead. Place sole of foot firmly on inner thigh or calf."))
                 step_id += 1
+            elif trikonasana:
+                roadmap.append(self._pose_to_exercise(step_id, trikonasana, hold_seconds=20, cue="Keep micro-bend in lead knee and lengthen both sides of the waist."))
+                step_id += 1
 
-            # Surya Namaskar Flow (Beginner flow)
-            if surya_poses and duration >= 15:
+            # Surya Namaskar Flow (Beginner or Morning energizing flow)
+            if surya_poses and (duration >= 15 or is_morning_goal):
                 roadmap.append({
                     "step": step_id,
                     "type": "flow",

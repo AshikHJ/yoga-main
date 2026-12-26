@@ -230,6 +230,21 @@ class TestDatabaseSubscriptionAndPayment:
 # ============================================================================
 
 class TestPaymentAPIEndpoints:
+    def _create_authed_user(self, client):
+        import secrets
+        email = f"subpay_{secrets.token_hex(4)}@ki-test.local"
+        ok, _, u = db.register_user(
+            name="Sub Pay User",
+            email=email,
+            password="StrongPayPass!99",
+            terms_accepted=True,
+        )
+        assert ok and u is not None
+        uid = u["id"]
+        with client.session_transaction() as sess:
+            sess["user_id"] = uid
+        return uid
+
     def test_payment_config_endpoint(self, client):
         resp = client.get("/api/payment/config")
         assert resp.status_code == 200
@@ -247,136 +262,152 @@ class TestPaymentAPIEndpoints:
         assert "secret" not in cfg
 
     def test_create_order_endpoint_success(self, client):
-        resp = client.post(
-            "/api/payment/create-order",
-            data=json.dumps({"plan_type": "PRO_MONTHLY", "user_id": 1}),
-            content_type="application/json",
-        )
-        assert resp.status_code == 200
-        data = resp.get_json()
-        assert data["status"] == "success"
-        assert data["order_id"].startswith("order_test_")
-        assert data["amount"] == 79900
-        assert data["currency"] == "INR"
+        uid = self._create_authed_user(client)
+        try:
+            resp = client.post(
+                "/api/payment/create-order",
+                data=json.dumps({"plan_type": "PRO_MONTHLY", "user_id": uid}),
+                content_type="application/json",
+            )
+            assert resp.status_code == 200
+            data = resp.get_json()
+            assert data["status"] == "success"
+            assert data["order_id"].startswith("order_test_")
+            assert data["amount"] == 79900
+            assert data["currency"] == "INR"
 
-        # Verify payment was tracked in DB
-        db_payment = db.get_payment_by_order_id(data["order_id"])
-        assert db_payment is not None
-        assert db_payment["user_id"] == 1
-        assert db_payment["amount"] == 79900
+            # Verify payment was tracked in DB
+            db_payment = db.get_payment_by_order_id(data["order_id"])
+            assert db_payment is not None
+            assert db_payment["user_id"] == uid
+            assert db_payment["amount"] == 79900
+        finally:
+            db.delete_user_account(uid)
 
     def test_verify_endpoint_valid_signature_activates_pro(self, client):
-        # 1. Create order
-        create_resp = client.post(
-            "/api/payment/create-order",
-            data=json.dumps({"plan_type": "PRO_MONTHLY", "user_id": 1}),
-            content_type="application/json",
-        )
-        order = create_resp.get_json()
-        order_id = order["order_id"]
-        payment_id = f"pay_test_{order_id.split('_')[-1]}"
+        uid = self._create_authed_user(client)
+        try:
+            # 1. Create order
+            create_resp = client.post(
+                "/api/payment/create-order",
+                data=json.dumps({"plan_type": "PRO_MONTHLY", "user_id": uid}),
+                content_type="application/json",
+            )
+            order = create_resp.get_json()
+            order_id = order["order_id"]
+            payment_id = f"pay_test_{order_id.split('_')[-1]}"
 
-        # 2. Compute authentic signature using configured secret
-        rzp = get_razorpay_client()
-        msg = f"{order_id}|{payment_id}".encode("utf-8")
-        valid_signature = hmac.new(rzp.key_secret.encode("utf-8"), msg, hashlib.sha256).hexdigest()
+            # 2. Compute authentic signature using configured secret
+            rzp = get_razorpay_client()
+            msg = f"{order_id}|{payment_id}".encode("utf-8")
+            valid_signature = hmac.new(rzp.key_secret.encode("utf-8"), msg, hashlib.sha256).hexdigest()
 
-        # 3. Call verify
-        verify_resp = client.post(
-            "/api/payment/verify",
-            data=json.dumps({
-                "order_id": order_id,
-                "payment_id": payment_id,
-                "signature": valid_signature,
-                "plan_type": "PRO_MONTHLY",
-                "user_id": 1,
-            }),
-            content_type="application/json",
-        )
-        assert verify_resp.status_code == 200
-        data = verify_resp.get_json()
-        assert data["status"] == "success"
-        assert data["is_pro"] is True
-        assert "subscription" in data
+            # 3. Call verify
+            verify_resp = client.post(
+                "/api/payment/verify",
+                data=json.dumps({
+                    "order_id": order_id,
+                    "payment_id": payment_id,
+                    "signature": valid_signature,
+                    "plan_type": "PRO_MONTHLY",
+                    "user_id": uid,
+                }),
+                content_type="application/json",
+            )
+            assert verify_resp.status_code == 200
+            data = verify_resp.get_json()
+            assert data["status"] == "success"
+            assert data["is_pro"] is True
+            assert "subscription" in data
 
-        # 4. Check user is now Pro in DB
-        assert db.is_user_pro(1) is True
+            # 4. Check user is now Pro in DB
+            assert db.is_user_pro(uid) is True
+        finally:
+            db.delete_user_account(uid)
 
     def test_verify_endpoint_invalid_signature_rejected(self, client):
-        # 1. Create order
-        create_resp = client.post(
-            "/api/payment/create-order",
-            data=json.dumps({"plan_type": "PRO_MONTHLY", "user_id": 2}),
-            content_type="application/json",
-        )
-        order = create_resp.get_json()
-        order_id = order["order_id"]
+        uid = self._create_authed_user(client)
+        try:
+            # 1. Create order
+            create_resp = client.post(
+                "/api/payment/create-order",
+                data=json.dumps({"plan_type": "PRO_MONTHLY", "user_id": uid}),
+                content_type="application/json",
+            )
+            order = create_resp.get_json()
+            order_id = order["order_id"]
 
-        # 2. Tampered signature
-        tampered_signature = "badf00d" * 8
+            # 2. Tampered signature
+            tampered_signature = "badf00d" * 8
 
-        # 3. Call verify
-        verify_resp = client.post(
-            "/api/payment/verify",
-            data=json.dumps({
-                "order_id": order_id,
-                "payment_id": "pay_test_fraud",
-                "signature": tampered_signature,
-                "plan_type": "PRO_MONTHLY",
-                "user_id": 2,
-            }),
-            content_type="application/json",
-        )
-        assert verify_resp.status_code == 400
-        data = verify_resp.get_json()
-        assert data["status"] == "failed"
-        assert "failed" in data["message"].lower()
+            # 3. Call verify
+            verify_resp = client.post(
+                "/api/payment/verify",
+                data=json.dumps({
+                    "order_id": order_id,
+                    "payment_id": "pay_test_fraud",
+                    "signature": tampered_signature,
+                    "plan_type": "PRO_MONTHLY",
+                    "user_id": uid,
+                }),
+                content_type="application/json",
+            )
+            assert verify_resp.status_code == 400
+            data = verify_resp.get_json()
+            assert data["status"] == "failed"
+            assert "failed" in data["message"].lower()
+        finally:
+            db.delete_user_account(uid)
 
     def test_subscription_status_and_cancel_endpoints(self, client):
-        # Ensure user 1 has an active subscription
-        temp_order = client.post(
-            "/api/payment/create-order",
-            data=json.dumps({"plan_type": "PRO_ANNUAL", "user_id": 1}),
-            content_type="application/json",
-        ).get_json()
+        uid = self._create_authed_user(client)
+        try:
+            # Ensure user has an active subscription
+            temp_order = client.post(
+                "/api/payment/create-order",
+                data=json.dumps({"plan_type": "PRO_ANNUAL", "user_id": uid}),
+                content_type="application/json",
+            ).get_json()
 
-        rzp = get_razorpay_client()
-        pay_id = "pay_test_ann_1"
-        sig = hmac.new(rzp.key_secret.encode("utf-8"), f"{temp_order['order_id']}|{pay_id}".encode("utf-8"), hashlib.sha256).hexdigest()
+            rzp = get_razorpay_client()
+            pay_id = "pay_test_ann_1"
+            sig = hmac.new(rzp.key_secret.encode("utf-8"), f"{temp_order['order_id']}|{pay_id}".encode("utf-8"), hashlib.sha256).hexdigest()
 
-        client.post(
-            "/api/payment/verify",
-            data=json.dumps({
-                "order_id": temp_order["order_id"],
-                "payment_id": pay_id,
-                "signature": sig,
-                "plan_type": "PRO_ANNUAL",
-                "user_id": 1,
-            }),
-            content_type="application/json",
-        )
+            client.post(
+                "/api/payment/verify",
+                data=json.dumps({
+                    "order_id": temp_order["order_id"],
+                    "payment_id": pay_id,
+                    "signature": sig,
+                    "plan_type": "PRO_ANNUAL",
+                    "user_id": uid,
+                }),
+                content_type="application/json",
+            )
 
-        # GET subscription
-        sub_resp = client.get("/api/subscription/1")
-        assert sub_resp.status_code == 200
-        sub_data = sub_resp.get_json()
-        assert sub_data["status"] == "success"
-        assert sub_data["is_pro"] is True
-        assert sub_data["subscription"] is not None
+            # GET subscription
+            sub_resp = client.get(f"/api/subscription/{uid}")
+            assert sub_resp.status_code == 200
+            sub_data = sub_resp.get_json()
+            assert sub_data["status"] == "success"
+            assert sub_data["is_pro"] is True
+            assert sub_data["subscription"] is not None
 
-        # POST cancel
-        cancel_resp = client.post(
-            "/api/subscription/cancel",
-            data=json.dumps({"user_id": 1}),
-            content_type="application/json",
-        )
-        assert cancel_resp.status_code == 200
-        cancel_data = cancel_resp.get_json()
-        assert cancel_data["status"] == "success"
+            # POST cancel
+            cancel_resp = client.post(
+                "/api/subscription/cancel",
+                data=json.dumps({"user_id": uid}),
+                content_type="application/json",
+            )
+            assert cancel_resp.status_code == 200
+            cancel_data = cancel_resp.get_json()
+            assert cancel_data["status"] == "success"
 
-        # Re-check user 1 is no longer Pro
-        sub_resp2 = client.get("/api/subscription/1")
-        assert sub_resp2.get_json()["is_pro"] is False
+            # Re-check user is no longer Pro
+            sub_resp2 = client.get(f"/api/subscription/{uid}")
+            assert sub_resp2.get_json()["is_pro"] is False
+        finally:
+            db.delete_user_account(uid)
 
 
 # ============================================================================
@@ -400,9 +431,9 @@ class TestSecurityHeadersAndPWA:
         assert resp.headers.get("Referrer-Policy") == "strict-origin-when-cross-origin"
 
     def test_pwa_web_manifest(self, client):
-        resp = client.get("/manifest.json")
-        assert resp.status_code == 200
-        manifest = resp.get_json()
+        with client.get("/manifest.json") as resp:
+            assert resp.status_code == 200
+            manifest = resp.get_json()
 
         assert manifest["name"] == "KI.AI — Personal AI Yoga Teacher"
         assert manifest["short_name"] == "KI.AI"

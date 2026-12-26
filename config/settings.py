@@ -25,10 +25,12 @@ except Exception:
 # ==========================================
 # Environment & Server Configuration
 # ==========================================
-ENV = os.environ.get("ENV", "development").strip().lower()
+ENV = (os.environ.get("FLASK_ENV") or os.environ.get("ENV") or "development").strip().lower()
 IS_PRODUCTION = ENV == "production"
+REQUIRE_POSTGRES = os.environ.get("REQUIRE_POSTGRES", "true" if IS_PRODUCTION else "false").strip().lower() in {"true", "1", "yes"}
+SHARED_RATE_LIMIT = os.environ.get("SHARED_RATE_LIMIT", "true" if IS_PRODUCTION else "false").strip().lower() in {"true", "1", "yes"}
 SECRET_KEY = os.environ.get("SECRET_KEY", "ki_ai_yoga_secret_key_change_in_production")
-DEMO_MODE = os.environ.get("KI_AI_DEMO_MODE", "true" if not IS_PRODUCTION else "false").strip().lower() in {"true", "1", "yes"}
+DEMO_MODE = os.environ.get("KI_AI_DEMO_MODE", "false").strip().lower() in {"true", "1", "yes"}
 ADMIN_TOKEN = os.environ.get("ADMIN_TOKEN", "")
 HOST = os.environ.get("HOST", "0.0.0.0")
 PORT = int(os.environ.get("PORT", 8080))
@@ -41,10 +43,35 @@ GOOGLE_CLIENT_SECRET = os.environ.get("GOOGLE_CLIENT_SECRET", "").strip()
 GOOGLE_REDIRECT_URI = os.environ.get("GOOGLE_REDIRECT_URI", "http://localhost:8080/api/auth/google/callback").strip()
 
 # ==========================================
-# Google Gemini AI Companion Configuration
+# Google Gemini & OpenAI AI Companion Configuration
 # ==========================================
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", os.environ.get("GOOGLE_API_KEY", "")).strip()
-GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-1.5-flash").strip()
+GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.0-flash").strip()
+OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", "").strip()
+OPENAI_MODEL = os.environ.get("OPENAI_MODEL", "gpt-4o-mini").strip()
+AI_PROVIDER = os.environ.get("AI_PROVIDER", "auto").strip().lower()
+AI_MAX_TOKENS = int(os.environ.get("AI_MAX_TOKENS", "500"))
+AI_TIMEOUT_SECONDS = float(os.environ.get("AI_TIMEOUT_SECONDS", "15.0"))
+AI_MAX_RETRIES = int(os.environ.get("AI_MAX_RETRIES", "2"))
+AI_DAILY_TOKEN_LIMIT = int(os.environ.get("AI_DAILY_TOKEN_LIMIT", "100000"))
+
+# ==========================================
+# Strands Decider 2B Configuration (AWS Hackathon)
+# ==========================================
+STRANDS_DECIDER_URL = os.environ.get("STRANDS_DECIDER_URL", "http://localhost:8000").rstrip("/")
+STRANDS_DECIDER_MODEL = os.environ.get("STRANDS_DECIDER_MODEL", "StrandsAgents/strands-decider-2B-qwen3.5-v1-2610").strip()
+STRANDS_DECIDER_DEVICE = os.environ.get("STRANDS_DECIDER_DEVICE", "mlx" if os.uname().sysname == "Darwin" and os.uname().machine == "arm64" else "cpu").strip()
+STRANDS_DECIDER_CONFIDENCE_THRESHOLD = float(os.environ.get("STRANDS_DECIDER_CONFIDENCE_THRESHOLD", "0.60"))
+STRANDS_DECIDER_TIMEOUT_SECONDS = float(os.environ.get("STRANDS_DECIDER_TIMEOUT_SECONDS", "5.0"))
+
+# ==========================================
+# Amazon Bedrock Configuration (AWS Hackathon)
+# ==========================================
+AWS_REGION = os.environ.get("AWS_REGION", os.environ.get("AWS_DEFAULT_REGION", "us-east-1")).strip()
+BEDROCK_MODEL_ID = os.environ.get("BEDROCK_MODEL_ID", "anthropic.claude-3-5-sonnet-20241022-v2:0").strip()
+BEDROCK_MAX_TOKENS = int(os.environ.get("BEDROCK_MAX_TOKENS", "400"))
+BEDROCK_TEMPERATURE = float(os.environ.get("BEDROCK_TEMPERATURE", "0.3"))
+BEDROCK_TIMEOUT_SECONDS = float(os.environ.get("BEDROCK_TIMEOUT_SECONDS", "10.0"))
 
 CONFIG_DIR = BASE_DIR / "config"
 DATA_DIR = BASE_DIR / "data"

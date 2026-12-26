@@ -154,109 +154,131 @@ class TestPracticeSessionAPI:
     """Verifies API endpoints for full-screen camera practice and session lifecycle."""
 
     def test_api_session_lifecycle_flow(self, client):
-        user_id = 1
+        import secrets
+        ok, _, u = db.register_user(
+            name="Session Lifecycle User",
+            email=f"sesslife_{secrets.token_hex(4)}@ki-test.local",
+            password="StrongSessPass!99",
+            terms_accepted=True,
+        )
+        assert ok and u is not None
+        user_id = u["id"]
         with client.session_transaction() as sess:
             sess["user_id"] = user_id
 
-        # 1. Start multi-pose practice session
-        start_resp = client.post(
-            "/api/session/start",
-            data=json.dumps({
-                "user_id": user_id,
-                "sequence_name": "Morning Flow",
-                "target_duration_seconds": 120,
-                "poses": [
-                    {"id": 1, "name": "Mountain Pose (Tadasana)", "hold_duration": 5},
-                    {"id": 2, "name": "Tree Pose (Vrikshasana)", "hold_duration": 8},
-                ],
-            }),
-            content_type="application/json",
-        )
-        assert start_resp.status_code == 200
-        start_data = start_resp.get_json()
-        assert start_data["status"] == "success"
-        assert "session_id" in start_data
+        try:
+            # 1. Start multi-pose practice session
+            start_resp = client.post(
+                "/api/session/start",
+                data=json.dumps({
+                    "user_id": user_id,
+                    "sequence_name": "Morning Flow",
+                    "target_duration_seconds": 120,
+                    "poses": [
+                        {"id": 1, "name": "Mountain Pose (Tadasana)", "hold_duration": 5},
+                        {"id": 2, "name": "Tree Pose (Vrikshasana)", "hold_duration": 8},
+                    ],
+                }),
+                content_type="application/json",
+            )
+            assert start_resp.status_code == 200
+            start_data = start_resp.get_json()
+            assert start_data["status"] == "success"
+            assert "session_id" in start_data
 
-        # 2. Query current session state
-        curr_resp = client.get(f"/api/session/current?user_id={user_id}")
-        assert curr_resp.status_code == 200
-        curr_data = curr_resp.get_json()
-        assert curr_data["status"] == "success"
-        assert curr_data["active"] is True
-        assert curr_data["step_index"] == 0
+            # 2. Query current session state
+            curr_resp = client.get(f"/api/session/current?user_id={user_id}")
+            assert curr_resp.status_code == 200
+            curr_data = curr_resp.get_json()
+            assert curr_data["status"] == "success"
+            assert curr_data["active"] is True
+            assert curr_data["step_index"] == 0
 
-        # 3. Pause session
-        pause_resp = client.post(
-            "/api/session/pause",
-            data=json.dumps({"user_id": user_id}),
-            content_type="application/json",
-        )
-        assert pause_resp.status_code == 200
-        assert pause_resp.get_json()["is_paused"] is True
+            # 3. Pause session
+            pause_resp = client.post(
+                "/api/session/pause",
+                data=json.dumps({"user_id": user_id}),
+                content_type="application/json",
+            )
+            assert pause_resp.status_code == 200
+            assert pause_resp.get_json()["is_paused"] is True
 
-        # 4. Resume session
-        res_resp = client.post(
-            "/api/session/resume",
-            data=json.dumps({"user_id": user_id}),
-            content_type="application/json",
-        )
-        assert res_resp.status_code == 200
-        assert res_resp.get_json()["is_paused"] is False
+            # 4. Resume session
+            res_resp = client.post(
+                "/api/session/resume",
+                data=json.dumps({"user_id": user_id}),
+                content_type="application/json",
+            )
+            assert res_resp.status_code == 200
+            assert res_resp.get_json()["is_paused"] is False
 
-        # 5. Skip to next pose
-        skip_resp = client.post(
-            "/api/session/skip",
-            data=json.dumps({"user_id": user_id}),
-            content_type="application/json",
-        )
-        assert skip_resp.status_code == 200
-        skip_data = skip_resp.get_json()
-        assert skip_data["step_index"] == 1
+            # 5. Skip to next pose
+            skip_resp = client.post(
+                "/api/session/skip",
+                data=json.dumps({"user_id": user_id}),
+                content_type="application/json",
+            )
+            assert skip_resp.status_code == 200
+            skip_data = skip_resp.get_json()
+            assert skip_data["step_index"] == 1
 
-        # 6. Report camera error
-        cam_resp = client.post(
-            "/api/session/camera_error",
-            data=json.dumps({"user_id": user_id, "error": "Camera frame timeout"}),
-            content_type="application/json",
-        )
-        assert cam_resp.status_code == 200
-        assert cam_resp.get_json()["tracking_warning"] == "Camera frame timeout"
+            # 6. Report camera error
+            cam_resp = client.post(
+                "/api/session/camera_error",
+                data=json.dumps({"user_id": user_id, "error": "Camera frame timeout"}),
+                content_type="application/json",
+            )
+            assert cam_resp.status_code == 200
+            assert cam_resp.get_json()["tracking_warning"] == "Camera frame timeout"
+        finally:
+            db.delete_user_account(user_id)
 
     def test_tracking_confidence_vs_posture_score_separation(self, client):
         """Verifies clear separation of landmark tracking confidence and posture correctness."""
-        user_id = 1
+        import secrets
+        ok, _, u = db.register_user(
+            name="Tracking Conf User",
+            email=f"trackconf_{secrets.token_hex(4)}@ki-test.local",
+            password="StrongTrackPass!99",
+            terms_accepted=True,
+        )
+        assert ok and u is not None
+        user_id = u["id"]
         with client.session_transaction() as sess:
             sess["user_id"] = user_id
 
-        # Missing lower body landmarks: partial tracking confidence
-        partial_landmarks = [
-            {"name": "NOSE", "x": 0.5, "y": 0.2, "visibility": 0.9},
-            {"name": "LEFT_SHOULDER", "x": 0.45, "y": 0.35, "visibility": 0.8},
-            {"name": "RIGHT_SHOULDER", "x": 0.55, "y": 0.35, "visibility": 0.8},
-            {"name": "LEFT_HIP", "x": 0.47, "y": 0.55, "visibility": 0.7},
-            {"name": "RIGHT_HIP", "x": 0.53, "y": 0.55, "visibility": 0.7},
-            # Missing knees, ankles, feet
-        ]
+        try:
+            # Missing lower body landmarks: partial tracking confidence
+            partial_landmarks = [
+                {"name": "NOSE", "x": 0.5, "y": 0.2, "visibility": 0.9},
+                {"name": "LEFT_SHOULDER", "x": 0.45, "y": 0.35, "visibility": 0.8},
+                {"name": "RIGHT_SHOULDER", "x": 0.55, "y": 0.35, "visibility": 0.8},
+                {"name": "LEFT_HIP", "x": 0.47, "y": 0.55, "visibility": 0.7},
+                {"name": "RIGHT_HIP", "x": 0.53, "y": 0.55, "visibility": 0.7},
+                # Missing knees, ankles, feet
+            ]
 
-        resp = client.post(
-            "/api/session/evaluate_frame",
-            data=json.dumps({
-                "user_id": user_id,
-                "landmarks": partial_landmarks,
-                "timestamp": 12.5,
-            }),
-            content_type="application/json",
-        )
-        assert resp.status_code == 200
-        data = resp.get_json()
+            resp = client.post(
+                "/api/session/evaluate_frame",
+                data=json.dumps({
+                    "user_id": user_id,
+                    "landmarks": partial_landmarks,
+                    "timestamp": 12.5,
+                }),
+                content_type="application/json",
+            )
+            assert resp.status_code == 200
+            data = resp.get_json()
 
-        # Tracking confidence must be reported distinctly
-        assert "tracking_confidence" in data
-        assert "overall_score" in data
-        assert "is_body_visible" in data
-        # In partial tracking, accuracy is marked invalid to prevent misleading score
-        assert data["accuracy_valid"] is False
-        assert data["tracking_state"] in ("PARTIAL_BODY", "NO_PERSON")
+            # Tracking confidence must be reported distinctly
+            assert "tracking_confidence" in data
+            assert "overall_score" in data
+            assert "is_body_visible" in data
+            # In partial tracking, accuracy is marked invalid to prevent misleading score
+            assert data["accuracy_valid"] is False
+            assert data["tracking_state"] in ("PARTIAL_BODY", "NO_PERSON")
+        finally:
+            db.delete_user_account(user_id)
 
 
 # ============================================================================

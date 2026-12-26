@@ -45,20 +45,34 @@ class TestAuthenticationAndAdminRoutes:
         assert "required" in data["message"].lower()
 
     def test_register_duplicate_email_rejected(self, client):
-        # abhilash@ki.ai is already a seeded account
-        resp = client.post(
+        email = f"dup_{secrets.token_hex(4)}@ki-test.local"
+        first = client.post(
             "/api/register",
             data=json.dumps({
-                "name": "Imposter",
-                "email": "abhilash@ki.ai",
-                "password": "somepassword123",
+                "name": "First Customer",
+                "email": email,
+                "password": "StrongPass!123",
             }),
             content_type="application/json",
         )
-        assert resp.status_code == 400
-        data = resp.get_json()
-        assert data["status"] == "error"
-        assert "already exists" in data["message"].lower()
+        assert first.status_code == 200
+        uid = first.get_json()["user"]["id"]
+        try:
+            resp = client.post(
+                "/api/register",
+                data=json.dumps({
+                    "name": "Imposter",
+                    "email": email,
+                    "password": "StrongPass!123",
+                }),
+                content_type="application/json",
+            )
+            assert resp.status_code == 400
+            data = resp.get_json()
+            assert data["status"] == "error"
+            assert "already exists" in data["message"].lower()
+        finally:
+            db.delete_user_account(uid)
 
     def test_register_and_login_and_logout_flow(self, client):
         rand_suffix = secrets.token_hex(4)
@@ -128,31 +142,35 @@ class TestAuthenticationAndAdminRoutes:
         assert "administrative" in data["message"].lower()
 
     def test_admin_route_non_admin_blocked(self, client):
-        # Log in as non-admin user (guest@ki.ai, id=2, is_admin=0)
-        login_resp = client.post(
-            "/api/login",
-            data=json.dumps({"email": "guest@ki.ai", "password": "guest123"}),
+        email = f"nonadmin_{secrets.token_hex(4)}@ki-test.local"
+        reg = client.post(
+            "/api/register",
+            data=json.dumps({"name": "Regular Customer", "email": email, "password": "CustomerPass!9"}),
             content_type="application/json",
         )
-        assert login_resp.status_code == 200
-
-
-        # Attempt to access /admin
-        admin_resp = client.get("/admin")
-        assert admin_resp.status_code == 403
+        assert reg.status_code == 200
+        uid = reg.get_json()["user"]["id"]
+        try:
+            admin_resp = client.get("/admin")
+            assert admin_resp.status_code == 403
+        finally:
+            db.delete_user_account(uid)
 
     def test_admin_route_admin_session_allowed(self, client):
-        admin_user = db.get_user_by_email("ashiacharaya@gmail.com")
-        assert admin_user is not None
+        email = f"adm_{secrets.token_hex(4)}@ki-test.local"
+        ok, _, admin_user = db.create_or_promote_admin("Admin Test", email, "AdminStrongPass!99")
+        assert ok and admin_user is not None
         assert admin_user["is_admin"] == 1
+        try:
+            with client.session_transaction() as sess:
+                sess["user_id"] = admin_user["id"]
+                sess["is_admin"] = True
 
-        with client.session_transaction() as sess:
-            sess["user_id"] = admin_user["id"]
-            sess["is_admin"] = True
-
-        # Admin access must succeed (200 OK)
-        admin_resp = client.get("/admin")
-        assert admin_resp.status_code == 200
+            # Admin access must succeed (200 OK)
+            admin_resp = client.get("/admin")
+            assert admin_resp.status_code == 200
+        finally:
+            db.delete_user_account(admin_user["id"])
 
     def test_admin_route_valid_token_bearer_allowed(self, client):
         os.environ["ADMIN_TOKEN"] = "super_secure_admin_token_xyz"
@@ -163,10 +181,12 @@ class TestAuthenticationAndAdminRoutes:
 class TestIdorAndUserAuthorization:
     """Verifies protection against Insecure Direct Object References (IDOR)."""
 
-    def test_demo_user_allowed_unauthenticated_in_demo_mode(self, client):
-        # User 1 (Abhilash) is allowed unauthenticated for frontend demo compatibility
+    def test_demo_user_blocked_by_default_and_allowed_only_if_explicit(self, client, monkeypatch):
+        resp_default = client.get("/api/history/1")
+        assert resp_default.status_code == 403
+        monkeypatch.setenv("KI_AI_DEMO_MODE", "true")
         resp = client.get("/api/history/1")
-        assert resp.status_code == 200
+        assert resp.status_code in (200, 404)
 
     def test_non_demo_user_unauthenticated_blocked(self, client):
         # Random non-demo user ID unauthenticated must be blocked
@@ -218,16 +238,19 @@ class TestInputValidationAndRobustness:
     """Verifies API defense against malformed inputs and edge cases."""
 
     def test_nonexistent_user_returns_404(self, client):
-        # When authenticated as admin, accessing non-existent user returns 404
-        admin_user = db.get_user_by_email("ashiacharaya@gmail.com")
-        with client.session_transaction() as sess:
-            sess["user_id"] = admin_user["id"]
-            sess["is_admin"] = True
-        resp = client.get("/api/history/88888")
-        assert resp.status_code == 404
+        email = f"adm404_{secrets.token_hex(4)}@ki-test.local"
+        _, _, admin_user = db.create_or_promote_admin("Admin 404", email, "AdminStrongPass!99")
+        try:
+            with client.session_transaction() as sess:
+                sess["user_id"] = admin_user["id"]
+                sess["is_admin"] = True
+            resp = client.get("/api/history/88888")
+            assert resp.status_code == 404
 
-        resp_stats = client.get("/api/stats/88888")
-        assert resp_stats.status_code == 404
+            resp_stats = client.get("/api/stats/88888")
+            assert resp_stats.status_code == 404
+        finally:
+            db.delete_user_account(admin_user["id"])
 
     def test_evaluate_frame_empty_landmarks(self, client):
         resp = client.post(
@@ -276,62 +299,79 @@ class TestPaymentAndWebhookSecurity:
     """Verifies payment transaction safety, idempotency, and webhook security."""
 
     def test_create_order_nonexistent_user_returns_404(self, client):
-        # Log in as admin to bypass IDOR check, but supply non-existent user ID
-        admin_user = db.get_user_by_email("ashiacharaya@gmail.com")
-        with client.session_transaction() as sess:
-            sess["user_id"] = admin_user["id"]
-            sess["is_admin"] = True
-        resp = client.post(
-            "/api/payment/create-order",
-            data=json.dumps({"user_id": 99999, "plan_type": "PRO_MONTHLY"}),
-            content_type="application/json",
-        )
-        assert resp.status_code == 404
+        email = f"admord_{secrets.token_hex(4)}@ki-test.local"
+        _, _, admin_user = db.create_or_promote_admin("Admin Ord", email, "AdminStrongPass!99")
+        try:
+            with client.session_transaction() as sess:
+                sess["user_id"] = admin_user["id"]
+                sess["is_admin"] = True
+            resp = client.post(
+                "/api/payment/create-order",
+                data=json.dumps({"user_id": 99999, "plan_type": "PRO_MONTHLY"}),
+                content_type="application/json",
+            )
+            assert resp.status_code == 404
+        finally:
+            db.delete_user_account(admin_user["id"])
 
     def test_verify_payment_idempotency(self, client):
-        # 1. Create order for demo user 1
-        create_resp = client.post(
-            "/api/payment/create-order",
-            data=json.dumps({"user_id": 1, "plan_type": "PRO_MONTHLY"}),
-            content_type="application/json",
+        email = f"payidem_{secrets.token_hex(4)}@ki-test.local"
+        ok, _, u = db.register_user(
+            name="Pay Idem User",
+            email=email,
+            password="StrongPayUser!99",
+            terms_accepted=True,
         )
-        assert create_resp.status_code == 200
-        order_id = create_resp.get_json()["order_id"]
-        payment_id = f"pay_test_{secrets.token_hex(4)}"
+        assert ok and u is not None
+        uid = u["id"]
+        with client.session_transaction() as sess:
+            sess["user_id"] = uid
+        try:
+            # 1. Create order for authenticated customer
+            create_resp = client.post(
+                "/api/payment/create-order",
+                data=json.dumps({"user_id": uid, "plan_type": "PRO_MONTHLY"}),
+                content_type="application/json",
+            )
+            assert create_resp.status_code == 200
+            order_id = create_resp.get_json()["order_id"]
+            payment_id = f"pay_test_{secrets.token_hex(4)}"
 
-        # 2. Generate valid test signature
-        rzp = get_razorpay_client()
-        sig = rzp.generate_test_signature(order_id, payment_id)
+            # 2. Generate valid test signature
+            rzp = get_razorpay_client()
+            sig = rzp.generate_test_signature(order_id, payment_id)
 
-        # 3. First verify call
-        verify_1 = client.post(
-            "/api/payment/verify",
-            data=json.dumps({
-                "user_id": 1,
-                "order_id": order_id,
-                "payment_id": payment_id,
-                "signature": sig,
-                "plan_type": "PRO_MONTHLY",
-            }),
-            content_type="application/json",
-        )
-        assert verify_1.status_code == 200
-        assert verify_1.get_json()["status"] == "success"
-        assert verify_1.get_json()["is_pro"] is True
+            # 3. First verify call
+            verify_1 = client.post(
+                "/api/payment/verify",
+                data=json.dumps({
+                    "user_id": uid,
+                    "order_id": order_id,
+                    "payment_id": payment_id,
+                    "signature": sig,
+                    "plan_type": "PRO_MONTHLY",
+                }),
+                content_type="application/json",
+            )
+            assert verify_1.status_code == 200
+            assert verify_1.get_json()["status"] == "success"
+            assert verify_1.get_json()["is_pro"] is True
 
-        # 4. Second verify call with same order ID must succeed idempotently
-        verify_2 = client.post(
-            "/api/payment/verify",
-            data=json.dumps({
-                "user_id": 1,
-                "order_id": order_id,
-                "payment_id": payment_id,
-                "signature": sig,
-                "plan_type": "PRO_MONTHLY",
-            }),
-            content_type="application/json",
-        )
-        assert verify_2.status_code == 200
+            # 4. Second verify call with same order ID must succeed idempotently
+            verify_2 = client.post(
+                "/api/payment/verify",
+                data=json.dumps({
+                    "user_id": uid,
+                    "order_id": order_id,
+                    "payment_id": payment_id,
+                    "signature": sig,
+                    "plan_type": "PRO_MONTHLY",
+                }),
+                content_type="application/json",
+            )
+            assert verify_2.status_code == 200
+        finally:
+            db.delete_user_account(uid)
         assert verify_2.get_json()["status"] == "success"
         assert "already verified" in verify_2.get_json()["message"].lower()
 
@@ -396,40 +436,55 @@ class TestCoachEngineAndPoseCaching:
         assert res["hold_seconds"] == initial_hold
 
     def test_complete_session_real_values_persisted(self, client):
-        resp = client.post(
-            "/api/session/complete",
-            data=json.dumps({
-                "user_id": 1,
-                "total_duration_seconds": 360,
-                "average_accuracy": 87.5,
-                "completed_exercises": 5,
-                "total_exercises": 6,
-                "program_level": "Intermediate",
-                "best_pose": "Warrior I",
-                "weakest_joint": "left_knee",
-                "pose_id": 2,
-                "hold_duration": 180,
-                "corrections_count": 3,
-            }),
-            content_type="application/json",
+        email = f"sessreal_{secrets.token_hex(4)}@ki-test.local"
+        ok, _, u = db.register_user(
+            name="Session Real User",
+            email=email,
+            password="StrongSessUser!99",
+            terms_accepted=True,
         )
-        assert resp.status_code == 200
-        data = resp.get_json()
-        assert data["status"] == "success"
-        assert data["summary"]["duration_minutes"] == 6.0
-        assert data["summary"]["average_accuracy"] == 87.5
-        assert data["summary"]["completed_exercises"] == 5
+        assert ok and u is not None
+        uid = u["id"]
+        with client.session_transaction() as sess:
+            sess["user_id"] = uid
+        try:
+            resp = client.post(
+                "/api/session/complete",
+                data=json.dumps({
+                    "user_id": uid,
+                    "total_duration_seconds": 360,
+                    "average_accuracy": 87.5,
+                    "completed_exercises": 5,
+                    "total_exercises": 6,
+                    "program_level": "Intermediate",
+                    "best_pose": "Warrior I",
+                    "weakest_joint": "left_knee",
+                    "pose_id": 2,
+                    "hold_duration": 180,
+                    "corrections_count": 3,
+                }),
+                content_type="application/json",
+            )
+            assert resp.status_code == 200
+            data = resp.get_json()
+            assert data["status"] == "success"
+            assert data["summary"]["duration_minutes"] == 6.0
+            assert data["summary"]["average_accuracy"] == 87.5
+            assert data["summary"]["completed_exercises"] == 5
 
-        # Verify real values were stored in DB
-        with db.get_connection() as conn:
-            row = conn.execute(
-                "SELECT duration, average_score, hold_duration, corrections_count FROM practice_sessions WHERE user_id = 1 ORDER BY id DESC LIMIT 1;"
-            ).fetchone()
-            assert row is not None
-            assert row["duration"] == 360
-            assert row["average_score"] == 87.5
-            assert row["hold_duration"] == 180
-            assert row["corrections_count"] == 3
+            # Verify real values were stored in DB
+            with db.get_connection() as conn:
+                row = conn.execute(
+                    "SELECT duration, average_score, hold_duration, corrections_count FROM practice_sessions WHERE user_id = ? ORDER BY id DESC LIMIT 1;",
+                    (uid,),
+                ).fetchone()
+                assert row is not None
+                assert row["duration"] == 360
+                assert row["average_score"] == 87.5
+                assert row["hold_duration"] == 180
+                assert row["corrections_count"] == 3
+        finally:
+            db.delete_user_account(uid)
 
     def test_beta_signup_valid_and_invalid(self, client):
         # Invalid email rejected
@@ -440,22 +495,27 @@ class TestCoachEngineAndPoseCaching:
         )
         assert resp_invalid.status_code == 400
 
-        # Valid email accepted
-        resp_valid = client.post(
-            "/api/beta/signup",
-            data=json.dumps({"email": "sensei@ki.ai", "program": "karate"}),
-            content_type="application/json",
-        )
-        assert resp_valid.status_code == 201
-        assert resp_valid.get_json()["status"] == "success"
+        test_email = f"beta_{secrets.token_hex(4)}@ki-test.local"
+        try:
+            # Valid email accepted
+            resp_valid = client.post(
+                "/api/beta/signup",
+                data=json.dumps({"email": test_email, "program": "karate"}),
+                content_type="application/json",
+            )
+            assert resp_valid.status_code == 201
+            assert resp_valid.get_json()["status"] == "success"
 
-        # Duplicate email idempotent
-        resp_dup = client.post(
-            "/api/beta/signup",
-            data=json.dumps({"email": "sensei@ki.ai", "program": "karate"}),
-            content_type="application/json",
-        )
-        assert resp_dup.status_code == 201
+            # Duplicate email idempotent
+            resp_dup = client.post(
+                "/api/beta/signup",
+                data=json.dumps({"email": test_email, "program": "karate"}),
+                content_type="application/json",
+            )
+            assert resp_dup.status_code == 201
+        finally:
+            with db.get_connection() as conn:
+                conn.execute("DELETE FROM beta_waitlist WHERE email = ?", (test_email,))
 
 
 class TestGoogleOAuthAuthentication:
@@ -564,13 +624,16 @@ class TestGoogleOAuthAuthentication:
             def json(self):
                 return {"access_token": "mock_token"}
 
+        adm_email = f"adm_google_{secrets.token_hex(4)}@ki-test.local"
+        _, _, adm_user = db.create_or_promote_admin("Google Admin", adm_email, "AdminStrongPass!99")
+
         class MockUserInfoResp:
             status_code = 200
             def json(self):
                 return {
                     "sub": mock_sub,
-                    "email": "ashiacharaya@gmail.com",
-                    "name": "Ashik Admin",
+                    "email": adm_email,
+                    "name": "Google Admin",
                     "picture": "https://example.com/ashik.jpg",
                 }
 
@@ -586,14 +649,13 @@ class TestGoogleOAuthAuthentication:
             assert resp.status_code == 302
             assert resp.headers.get("Location") == "/?google_auth=success"
 
-            # Verify ashiacharaya preserves is_admin = 1
+            # Verify admin preserves is_admin = 1
             resp_me = client.get("/api/me")
             me_data = resp_me.get_json()
             assert me_data["authenticated"] is True
-            assert me_data["user"]["email"] == "ashiacharaya@gmail.com"
+            assert me_data["user"]["email"] == adm_email
             assert me_data["user"]["is_admin"] == 1
         finally:
-            with db.get_connection() as conn:
-                conn.execute("UPDATE users SET google_id = '' WHERE email = 'ashiacharaya@gmail.com';")
+            db.delete_user_account(adm_user["id"])
 
 

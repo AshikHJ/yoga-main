@@ -6,6 +6,7 @@ Supports bilateral symmetry (left/right leg variations) and geometric posture sa
 """
 
 from typing import Any, Dict, List, Optional, Tuple
+from analysis.angle_calculator import AngleCalculator
 from analysis.score_calculator import ScoreCalculator
 
 
@@ -51,6 +52,11 @@ class PoseClassifier:
 
             actual = actual_angles.get(eval_joint)
             if actual is not None:
+                # facing left vs right mirror equivalence on torso_vertical (e.g. 56 deg == 124 deg)
+                if eval_joint == "torso_vertical" and target <= 95.0 and actual > 90.0:
+                    actual = 180.0 - actual
+                elif eval_joint == "torso_vertical" and target > 95.0 and actual < 90.0:
+                    actual = 180.0 - actual
                 joint_score = ScoreCalculator.calculate_joint_score(
                     actual, target, tol, max_penalty_deviation=60.0
                 )
@@ -61,6 +67,55 @@ class PoseClassifier:
 
         return (total_score / total_weight) if total_weight > 0 else 0.0
 
+    @staticmethod
+    def _apply_structural_orientation_filter(
+        pose_name: str,
+        pose_score: float,
+        actual_angles: Dict[str, float],
+        geometry: Optional[Dict[str, Any]] = None,
+    ) -> float:
+        """
+        Applies anatomical orientation and limb-topology checks so poses with partially
+        overlapping joint rules (e.g. standing Natarajasana vs prone Bhujangasana/Dhanurasana)
+        remain cleanly separable regardless of camera distance or left/right mirroring.
+        """
+        pname = (pose_name or "").lower()
+        lk = actual_angles.get("left_knee")
+        rk = actual_angles.get("right_knee")
+        knees = [k for k in (lk, rk) if k is not None]
+        geo = geometry or {}
+        torso_inc = geo.get("torso_inclination")
+        if torso_inc is None and "torso_vertical" in actual_angles:
+            tv = float(actual_angles["torso_vertical"])
+            torso_inc = min(tv, 180.0 - tv)
+
+        max_ankle_drop = geo.get("max_hip_ankle_dy")
+
+        # 1. Bhujangasana (Cobra): prone floor backbend — legs straight behind, hips & ankles near floor
+        if "bhujangasana" in pname or "cobra" in pname:
+            if len(knees) == 2 and min(knees) < 120.0 and max(knees) >= 145.0:
+                return pose_score * 0.48
+            if max_ankle_drop is not None and max_ankle_drop > 0.24:
+                return pose_score * 0.45
+            if torso_inc is not None and torso_inc > 72.0:
+                return pose_score * 0.55
+
+        # 2. Natarajasana (Dancer): standing single-leg balance — 1 straight leg + 1 bent lifted leg
+        if "natarajasana" in pname or "dancer" in pname:
+            if len(knees) == 2 and (min(knees) > 142.0 or max(knees) < 130.0):
+                return pose_score * 0.48
+            if max_ankle_drop is not None and max_ankle_drop < 0.16:
+                return pose_score * 0.45
+            if torso_inc is not None and torso_inc < 32.0:
+                return pose_score * 0.55
+
+        # 3. Dhanurasana (Bow): prone symmetric knee flexion — both legs bent on floor
+        if "dhanurasana" in pname or "bow" in pname:
+            if max_ankle_drop is not None and max_ankle_drop > 0.22:
+                return pose_score * 0.50
+
+        return pose_score
+
     @classmethod
     def identify_pose(
         cls,
@@ -68,6 +123,8 @@ class PoseClassifier:
         all_poses: List[Dict[str, Any]],
         confidence_threshold: float = 65.0,
         expected_pose: Optional[Dict[str, Any]] = None,
+        landmarks: Optional[Dict[str, Dict[str, float]]] = None,
+        aspect_ratio: float = 1.0,
     ) -> Tuple[str, float, Optional[Dict[str, Any]]]:
         """
         Evaluates detected angles against all known poses to determine the closest match.
@@ -89,6 +146,7 @@ class PoseClassifier:
         if not actual_angles or not all_poses:
             return "No Pose Detected", 0.0, None
 
+        geometry = AngleCalculator.extract_posture_geometry(landmarks, aspect_ratio=aspect_ratio)
         best_score = -1.0
         best_pose: Optional[Dict[str, Any]] = None
 
@@ -103,7 +161,9 @@ class PoseClassifier:
             # Check mirrored orientation for asymmetric poses
             mirrored_score = cls._evaluate_rule_set(actual_angles, rules, mirrored=True)
 
-            pose_score = max(direct_score, mirrored_score)
+            pose_score = cls._apply_structural_orientation_filter(
+                pose.get("name", ""), max(direct_score, mirrored_score), actual_angles, geometry
+            )
 
             is_better = False
             if pose_score > best_score + 1.5:
@@ -128,7 +188,9 @@ class PoseClassifier:
             exp_rules = expected_pose.get("rules", [])
             exp_direct = cls._evaluate_rule_set(actual_angles, exp_rules, mirrored=False)
             exp_mirror = cls._evaluate_rule_set(actual_angles, exp_rules, mirrored=True)
-            exp_score = max(exp_direct, exp_mirror)
+            exp_score = cls._apply_structural_orientation_filter(
+                expected_pose.get("name", ""), max(exp_direct, exp_mirror), actual_angles, geometry
+            )
 
             # If expected pose meets strong alignment (>= 68%) and is within 8% of top match
             if exp_score >= 68.0 and (best_score - exp_score <= 8.0):

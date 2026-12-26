@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="/static/js/icons.js"></script>
 
   <style>
     :root {
@@ -668,74 +669,78 @@
     <nav class="admin-nav">
       <div class="nav-section-title">Core Operations</div>
       <a class="nav-item active" onclick="switchAdminTab('dashboard')">
-        <span class="nav-icon">📊</span>
+        <span class="nav-icon"><svg class="ki-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg></span>
         <span class="nav-text">Dashboard</span>
       </a>
       <a class="nav-item" onclick="switchAdminTab('users')">
-        <span class="nav-icon">👥</span>
+        <span class="nav-icon"><svg class="ki-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
         <span class="nav-text">Users</span>
-        <span class="nav-badge">12.4k</span>
+        <span class="nav-badge" id="admin-nav-user-badge">0</span>
+      </a>
+      <a class="nav-item" onclick="switchAdminTab('teachers')">
+        <span class="nav-icon"><svg class="ki-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></span>
+        <span class="nav-text">Teachers &amp; Reports</span>
       </a>
       <a class="nav-item" onclick="switchAdminTab('poses')">
-        <span class="nav-icon">🧘</span>
+        <span class="nav-icon"><svg class="ki-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></span>
         <span class="nav-text">Yoga Poses</span>
       </a>
       <a class="nav-item" onclick="switchAdminTab('ai_rules')">
-        <span class="nav-icon">⚙️</span>
+        <span class="nav-icon"><svg class="ki-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><line x1="4" x2="4" y1="21" y2="14"/><line x1="4" x2="4" y1="10" y2="3"/><line x1="12" x2="12" y1="21" y2="12"/><line x1="12" x2="12" y1="8" y2="3"/><line x1="20" x2="20" y1="21" y2="16"/><line x1="20" x2="20" y1="12" y2="3"/><line x1="2" x2="6" y1="14" y2="14"/><line x1="10" x2="14" y1="8" y2="8"/><line x1="18" x2="22" y1="16" y2="16"/></svg></span>
         <span class="nav-text">AI Pose Rules</span>
       </a>
       <a class="nav-item" onclick="switchAdminTab('live_sessions')">
-        <span class="nav-icon">📹</span>
+        <span class="nav-icon"><svg class="ki-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg></span>
         <span class="nav-text">Live Sessions</span>
-        <span class="badge badge-green" style="margin-left: auto; font-size: 9px;">● 8 LIVE</span>
+        <span class="badge badge-green" style="margin-left: auto; font-size: 9px;">● LIVE</span>
       </a>
       <a class="nav-item" onclick="switchAdminTab('analytics')">
-        <span class="nav-icon">📈</span>
+        <span class="nav-icon"><svg class="ki-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg></span>
         <span class="nav-text">Analytics</span>
       </a>
 
-      <div class="nav-section-title">AI & Algorithms</div>
+      <div class="nav-section-title">AI &amp; Algorithms</div>
       <a class="nav-item" onclick="switchAdminTab('ai_models')">
-        <span class="nav-icon">🧠</span>
+        <span class="nav-icon"><svg class="ki-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 2a4 4 0 0 0-4 4v1H6a3 3 0 0 0-3 3v1a2 2 0 0 0 2 2h1v4a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3v-4h1a2 2 0 0 0 2-2v-1a3 3 0 0 0-3-3h-2V6a4 4 0 0 0-4-4z"/></svg></span>
         <span class="nav-text">AI Models</span>
       </a>
       <a class="nav-item" onclick="switchAdminTab('recommendations')">
-        <span class="nav-icon">✨</span>
+        <span class="nav-icon"><svg class="ki-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="m12 3 1.9 5.8H20l-4.9 3.6 1.9 5.8-5-3.6-5 3.6 1.9-5.8L4 8.8h6.1z"/></svg></span>
         <span class="nav-text">Recommendations</span>
       </a>
       <a class="nav-item" onclick="switchAdminTab('challenges')">
-        <span class="nav-icon">🏆</span>
-        <span class="nav-text">Challenges & XP</span>
+        <span class="nav-icon"><svg class="ki-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></span>
+        <span class="nav-text">Challenges &amp; XP</span>
       </a>
 
       <div class="nav-section-title">Administration</div>
       <a class="nav-item" onclick="switchAdminTab('content')">
-        <span class="nav-icon">📝</span>
-        <span class="nav-text">Content & Guides</span>
+        <span class="nav-icon"><svg class="ki-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg></span>
+        <span class="nav-text">Content &amp; Guides</span>
       </a>
       <a class="nav-item" onclick="switchAdminTab('notifications')">
-        <span class="nav-icon">🔔</span>
+        <span class="nav-icon"><svg class="ki-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
         <span class="nav-text">Notifications</span>
         <span class="nav-badge" style="background: rgba(245,158,11,0.2); color: var(--accent-amber);">3</span>
       </a>
       <a class="nav-item" onclick="switchAdminTab('system_health')">
-        <span class="nav-icon">💻</span>
+        <span class="nav-icon"><svg class="ki-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg></span>
         <span class="nav-text">System Health</span>
       </a>
       <a class="nav-item" onclick="switchAdminTab('privacy')">
-        <span class="nav-icon">🔒</span>
-        <span class="nav-text">Privacy & Data</span>
+        <span class="nav-icon"><svg class="ki-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+        <span class="nav-text">Privacy &amp; Data</span>
       </a>
       <a class="nav-item" onclick="switchAdminTab('audit_logs')">
-        <span class="nav-icon">📜</span>
+        <span class="nav-icon"><svg class="ki-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M8 21h12a2 2 0 0 0 2-2v-2H10v2a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v3h4"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/></svg></span>
         <span class="nav-text">Audit Logs</span>
       </a>
       <a class="nav-item" onclick="switchAdminTab('admin_roles')">
-        <span class="nav-icon">🛡️</span>
+        <span class="nav-icon"><svg class="ki-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/></svg></span>
         <span class="nav-text">Admin Roles</span>
       </a>
       <a class="nav-item" onclick="switchAdminTab('security')">
-        <span class="nav-icon">⚙️</span>
+        <span class="nav-icon"><svg class="ki-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
         <span class="nav-text">Security Settings</span>
       </a>
     </nav>
@@ -750,7 +755,7 @@
           </div>
         </div>
       </div>
-      <button class="topbar-btn" onclick="toggleSidebar()" title="Collapse Sidebar">◀</button>
+      <button class="topbar-btn" onclick="toggleSidebar()" title="Collapse Sidebar"><svg class="ki-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="m15 18-6-6 6-6"/></svg></button>
     </div>
   </aside>
 
@@ -760,7 +765,7 @@
     <!-- TOPBAR -->
     <header id="admin-topbar">
       <div class="topbar-left">
-        <button class="topbar-btn" onclick="toggleSidebar()" title="Toggle Sidebar">☰</button>
+        <button class="topbar-btn" onclick="toggleSidebar()" title="Toggle Sidebar"><svg class="ki-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg></button>
         <div class="system-status-indicator">
           <span class="status-dot"></span>
           <span>All Systems Operational (Local AI Engine)</span>
@@ -768,12 +773,8 @@
       </div>
 
       <div style="display: flex; align-items: center; gap: 12px;">
-        <a href="/" class="btn btn-secondary" style="font-size: 11.5px; padding: 6px 12px;" target="_blank">
-          <span>🧘</span> Open Yoga App ↗
-        </a>
-        <button class="topbar-btn" onclick="switchAdminTab('notifications')" title="System Notifications">
-          🔔
-        </button>
+        <a href="/" class="btn btn-secondary" style="font-size: 11.5px; padding: 6px 12px;" target="_blank">Open Yoga App ↗</a>
+        <button class="topbar-btn" onclick="switchAdminTab('notifications')" title="System Notifications"><svg class="ki-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></button>
         <div style="display: flex; align-items: center; gap: 8px; background: rgba(15,23,42,0.85); border: 1px solid var(--border-subtle); padding: 4px 12px; border-radius: 20px;">
           <div class="admin-avatar" style="width: 24px; height: 24px; font-size: 11px;">A</div>
           <span style="font-size: 12px; font-weight: 700; color: #FFF;">Abhilash</span>
@@ -795,65 +796,42 @@
             <p class="view-subtitle">Monitor KI.AI users, AI posture analysis, content, and system performance.</p>
           </div>
           <div style="display: flex; gap: 8px;">
-            <button class="btn btn-secondary" onclick="exportQuickReport()">📥 Export Report</button>
-            <button class="btn btn-primary" onclick="showAddPoseModal()">➕ Add Yoga Pose</button>
+            <button class="btn btn-secondary" onclick="exportQuickReport()">Export Report</button>
+            <button class="btn btn-primary" onclick="showAddPoseModal()">Add Yoga Pose</button>
           </div>
         </div>
 
         <!-- 3. KPI CARDS -->
         <div class="kpi-grid">
           <div class="kpi-card">
-            <div class="kpi-header">
-              <span>TOTAL USERS</span>
-              <span class="kpi-icon">👥</span>
-            </div>
-            <div class="kpi-val">12,482</div>
-            <div class="kpi-trend up">↑ 8.4% this month</div>
+            <div class="kpi-header"><span>TOTAL USERS</span><span class="kpi-icon"><svg class="ki-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span></div>
+            <div class="kpi-val" id="kpi-total-users">--</div>
+            <div class="kpi-trend">Live DB count</div>
           </div>
-
           <div class="kpi-card">
-            <div class="kpi-header">
-              <span>ACTIVE TODAY</span>
-              <span class="kpi-icon">⚡</span>
-            </div>
-            <div class="kpi-val">1,284</div>
-            <div class="kpi-trend up">↑ 12.7% vs yesterday</div>
+            <div class="kpi-header"><span>VERIFIED TEACHERS</span><span class="kpi-icon"><svg class="ki-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></span></div>
+            <div class="kpi-val" id="kpi-active-today">--</div>
+            <div class="kpi-trend">Approved instructors</div>
           </div>
-
           <div class="kpi-card">
-            <div class="kpi-header">
-              <span>PRACTICE SESSIONS</span>
-              <span class="kpi-icon">🧘</span>
-            </div>
-            <div class="kpi-val">8,942</div>
-            <div class="kpi-trend up">↑ 15.2% vs last week</div>
+            <div class="kpi-header"><span>PRACTICE SESSIONS</span><span class="kpi-icon"><svg class="ki-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span></div>
+            <div class="kpi-val" id="kpi-total-sessions">--</div>
+            <div class="kpi-trend">Recorded in database</div>
           </div>
-
           <div class="kpi-card">
-            <div class="kpi-header">
-              <span>AVG AI ACCURACY</span>
-              <span class="kpi-icon">🎯</span>
-            </div>
-            <div class="kpi-val">91.8%</div>
-            <div class="kpi-trend up">↑ 3.6% improvement</div>
+            <div class="kpi-header"><span>AVG AI ACCURACY</span><span class="kpi-icon"><svg class="ki-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span></div>
+            <div class="kpi-val" id="kpi-avg-accuracy">--%</div>
+            <div class="kpi-trend">Measured posture score</div>
           </div>
-
           <div class="kpi-card">
-            <div class="kpi-header">
-              <span>PRACTICE TIME</span>
-              <span class="kpi-icon">⏱️</span>
-            </div>
-            <div class="kpi-val">18,421 hrs</div>
-            <div class="kpi-trend up">↑ 412 hrs today</div>
+            <div class="kpi-header"><span>PENDING TEACHER REVIEWS</span><span class="kpi-icon"><svg class="ki-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg></span></div>
+            <div class="kpi-val" id="kpi-pending-teachers">--</div>
+            <div class="kpi-trend">Requires moderation</div>
           </div>
-
           <div class="kpi-card">
-            <div class="kpi-header">
-              <span>DETECTION SUCCESS</span>
-              <span class="kpi-icon">🤖</span>
-            </div>
-            <div class="kpi-val">97.4%</div>
-            <div class="kpi-trend up">● Production Healthy</div>
+            <div class="kpi-header"><span>OPEN CHAT REPORTS</span><span class="kpi-icon"><svg class="ki-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/></svg></span></div>
+            <div class="kpi-val" id="kpi-open-reports">--</div>
+            <div class="kpi-trend">Safety queue</div>
           </div>
         </div>
 
@@ -936,7 +914,7 @@
           <!-- Poses Requiring Attention -->
           <div class="card">
             <div class="card-header">
-              <div class="card-title" style="color: var(--accent-amber);">⚠️ Poses Requiring Attention</div>
+              <div class="card-title" style="color: var(--accent-amber);">Poses Requiring Attention</div>
               <span class="badge badge-amber">Low Accuracy</span>
             </div>
             <div style="display: flex; flex-direction: column; gap: 10px;">
@@ -980,12 +958,12 @@
         <div class="card" style="margin-top: 14px;">
           <div class="card-title" style="margin-bottom: 12px;">Admin Quick Actions</div>
           <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-            <button class="btn btn-secondary" onclick="showAddPoseModal()">➕ Add Yoga Pose</button>
-            <button class="btn btn-secondary" onclick="switchAdminTab('challenges')">🏆 Create Challenge</button>
-            <button class="btn btn-secondary" onclick="switchAdminTab('ai_rules')">⚙️ Configure AI Rules</button>
-            <button class="btn btn-secondary" onclick="switchAdminTab('ai_models')">🧠 Test AI Model</button>
-            <button class="btn btn-secondary" onclick="switchAdminTab('live_sessions')">📹 View Live Sessions</button>
-            <button class="btn btn-secondary" onclick="switchAdminTab('audit_logs')">📜 View Audit Log</button>
+            <button class="btn btn-secondary" onclick="showAddPoseModal()">Add Yoga Pose</button>
+            <button class="btn btn-secondary" onclick="switchAdminTab('challenges')">Create Challenge</button>
+            <button class="btn btn-secondary" onclick="switchAdminTab('ai_rules')">Configure AI Rules</button>
+            <button class="btn btn-secondary" onclick="switchAdminTab('ai_models')">Test AI Model</button>
+            <button class="btn btn-secondary" onclick="switchAdminTab('live_sessions')">View Live Sessions</button>
+            <button class="btn btn-secondary" onclick="switchAdminTab('audit_logs')">View Audit Log</button>
           </div>
         </div>
       </section>
@@ -1000,14 +978,14 @@
             <p class="view-subtitle">Search, inspect practitioner progress, and manage member credentials.</p>
           </div>
           <div style="display: flex; gap: 8px;">
-            <button class="btn btn-secondary" onclick="exportUsersCSV()">📥 Export CSV</button>
-            <button class="btn btn-primary" onclick="showCreateUserModal()">➕ Add User</button>
+            <button class="btn btn-secondary" onclick="exportUsersCSV()">Export CSV</button>
+            <button class="btn btn-primary" onclick="showCreateUserModal()">Add User</button>
           </div>
         </div>
 
         <div class="data-table-container">
           <div class="data-table-toolbar">
-            <input type="text" id="user-search-input" class="input-field" placeholder="🔍 Search by name or email..." style="width: 260px;" oninput="filterUsersTable()" />
+            <input type="text" id="user-search-input" class="input-field" placeholder="Search by name or email..." style="width: 260px;" oninput="filterUsersTable()" />
             <div style="display: flex; gap: 8px; flex-wrap: wrap;">
               <select id="user-status-filter" class="input-field" onchange="filterUsersTable()">
                 <option value="all">All Status</option>
@@ -1060,12 +1038,12 @@
             <h1 class="view-title">Yoga Pose Catalog Management</h1>
             <p class="view-subtitle">Manage poses, reference vector silhouettes, instructions, and publishing status.</p>
           </div>
-          <button class="btn btn-primary" onclick="showAddPoseModal()">➕ Add New Pose</button>
+          <button class="btn btn-primary" onclick="showAddPoseModal()">Add New Pose</button>
         </div>
 
         <div class="data-table-container">
           <div class="data-table-toolbar">
-            <input type="text" id="pose-search-input" class="input-field" placeholder="🔍 Search poses..." style="width: 240px;" oninput="filterPosesTable()" />
+            <input type="text" id="pose-search-input" class="input-field" placeholder="Search poses..." style="width: 240px;" oninput="filterPosesTable()" />
             <select id="pose-diff-filter" class="input-field" onchange="filterPosesTable()">
               <option value="all">All Difficulties</option>
               <option value="Beginner">Beginner</option>
@@ -1104,7 +1082,7 @@
             <h1 class="view-title">AI Pose Rule & Visual Angle Editor</h1>
             <p class="view-subtitle">Configure joint angle boundaries, tolerances, and directional feedback triggers.</p>
           </div>
-          <button class="btn btn-primary" onclick="saveActivePoseRules()">💾 Save Rule Set</button>
+          <button class="btn btn-primary" onclick="saveActivePoseRules()">Save Rule Set</button>
         </div>
 
         <div class="dash-split-2">
@@ -1130,7 +1108,7 @@
             </div>
 
             <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 12px;">
-              <span style="font-size: 11.5px; color: var(--text-muted);">Click on any joint marker (🟢) on the skeleton to calibrate target angle.</span>
+              <span style="font-size: 11.5px; color: var(--text-muted);">Click on any joint marker on the skeleton to calibrate target angle.</span>
               <button class="btn btn-secondary" style="font-size: 11px;" onclick="testSamplePoseExecution()">▶ Test Simulation</button>
             </div>
           </div>
@@ -1256,7 +1234,7 @@
             <h1 class="view-title">AI Model & Tensor Registry</h1>
             <p class="view-subtitle">Manage deployed landmark models, test new checkpoints, and trigger rollbacks.</p>
           </div>
-          <button class="btn btn-primary" onclick="showModelTestModal()">🧪 Test Candidate Model</button>
+          <button class="btn btn-primary" onclick="showModelTestModal()">Test Candidate Model</button>
         </div>
 
         <div class="dash-split-3">
@@ -1312,7 +1290,7 @@
             <h1 class="view-title">AI Recommendation Engine Rules</h1>
             <p class="view-subtitle">Configure heuristic logic linking practitioner goals and weakness metrics to pose feeds.</p>
           </div>
-          <button class="btn btn-primary" onclick="alert('New rule dialog opened.');">➕ Add Logic Rule</button>
+          <button class="btn btn-primary" onclick="alert('New rule dialog opened.');">Add Logic Rule</button>
         </div>
 
         <div style="display: flex; flex-direction: column; gap: 12px;" id="admin-recs-rules-list">
@@ -1329,7 +1307,7 @@
             <h1 class="view-title">Challenges, Streaks & XP Rewards</h1>
             <p class="view-subtitle">Gamification rules, milestone achievements, and community challenges.</p>
           </div>
-          <button class="btn btn-primary" onclick="alert('Create Challenge modal opened.');">➕ Create Challenge</button>
+          <button class="btn btn-primary" onclick="alert('Create Challenge modal opened.');">Create Challenge</button>
         </div>
 
         <div class="dash-split-3" id="admin-challenges-list">
@@ -1346,7 +1324,7 @@
             <h1 class="view-title">Content & Instructional Guides</h1>
             <p class="view-subtitle">Manage breathing cues, safety warnings, and posture tutorial copies.</p>
           </div>
-          <button class="btn btn-primary" onclick="alert('Article creation modal opened.');">➕ New Article</button>
+          <button class="btn btn-primary" onclick="alert('Article creation modal opened.');">New Article</button>
         </div>
 
         <div class="data-table-container">
@@ -1486,9 +1464,9 @@
           <div class="card">
             <div class="card-title" style="margin-bottom: 14px; color: var(--accent-red);">Destructive Data Actions</div>
             <div style="display: flex; flex-direction: column; gap: 12px;">
-              <button class="btn btn-secondary" onclick="alert('Exporting full SQLite backup archive.');">📦 Export All User Data</button>
-              <button class="btn btn-danger" onclick="confirmPurgeTelemetry()">🗑️ Purge Practice Telemetry (Older than 30d)</button>
-              <button class="btn btn-danger" onclick="confirmResetAllData()">⚠️ Factory Reset Local Database</button>
+              <button class="btn btn-secondary" onclick="alert('Exporting full SQLite backup archive.');">Export All User Data</button>
+              <button class="btn btn-danger" onclick="confirmPurgeTelemetry()">Purge Practice Telemetry (Older than 30d)</button>
+              <button class="btn btn-danger" onclick="confirmResetAllData()">Factory Reset Local Database</button>
             </div>
           </div>
         </div>
@@ -1645,6 +1623,35 @@
         </div>
       </section>
 
+      <section id="tab-teachers" class="admin-tab-view">
+        <div class="view-header">
+          <div>
+            <h1 class="view-title">Yoga Teacher Verification &amp; Chat Moderation</h1>
+            <p class="view-subtitle">Approve, reject, or suspend genuine teacher applicants and resolve flagged messaging threads.</p>
+          </div>
+        </div>
+        <div class="card" style="margin-bottom:20px;padding:18px;">
+          <h3 style="margin-bottom:12px;">Teacher Applications</h3>
+          <table style="width:100%;border-collapse:collapse;">
+            <thead><tr><th>Applicant</th><th>Specialization</th><th>Qualifications</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="admin-teachers-tbody"></tbody>
+          </table>
+        </div>
+        <div class="card" style="padding:18px;">
+          <h3 style="margin-bottom:12px;">Reported Conversations</h3>
+          <table style="width:100%;border-collapse:collapse;">
+            <thead><tr><th>Participants</th><th>Reason</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="admin-reports-tbody"></tbody>
+          </table>
+        </div>
+        <div class="card" style="margin-top:20px;padding:18px;">
+          <h3 style="margin-bottom:10px;">Live DB, AI Provider, Security Events &amp; API Usage</h3>
+          <div id="admin-health-live-box" style="margin-bottom:12px;font-size:13px;"></div>
+          <div id="admin-api-usage-box" style="margin-bottom:12px;"></div>
+          <div id="admin-security-events-box"></div>
+        </div>
+      </section>
+
     </div>
   </main>
 
@@ -1654,687 +1661,6 @@
   <div id="admin-modal-container"></div>
   <div id="admin-drawer-container"></div>
 
-  <script>
-    // Global State & Data
-    let activeTab = 'dashboard';
-    let allAdminUsers = [
-      { id: 1, name: 'Abhilash Sharma', email: 'abhilash@ki.ai', exp: 'Beginner', goal: 'General Fitness', sessions: 24, accuracy: '92.4%', lastActive: '5m ago', status: 'Active' },
-      { id: 2, name: 'Priya Patel', email: 'priya@example.com', exp: 'Intermediate', goal: 'Flexibility', sessions: 48, accuracy: '94.1%', lastActive: '2h ago', status: 'Active' },
-      { id: 3, name: 'Rahul Verma', email: 'rahul@example.com', exp: 'Advanced', goal: 'Strength', sessions: 62, accuracy: '89.5%', lastActive: '1d ago', status: 'Active' },
-      { id: 4, name: 'Elena Rostova', email: 'elena@gmail.com', exp: 'Beginner', goal: 'Balance', sessions: 15, accuracy: '86.2%', lastActive: '3d ago', status: 'Active' },
-      { id: 5, name: 'Marcus Chen', email: 'marcus@yahoo.com', exp: 'Intermediate', goal: 'Stress Relief', sessions: 31, accuracy: '95.0%', lastActive: '4h ago', status: 'Active' },
-      { id: 6, name: 'Dev Account', email: 'dev_test@ki.ai', exp: 'Beginner', goal: 'General Fitness', sessions: 4, accuracy: '78.0%', lastActive: '6d ago', status: 'Suspended' }
-    ];
-
-    let allAdminPoses = [];
-
-    // Initialize Dashboard
-    document.addEventListener("DOMContentLoaded", () => {
-      loadPosesData();
-      renderUsersTable();
-      renderAuditLogs();
-      renderLiveSessions();
-      renderContentTable();
-      renderRecommendationsRules();
-      renderChallenges();
-      renderNotifications();
-      initUserActivityChart();
-      initAnalyticsCharts();
-      initSkeletonCanvas();
-    });
-
-    function toggleSidebar() {
-      const sidebar = document.getElementById("admin-sidebar");
-      sidebar.classList.toggle("collapsed");
-    }
-
-    function switchAdminTab(tabId) {
-      activeTab = tabId;
-      document.querySelectorAll(".admin-tab-view").forEach(el => el.classList.remove("active"));
-      document.querySelectorAll(".nav-item").forEach(el => el.classList.remove("active"));
-
-      const target = document.getElementById(`tab-${tabId}`);
-      if (target) target.classList.add("active");
-
-      // Highlight active nav
-      const activeNav = Array.from(document.querySelectorAll(".nav-item")).find(el => el.getAttribute("onclick")?.includes(tabId));
-      if (activeNav) activeNav.classList.add("active");
-    }
-
-    // Poses Loading
-    async function loadPosesData() {
-      try {
-        const res = await fetch("/api/poses");
-        allAdminPoses = await res.json();
-      } catch(e) {
-        allAdminPoses = [
-          { id: 1, name: "Vrikshasana", sanskrit_name: "Vṛkṣāsana", difficulty: "Beginner", goal: "Balance", image_path: "assets/images/yoga/vrikshasana.png", figure_path: "assets/pose_figures/vrikshasana.svg", status: "Published" },
-          { id: 2, name: "Virabhadrasana II", sanskrit_name: "Vīrabhadrāsana II", difficulty: "Intermediate", goal: "Strength", image_path: "assets/images/yoga/virabhadrasana_ii.png", figure_path: "assets/pose_figures/virabhadrasana_ii.svg", status: "Published" },
-          { id: 3, name: "Trikonasana", sanskrit_name: "Trikoṇāsana", difficulty: "Intermediate", goal: "Flexibility", image_path: "assets/images/yoga/trikonasana.png", figure_path: "assets/pose_figures/trikonasana.svg", status: "Published" },
-          { id: 4, name: "Bhujangasana", sanskrit_name: "Bhujaṅgāsana", difficulty: "Beginner", goal: "Flexibility", image_path: "assets/images/yoga/bhujangasana.png", figure_path: "assets/pose_figures/bhujangasana.svg", status: "Published" },
-          { id: 5, name: "Setu Bandhasana", sanskrit_name: "Setu Bandhāsana", difficulty: "Beginner", goal: "Strength", image_path: "assets/images/yoga/setu_bandhasana.png", figure_path: "assets/pose_figures/setu_bandhasana.svg", status: "Published" },
-          { id: 6, name: "Dhanurasana", sanskrit_name: "Dhanurāsana", difficulty: "Advanced", goal: "Flexibility", image_path: "assets/images/yoga/dhanurasana.png", figure_path: "assets/pose_figures/dhanurasana.svg", status: "Published" }
-        ];
-      }
-      renderPosesTable();
-      renderMostPracticed();
-    }
-
-    function renderMostPracticed() {
-      const el = document.getElementById("dash-most-practiced-list");
-      if (!el) return;
-      const top5 = [
-        { name: "Vrikshasana", count: "2,481 sessions", fig: "assets/pose_figures/vrikshasana.svg", acc: "94%" },
-        { name: "Virabhadrasana II", count: "2,105 sessions", fig: "assets/pose_figures/virabhadrasana_ii.svg", acc: "91%" },
-        { name: "Trikonasana", count: "1,982 sessions", fig: "assets/pose_figures/trikonasana.svg", acc: "88%" },
-        { name: "Bhujangasana", count: "1,744 sessions", fig: "assets/pose_figures/bhujangasana.svg", acc: "96%" },
-        { name: "Tadasana", count: "1,521 sessions", fig: "assets/pose_figures/tadasana.svg", acc: "98%" }
-      ];
-      el.innerHTML = top5.map((p, idx) => `
-        <div style="display: flex; justify-content: space-between; align-items: center; background: var(--bg-input); padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border-subtle);">
-          <div style="display: flex; align-items: center; gap: 10px;">
-            <span style="font-weight: 800; font-size: 12px; color: var(--text-muted); width: 16px;">#${idx+1}</span>
-            <img src="/${p.fig}" style="width: 26px; height: 26px; background: #070D18; border-radius: 6px; padding: 2px;" onerror="this.src='/assets/pose_figures/tadasana.svg'" />
-            <div>
-              <div style="font-weight: 700; font-size: 12.5px; color: #FFF;">${p.name}</div>
-              <div style="font-size: 10.5px; color: var(--text-muted);">${p.count}</div>
-            </div>
-          </div>
-          <span class="badge badge-green">${p.acc} Acc</span>
-        </div>
-      `).join("");
-    }
-
-    function renderPosesTable() {
-      const tbody = document.getElementById("admin-poses-tbody");
-      if (!tbody) return;
-      tbody.innerHTML = allAdminPoses.map(p => {
-        const fig = p.figure_path || `assets/pose_figures/${p.name.toLowerCase().replace(/[^a-z0-9]/g, '_')}.svg`;
-        const diffBadge = p.difficulty === 'Beginner' ? 'badge-green' : (p.difficulty === 'Intermediate' ? 'badge-blue' : 'badge-purple');
-        return `
-          <tr>
-            <td>
-              <img src="/${fig}" style="width: 32px; height: 32px; background: #070D18; border: 1px solid #1E2D4A; border-radius: 6px; padding: 2px;" onerror="this.src='/assets/pose_figures/tadasana.svg'" />
-            </td>
-            <td><b>${p.name}</b></td>
-            <td><i style="color: var(--text-muted);">${p.sanskrit_name || ''}</i></td>
-            <td><span class="badge ${diffBadge}">${p.difficulty}</span></td>
-            <td><span style="color: var(--accent-cyan); font-weight: 600;">${p.goal || 'General'}</span></td>
-            <td><span class="badge badge-green">🟢 Enabled</span></td>
-            <td><b>92.5%</b></td>
-            <td><span class="badge badge-green">Published</span></td>
-            <td>
-              <div style="display: flex; gap: 4px;">
-                <button class="btn btn-secondary" style="padding: 4px 8px; font-size: 11px;" onclick="inspectPoseRules(${p.id})">Rules</button>
-                <button class="btn btn-secondary" style="padding: 4px 8px; font-size: 11px;" onclick="editPoseModal(${p.id})">Edit</button>
-              </div>
-            </td>
-          </tr>
-        `;
-      }).join("");
-    }
-
-    // Users Table
-    function renderUsersTable() {
-      const tbody = document.getElementById("admin-users-tbody");
-      if (!tbody) return;
-      tbody.innerHTML = allAdminUsers.map(u => `
-        <tr>
-          <td>
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <div class="admin-avatar" style="width: 28px; height: 28px; font-size: 11px;">${u.name[0]}</div>
-              <b>${u.name}</b>
-            </div>
-          </td>
-          <td>${u.email}</td>
-          <td><span class="badge badge-blue">${u.exp}</span></td>
-          <td>${u.goal}</td>
-          <td><b>${u.sessions}</b></td>
-          <td><b style="color: var(--primary);">${u.accuracy}</b></td>
-          <td><span style="color: var(--text-muted); font-size: 11px;">${u.lastActive}</span></td>
-          <td>
-            <span class="badge ${u.status === 'Active' ? 'badge-green' : 'badge-red'}">${u.status}</span>
-          </td>
-          <td>
-            <div style="display: flex; gap: 4px;">
-              <button class="btn btn-secondary" style="padding: 4px 8px; font-size: 11px;" onclick="openUserDrawer(${u.id})">View</button>
-              <button class="btn btn-danger" style="padding: 4px 8px; font-size: 11px;" onclick="toggleUserStatus(${u.id})">${u.status === 'Active' ? 'Suspend' : 'Activate'}</button>
-            </div>
-          </td>
-        </tr>
-      `).join("");
-    }
-
-    // User Detail Drawer
-    function openUserDrawer(userId) {
-      const u = allAdminUsers.find(x => x.id === userId) || allAdminUsers[0];
-      const container = document.getElementById("admin-drawer-container");
-      container.innerHTML = `
-        <div class="admin-modal-backdrop" onclick="closeUserDrawer()"></div>
-        <div class="admin-drawer">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-            <h2 style="font-size: 18px; font-weight: 800; color: #FFF;">Practitioner Profile Drawer</h2>
-            <button class="topbar-btn" onclick="closeUserDrawer()">✕</button>
-          </div>
-
-          <div style="display: flex; align-items: center; gap: 14px; background: var(--bg-input); padding: 14px; border-radius: 12px; margin-bottom: 16px;">
-            <div class="admin-avatar" style="width: 44px; height: 44px; font-size: 18px;">${u.name[0]}</div>
-            <div>
-              <div style="font-size: 16px; font-weight: 800; color: #FFF;">${u.name}</div>
-              <div style="font-size: 12px; color: var(--text-muted);">${u.email}</div>
-              <span class="badge badge-green" style="margin-top: 4px;">${u.status}</span>
-            </div>
-          </div>
-
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px;">
-            <div class="card" style="padding: 12px;">
-              <div style="font-size: 11px; color: var(--text-muted);">Total Sessions</div>
-              <div style="font-size: 20px; font-weight: 800; color: #FFF; margin-top: 2px;">${u.sessions}</div>
-            </div>
-            <div class="card" style="padding: 12px;">
-              <div style="font-size: 11px; color: var(--text-muted);">Avg Accuracy</div>
-              <div style="font-size: 20px; font-weight: 800; color: var(--primary); margin-top: 2px;">${u.accuracy}</div>
-            </div>
-          </div>
-
-          <div class="card" style="padding: 14px; margin-bottom: 16px;">
-            <div style="font-size: 12px; font-weight: 700; color: var(--accent-cyan); margin-bottom: 4px;">🧠 AI Performance Summary</div>
-            <div style="font-size: 12px; color: #E2E8F0; line-height: 1.4;">
-              Practitioner's balance pose stability improved <b>11.4%</b> over the last 30 days. Most practiced posture is <b>Vrikshasana</b> with 94.2% knee alignment accuracy.
-            </div>
-          </div>
-
-          <div style="display: flex; flex-direction: column; gap: 8px; margin-top: auto;">
-            <button class="btn btn-secondary" style="width: 100%; justify-content: center;" onclick="alert('User practice history exported to JSON.');">Export Practitioner History</button>
-            <button class="btn btn-secondary" style="width: 100%; justify-content: center;" onclick="alert('Password reset link sent to practitioner.');">Send Password Reset</button>
-            <button class="btn btn-danger" style="width: 100%; justify-content: center;" onclick="deleteUser(${u.id})">Delete Practitioner Account</button>
-          </div>
-        </div>
-      `;
-    }
-
-    function closeUserDrawer() {
-      document.getElementById("admin-drawer-container").innerHTML = "";
-    }
-
-    function toggleUserStatus(userId) {
-      const u = allAdminUsers.find(x => x.id === userId);
-      if (u) {
-        u.status = u.status === 'Active' ? 'Suspended' : 'Active';
-        renderUsersTable();
-      }
-    }
-
-    function deleteUser(userId) {
-      if (confirm("Are you sure you want to permanently delete this user profile?")) {
-        allAdminUsers = allAdminUsers.filter(x => x.id !== userId);
-        closeUserDrawer();
-        renderUsersTable();
-      }
-    }
-
-    // Live AI Sessions
-    function renderLiveSessions() {
-      const tbody = document.getElementById("admin-live-sessions-tbody");
-      if (!tbody) return;
-      const liveSessions = [
-        { user: "Abhilash", pose: "Vrikshasana", time: "00:24", acc: "94%", conf: "98%", fps: "30 FPS", status: "Healthy" },
-        { user: "Priya Patel", pose: "Virabhadrasana II", time: "01:12", acc: "91%", conf: "96%", fps: "29 FPS", status: "Healthy" },
-        { user: "Elena Rostova", pose: "Trikonasana", time: "00:45", acc: "87%", conf: "94%", fps: "30 FPS", status: "Healthy" },
-        { user: "Marcus Chen", pose: "Bhujangasana", time: "00:18", acc: "96%", conf: "99%", fps: "30 FPS", status: "Healthy" }
-      ];
-      tbody.innerHTML = liveSessions.map(s => `
-        <tr>
-          <td><b>${s.user}</b></td>
-          <td><span style="color: var(--accent-cyan); font-weight: 700;">${s.pose}</span></td>
-          <td><code>${s.time}</code></td>
-          <td><b style="color: var(--primary);">${s.acc}</b></td>
-          <td>${s.conf}</td>
-          <td><span class="badge badge-blue">${s.fps}</span></td>
-          <td><span class="badge badge-green">● ${s.status}</span></td>
-          <td>
-            <button class="btn btn-secondary" style="padding: 3px 8px; font-size: 11px;" onclick="inspectSessionTelemetry('${s.user}')">Inspect</button>
-          </td>
-        </tr>
-      `).join("");
-    }
-
-    function inspectSessionTelemetry(userName) {
-      alert(`Live Telemetry for ${userName}:\n- Joint Angle Pipeline: Latency 36ms\n- Keypoint Confidence: 0.98\n- Local Privacy Protocol: Active (No frames streamed)`);
-    }
-
-    // Audit Logs
-    function renderAuditLogs() {
-      const tbody = document.getElementById("admin-audit-tbody");
-      if (!tbody) return;
-      const logs = [
-        { time: "13:42:10", admin: "Abhilash (Super Admin)", action: "Updated Pose Rule", res: "Vrikshasana Left Knee", oldVal: "170° ±6°", newVal: "175° ±8°", status: "Success" },
-        { time: "13:35:04", admin: "Abhilash (Super Admin)", action: "Published Pose", res: "Trikonasana", oldVal: "Draft", newVal: "Published", status: "Success" },
-        { time: "13:20:18", admin: "AI Pipeline Worker", action: "Model Promotion", res: "KI PoseNet v2.4.1", oldVal: "v2.3.8", newVal: "v2.4.1", status: "Success" },
-        { time: "12:50:44", admin: "Abhilash (Super Admin)", action: "User Password Reset", res: "priya@example.com", oldVal: "--", newVal: "--", status: "Success" }
-      ];
-      tbody.innerHTML = logs.map(l => `
-        <tr>
-          <td><code>${l.time}</code></td>
-          <td><b>${l.admin}</b></td>
-          <td><span class="badge badge-blue">${l.action}</span></td>
-          <td>${l.res}</td>
-          <td><span style="color: var(--text-muted);">${l.oldVal}</span></td>
-          <td><b style="color: var(--primary);">${l.newVal}</b></td>
-          <td><span class="badge badge-green">${l.status}</span></td>
-        </tr>
-      `).join("");
-    }
-
-    // Content Management
-    function renderContentTable() {
-      const tbody = document.getElementById("admin-content-tbody");
-      if (!tbody) return;
-      const items = [
-        { title: "Mastering Rooted Balance in Tree Pose", cat: "Tutorial Guide", pose: "Vrikshasana", author: "Editorial AI", status: "Published" },
-        { title: "Diaphragmatic Breathing for Surya Namaskar", cat: "Breathing Guide", pose: "Surya 12-Step", author: "Dr. Sharma", status: "Published" },
-        { title: "Avoiding Hyperextension in Standing Asanas", cat: "Safety Note", pose: "All Standing", author: "Editorial AI", status: "Published" }
-      ];
-      tbody.innerHTML = items.map(c => `
-        <tr>
-          <td><b>${c.title}</b></td>
-          <td><span class="badge badge-purple">${c.cat}</span></td>
-          <td>${c.pose}</td>
-          <td>${c.author}</td>
-          <td><span class="badge badge-green">${c.status}</span></td>
-          <td>
-            <button class="btn btn-secondary" style="padding: 3px 8px; font-size: 11px;" onclick="alert('Editing ${c.title}');">Edit</button>
-          </td>
-        </tr>
-      `).join("");
-    }
-
-    // Recommendations Rules
-    function renderRecommendationsRules() {
-      const el = document.getElementById("admin-recs-rules-list");
-      if (!el) return;
-      const rules = [
-        { id: 1, cond: "IF Primary Goal = 'Balance' AND Avg Accuracy < 85%", action: "Recommend: Vrikshasana, Tadasana, Warrior II", priority: 1, active: true },
-        { id: 2, cond: "IF Primary Goal = 'Flexibility' AND Experience = 'Beginner'", action: "Recommend: Bhujangasana, Balasana, Setu Bandhasana", priority: 2, active: true },
-        { id: 3, cond: "IF Knee Accuracy < 70% in Recent Practice", action: "Trigger Targeted Correction Drill for Standing Alignment", priority: 3, active: true }
-      ];
-      el.innerHTML = rules.map(r => `
-        <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 14px; display: flex; justify-content: space-between; align-items: center;">
-          <div>
-            <div style="font-size: 13px; font-weight: 700; color: #FFF;">Rule #${r.id}: <span style="color: var(--accent-cyan);">${r.cond}</span></div>
-            <div style="font-size: 12px; color: var(--primary-light); margin-top: 4px;">➔ ${r.action}</div>
-          </div>
-          <div style="display: flex; align-items: center; gap: 10px;">
-            <span class="badge badge-blue">Priority: ${r.priority}</span>
-            <label class="toggle-switch">
-              <input type="checkbox" ${r.active ? 'checked' : ''}>
-              <span class="slider"></span>
-            </label>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    // Challenges
-    function renderChallenges() {
-      const el = document.getElementById("admin-challenges-list");
-      if (!el) return;
-      const chs = [
-        { title: "7-Day Balance Mastery", dur: "7 Days", xp: "+500 XP", badge: "🧘 Balance Master", req: "Practice 5 balance poses daily with ≥85% accuracy" },
-        { title: "Surya 108 Cycle Sprint", dur: "14 Days", xp: "+1200 XP", badge: "☀ Surya Champion", req: "Complete 12 full Surya Namaskar flows" },
-        { title: "Core & Spine Posture Challenge", dur: "5 Days", xp: "+450 XP", badge: "💪 Posture Titan", req: "Hold Cobra & Bridge poses for 30s each" }
-      ];
-      el.innerHTML = chs.map(c => `
-        <div class="card">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-            <span class="badge badge-purple">${c.badge}</span>
-            <b style="color: var(--primary);">${c.xp}</b>
-          </div>
-          <div style="font-size: 16px; font-weight: 800; color: #FFF;">${c.title}</div>
-          <div style="font-size: 12px; color: var(--text-muted); margin: 6px 0 12px 0;">${c.req}</div>
-          <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-subtle); padding-top: 8px; font-size: 11.5px;">
-            <span>Duration: <b>${c.dur}</b></span>
-            <button class="btn btn-secondary" style="font-size: 10.5px; padding: 2px 6px;">Edit</button>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    // Notifications
-    function renderNotifications() {
-      const el = document.getElementById("admin-notifications-list");
-      if (!el) return;
-      const notes = [
-        { type: "green", icon: "🟢", title: "New AI Model v2.4.1 Deployed", desc: "Edge Tensor model promoted to production with 97.4% benchmark accuracy.", time: "15m ago" },
-        { type: "amber", icon: "🟡", title: "Natarajasana Accuracy Deviation", desc: "User average accuracy for Natarajasana dropped to 76%. Recommended tolerance inspection.", time: "2h ago" },
-        { type: "blue", icon: "🔵", title: "1,000 New Practice Sessions Milestone", desc: "Practitioners completed 1,000+ local AI sessions in the last 24 hours.", time: "5h ago" }
-      ];
-      el.innerHTML = notes.map(n => `
-        <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 14px; display: flex; gap: 12px; align-items: center;">
-          <div style="font-size: 20px;">${n.icon}</div>
-          <div style="flex: 1;">
-            <div style="font-size: 13.5px; font-weight: 700; color: #FFF;">${n.title}</div>
-            <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">${n.desc}</div>
-          </div>
-          <span style="font-size: 11px; color: var(--text-dim);">${n.time}</span>
-        </div>
-      `).join("");
-    }
-
-    // Charts
-    function initUserActivityChart() {
-      const ctx = document.getElementById('chart-user-activity')?.getContext('2d');
-      if (!ctx) return;
-      new Chart(ctx, {
-        type: 'line',
-        data: {
-          labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
-          datasets: [
-            {
-              label: 'Active Practitioners',
-              data: [980, 1050, 1120, 1180, 1210, 1250, 1284],
-              borderColor: '#10B981',
-              backgroundColor: 'rgba(16, 185, 129, 0.1)',
-              tension: 0.35,
-              fill: true
-            },
-            {
-              label: 'Practice Sessions Completed',
-              data: [1420, 1530, 1610, 1720, 1800, 1890, 1942],
-              borderColor: '#38BDF8',
-              backgroundColor: 'transparent',
-              tension: 0.35
-            }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { labels: { color: '#CBD5E1', font: { size: 11 } } } },
-          scales: {
-            x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#94A3B8' } },
-            y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#94A3B8' } }
-          }
-        }
-      });
-    }
-
-    function initAnalyticsCharts() {
-      // Corrections Pie
-      const ctx1 = document.getElementById('chart-corrections-pie')?.getContext('2d');
-      if (ctx1) {
-        new Chart(ctx1, {
-          type: 'doughnut',
-          data: {
-            labels: ['Knee Alignment (32%)', 'Shoulder Level (24%)', 'Hip Rotation (18%)', 'Spine Alignment (15%)', 'Arm Position (11%)'],
-            datasets: [{
-              data: [32, 24, 18, 15, 11],
-              backgroundColor: ['#10B981', '#38BDF8', '#A855F7', '#F59E0B', '#EF4444'],
-              borderWidth: 0
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { position: 'right', labels: { color: '#CBD5E1', font: { size: 10.5 } } } }
-          }
-        });
-      }
-
-      // Difficulty Scores Bar
-      const ctx2 = document.getElementById('chart-diff-scores')?.getContext('2d');
-      if (ctx2) {
-        new Chart(ctx2, {
-          type: 'bar',
-          data: {
-            labels: ['Beginner', 'Intermediate', 'Advanced', 'Surya 12-Flow'],
-            datasets: [{
-              label: 'Average Score (%)',
-              data: [94.2, 88.5, 81.3, 92.0],
-              backgroundColor: '#10B981',
-              borderRadius: 6
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: {
-              x: { grid: { display: false }, ticks: { color: '#94A3B8' } },
-              y: { max: 100, grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#94A3B8' } }
-            }
-          }
-        });
-      }
-    }
-
-    // Interactive Skeleton Canvas
-    function initSkeletonCanvas() {
-      const canvas = document.getElementById('rule-skeleton-canvas');
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      drawSkeletonOnCanvas(ctx, 175);
-    }
-
-    function drawSkeletonOnCanvas(ctx, kneeAngle) {
-      ctx.clearRect(0, 0, 400, 300);
-
-      // Draw Base Stick Skeleton for Vrikshasana
-      ctx.lineWidth = 4;
-      ctx.strokeStyle = "rgba(16, 185, 129, 0.8)";
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-
-      // Head
-      ctx.beginPath();
-      ctx.arc(200, 50, 16, 0, Math.PI * 2);
-      ctx.stroke();
-
-      // Spine
-      ctx.beginPath();
-      ctx.moveTo(200, 66);
-      ctx.lineTo(200, 150);
-      ctx.stroke();
-
-      // Arms in Prayer
-      ctx.beginPath();
-      ctx.moveTo(200, 80);
-      ctx.lineTo(170, 95);
-      ctx.lineTo(200, 95);
-      ctx.lineTo(230, 95);
-      ctx.lineTo(200, 80);
-      ctx.stroke();
-
-      // Standing Leg
-      ctx.beginPath();
-      ctx.moveTo(200, 150);
-      ctx.lineTo(200, 260);
-      ctx.stroke();
-
-      // Bent Leg (Knee Marker)
-      ctx.beginPath();
-      ctx.moveTo(200, 150);
-      ctx.lineTo(250, 190);
-      ctx.lineTo(202, 195);
-      ctx.stroke();
-
-      // Joint Markers (Clickable circles)
-      const joints = [
-        { name: "Head", x: 200, y: 50 },
-        { name: "Shoulders", x: 200, y: 80 },
-        { name: "Left Knee", x: 200, y: 210, active: true },
-        { name: "Right Bent Knee", x: 250, y: 190 },
-        { name: "Hips", x: 200, y: 150 }
-      ];
-
-      joints.forEach(j => {
-        ctx.beginPath();
-        ctx.arc(j.x, j.y, 6, 0, Math.PI * 2);
-        ctx.fillStyle = j.active ? "#10B981" : "#38BDF8";
-        ctx.fill();
-        ctx.strokeStyle = "#FFF";
-        ctx.lineWidth = 2;
-        ctx.stroke();
-      });
-
-      // Target Angle Overlay
-      ctx.fillStyle = "#10B981";
-      ctx.font = "bold 12px 'Plus Jakarta Sans'";
-      ctx.fillText(`Left Knee: ${kneeAngle}° (±8°)`, 215, 215);
-    }
-
-    function updateRuleValues() {
-      const angle = document.getElementById("slider-target-angle").value;
-      const tol = document.getElementById("slider-tolerance").value;
-      const conf = document.getElementById("slider-confidence").value;
-
-      document.getElementById("val-target-angle").innerText = `${angle}°`;
-      document.getElementById("val-tolerance").innerText = `± ${tol}°`;
-      document.getElementById("val-confidence").innerText = `${conf}%`;
-
-      const canvas = document.getElementById('rule-skeleton-canvas');
-      if (canvas) {
-        drawSkeletonOnCanvas(canvas.getContext('2d'), angle);
-      }
-    }
-
-    function testSamplePoseExecution() {
-      alert("AI Simulation Result:\n- Calculated Angle: 174.2°\n- Target Window: 167°–183°\n- Evaluation: 🟢 CORRECT (Accuracy: 98.6%)\n- No correction message triggered.");
-    }
-
-    function saveActivePoseRules() {
-      alert("Successfully saved AI Pose Rule Set to SQLite database.");
-    }
-
-    function inspectPoseRules(poseId) {
-      switchAdminTab('ai_rules');
-      const select = document.getElementById("rule-pose-select");
-      if (select) {
-        select.value = poseId;
-        loadPoseRulesForSelected();
-      }
-    }
-
-    function loadPoseRulesForSelected() {
-      updateRuleValues();
-    }
-
-    function showAddPoseModal() {
-      const container = document.getElementById("admin-modal-container");
-      container.innerHTML = `
-        <div class="admin-modal-backdrop" onclick="closeAdminModal()"></div>
-        <div class="admin-modal-box">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-            <h2 style="font-size: 18px; font-weight: 800; color: #FFF;">➕ Add New Yoga Pose</h2>
-            <button class="topbar-btn" onclick="closeAdminModal()">✕</button>
-          </div>
-
-          <div style="display: flex; flex-direction: column; gap: 12px;">
-            <div style="display: flex; gap: 10px;">
-              <div style="flex: 1;">
-                <label style="display: block; font-size: 11.5px; color: var(--text-muted); margin-bottom: 4px;">Pose Name *</label>
-                <input type="text" id="new-pose-name" class="input-field" style="width: 100%;" placeholder="e.g. Garudasana" />
-              </div>
-              <div style="flex: 1;">
-                <label style="display: block; font-size: 11.5px; color: var(--text-muted); margin-bottom: 4px;">Sanskrit Name</label>
-                <input type="text" id="new-pose-sanskrit" class="input-field" style="width: 100%;" placeholder="e.g. Garuḍāsana" />
-              </div>
-            </div>
-
-            <div style="display: flex; gap: 10px;">
-              <div style="flex: 1;">
-                <label style="display: block; font-size: 11.5px; color: var(--text-muted); margin-bottom: 4px;">Difficulty</label>
-                <select id="new-pose-diff" class="input-field" style="width: 100%;">
-                  <option>Beginner</option>
-                  <option>Intermediate</option>
-                  <option>Advanced</option>
-                </select>
-              </div>
-              <div style="flex: 1;">
-                <label style="display: block; font-size: 11.5px; color: var(--text-muted); margin-bottom: 4px;">Primary Goal</label>
-                <select id="new-pose-goal" class="input-field" style="width: 100%;">
-                  <option>Balance</option>
-                  <option>Flexibility</option>
-                  <option>Strength</option>
-                  <option>Relaxation</option>
-                </select>
-              </div>
-            </div>
-
-            <div>
-              <label style="display: block; font-size: 11.5px; color: var(--text-muted); margin-bottom: 4px;">Description</label>
-              <textarea id="new-pose-desc" class="input-field" style="width: 100%; height: 60px;" placeholder="Brief anatomical description..."></textarea>
-            </div>
-
-            <div style="display: flex; justify-content: space-between; align-items: center; background: var(--bg-input); padding: 10px; border-radius: 8px;">
-              <div>
-                <div style="font-size: 12px; font-weight: 700; color: #FFF;">Enable AI Vision Posture Checking</div>
-                <div style="font-size: 10.5px; color: var(--text-muted);">Generates angle comparator rules</div>
-              </div>
-              <label class="toggle-switch">
-                <input type="checkbox" checked>
-                <span class="slider"></span>
-              </label>
-            </div>
-
-            <button class="btn btn-primary" style="justify-content: center; height: 38px; margin-top: 8px;" onclick="saveNewPose()">
-              Publish Pose to Library
-            </button>
-          </div>
-        </div>
-      `;
-    }
-
-    function saveNewPose() {
-      const name = document.getElementById("new-pose-name")?.value.trim();
-      if (!name) { alert("Please enter a pose name."); return; }
-      allAdminPoses.push({
-        id: allAdminPoses.length + 1,
-        name: name,
-        sanskrit_name: document.getElementById("new-pose-sanskrit")?.value.trim() || name,
-        difficulty: document.getElementById("new-pose-diff")?.value || "Beginner",
-        goal: document.getElementById("new-pose-goal")?.value || "Balance",
-        figure_path: "assets/pose_figures/tadasana.svg",
-        status: "Published"
-      });
-      closeAdminModal();
-      renderPosesTable();
-      alert(`Pose '${name}' added to catalog and published.`);
-    }
-
-    function closeAdminModal() {
-      document.getElementById("admin-modal-container").innerHTML = "";
-    }
-
-    function showModelTestModal() {
-      alert("Model Evaluation Sandbox:\nComparing candidate checkpoint (v2.5-rc1) vs Production (v2.4.1):\n- Accuracy Improvement: +0.8%\n- Inference Latency: 29ms (-9ms faster)\n- False Positive Rate: 0.012\n\nModel is certified production-ready.");
-    }
-
-    function promoteModelToProd() {
-      if (confirm("Promote KI PoseNet v2.5-rc1 to production?")) {
-        alert("KI PoseNet v2.5-rc1 is now active on all local inference pipelines.");
-      }
-    }
-
-    function confirmPurgeTelemetry() {
-      if (confirm("Purge practice telemetry older than 30 days? This action cannot be undone.")) {
-        alert("Telemetry logs older than 30 days purged successfully.");
-      }
-    }
-
-    function confirmResetAllData() {
-      if (confirm("DANGER: Factory reset database? All custom poses and local history will be restored to seed state.")) {
-        alert("Database restored to default seeds.");
-      }
-    }
-
-    function exportQuickReport() {
-      alert("Exporting KI.AI Operations Report (PDF/CSV)...");
-    }
-
-    function exportUsersCSV() {
-      alert("Exporting 12,482 user records to CSV...");
-    }
-  </script>
+  <script src="/static/js/admin_production.js"></script>
 </body>
 </html>
