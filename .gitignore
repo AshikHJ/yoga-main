@@ -64,3 +64,6 @@ tmp_chrome/
 *.sqlite3
 *.sqlite3-*
 *.sqlite-*
+
+# Private user uploads
+/private_uploads/
