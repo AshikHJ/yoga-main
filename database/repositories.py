@@ -378,9 +378,61 @@ class ProductionRepositoriesMixin:
             )
 
     def get_customer_dashboard_data(self, user_id: int) -> Dict[str, Any]:
-        """Aggregates 100% genuine customer performance metrics from the database."""
-        stats = self.get_user_stats(user_id)
+        """Aggregates 100% genuine customer performance metrics in a single connection."""
+        uid = int(user_id)
         with self.get_connection() as conn:
+            sc = conn.execute(
+                """
+                SELECT
+                    (SELECT COUNT(*) FROM practice_sessions WHERE user_id = ?) AS total_sessions,
+                    (SELECT COALESCE(AVG(average_score), 0.0) FROM practice_sessions WHERE user_id = ?) AS avg_score,
+                    (SELECT COALESCE(MAX(final_score), 0.0) FROM practice_sessions WHERE user_id = ?) AS best_score,
+                    (SELECT COALESCE(SUM(duration), 0) FROM practice_sessions WHERE user_id = ?) AS total_seconds,
+                    (SELECT COALESCE(SUM(hold_duration), 0) FROM practice_sessions WHERE user_id = ?) AS total_hold_seconds,
+                    (SELECT COUNT(*) FROM guided_session_logs WHERE user_id = ?) AS guided_cnt,
+                    (SELECT COUNT(*) FROM pose_performance_records WHERE user_id = ? AND teacher_guided = 1) AS teacher_guided_cnt;
+                """,
+                (uid, uid, uid, uid, uid, uid, uid),
+            ).fetchone()
+            sessions_count = int(sc["total_sessions"] or 0) if sc else 0
+            total_sec = int(sc["total_seconds"] or 0) if sc else 0
+            hold_sec = int(sc["total_hold_seconds"] or 0) if sc else 0
+            avg = round(float(sc["avg_score"] or 0.0), 1) if sc else 0.0
+            best = round(float(sc["best_score"] or 0.0), 1) if sc else 0.0
+
+            fav_pose = "None yet"
+            if sessions_count > 0:
+                fav_row = conn.execute(
+                    """
+                    SELECT p.name, COUNT(*) AS count
+                    FROM practice_sessions ps
+                    JOIN poses p ON ps.pose_id = p.id
+                    WHERE ps.user_id = ?
+                    GROUP BY ps.pose_id, p.id, p.name
+                    ORDER BY count DESC
+                    LIMIT 1;
+                    """,
+                    (uid,),
+                ).fetchone()
+                if fav_row:
+                    fav_pose = fav_row["name"]
+
+            stats = {
+                "total_sessions": sessions_count,
+                "completed_sessions": sessions_count,
+                "avg_score": avg,
+                "overall_avg_score": avg,
+                "average_score": avg,
+                "best_score": best,
+                "total_seconds": total_sec,
+                "total_practice_time": total_sec,
+                "total_minutes": round(total_sec / 60, 1),
+                "total_hold_seconds": hold_sec,
+                "total_hold_time": hold_sec,
+                "favorite_pose": fav_pose,
+                "most_practiced_pose": fav_pose,
+            }
+
             daily_rows = conn.execute(
                 """
                 SELECT activity_date, sessions_count, total_minutes, avg_accuracy, best_score, goal_met
@@ -389,16 +441,15 @@ class ProductionRepositoriesMixin:
                 ORDER BY activity_date DESC
                 LIMIT 90;
                 """,
-                (int(user_id),),
+                (uid,),
             ).fetchall()
             daily_list = [dict(r) for r in daily_rows]
 
-            # Calculate consecutive practice streak from real daily records or session dates
             active_dates = sorted({d["activity_date"] for d in daily_list if d["sessions_count"] > 0 or d["total_minutes"] > 0}, reverse=True)
-            if not active_dates:
+            if not active_dates and sessions_count > 0:
                 ps_dates = conn.execute(
-                    "SELECT DISTINCT substr(created_at, 1, 10) AS d FROM practice_sessions WHERE user_id = ? ORDER BY d DESC LIMIT 60;",
-                    (int(user_id),),
+                    "SELECT DISTINCT substr(CAST(created_at AS TEXT), 1, 10) AS d FROM practice_sessions WHERE user_id = ? ORDER BY d DESC LIMIT 60;",
+                    (uid,),
                 ).fetchall()
                 active_dates = [r["d"] for r in ps_dates if r["d"]]
 
@@ -413,7 +464,6 @@ class ProductionRepositoriesMixin:
                     streak += 1
                     check_d = check_d - timedelta(days=1)
 
-            # Frequently detected mistakes from real feedback & performance records
             mistake_rows = conn.execute(
                 """
                 SELECT f.body_part, f.message, COUNT(*) AS occurrences, AVG(f.accuracy) AS avg_acc
@@ -424,11 +474,10 @@ class ProductionRepositoriesMixin:
                 ORDER BY occurrences DESC
                 LIMIT 8;
                 """,
-                (int(user_id),),
+                (uid,),
             ).fetchall()
             frequent_mistakes = [dict(r) for r in mistake_rows]
 
-            # Supplement mistakes from pose_performance_records if feedback table empty
             perf_rows = conn.execute(
                 """
                 SELECT ppr.*, p.name AS pose_name
@@ -438,44 +487,64 @@ class ProductionRepositoriesMixin:
                 ORDER BY ppr.created_at DESC
                 LIMIT 50;
                 """,
-                (int(user_id),),
+                (uid,),
             ).fetchall()
             perf_records = [dict(r) for r in perf_rows]
-
-            # Guided sessions count & teacher-guided count
-            guided_row = conn.execute(
-                "SELECT COUNT(*) AS cnt, COALESCE(SUM(duration_seconds),0) AS dur, COALESCE(AVG(avg_accuracy),0) AS avg_acc FROM guided_session_logs WHERE user_id = ?;",
-                (int(user_id),),
-            ).fetchone()
-            teacher_guided_row = conn.execute(
-                "SELECT COUNT(*) AS cnt FROM pose_performance_records WHERE user_id = ? AND teacher_guided = 1;",
-                (int(user_id),),
-            ).fetchone()
 
             goals = [
                 dict(r)
                 for r in conn.execute(
                     "SELECT * FROM personal_goals WHERE user_id = ? ORDER BY created_at DESC;",
-                    (int(user_id),),
+                    (uid,),
                 ).fetchall()
             ]
             routines = [
                 dict(r)
                 for r in conn.execute(
                     "SELECT * FROM yoga_routines WHERE user_id = ? ORDER BY updated_at DESC LIMIT 20;",
-                    (int(user_id),),
+                    (uid,),
                 ).fetchall()
             ]
 
-            pose_breakdown = self.get_pose_performance_breakdown(user_id)
-            progression = self.get_analytics_score_progression(user_id)
+            pose_breakdown = [
+                dict(r)
+                for r in conn.execute(
+                    """
+                    SELECT p.name AS pose_name,
+                           AVG(ps.average_score) AS avg_score,
+                           COUNT(ps.id) AS session_count,
+                           MAX(ps.average_score) AS best_score
+                    FROM practice_sessions ps
+                    JOIN poses p ON ps.pose_id = p.id
+                    WHERE ps.user_id = ?
+                    GROUP BY ps.pose_id, p.id, p.name
+                    ORDER BY avg_score DESC;
+                    """,
+                    (uid,),
+                ).fetchall()
+            ] if sessions_count > 0 else []
+
+            progression = [
+                dict(r)
+                for r in conn.execute(
+                    """
+                    SELECT ps.id, ps.average_score, ps.final_score, ps.created_at, p.name AS pose_name
+                    FROM practice_sessions ps
+                    JOIN poses p ON ps.pose_id = p.id
+                    WHERE ps.user_id = ?
+                    ORDER BY ps.created_at ASC
+                    LIMIT 30;
+                    """,
+                    (uid,),
+                ).fetchall()
+            ] if sessions_count > 0 else []
 
         return {
             "stats": {
                 **stats,
                 "streak_days": streak,
-                "guided_sessions_count": guided_row["cnt"] if guided_row else 0,
-                "teacher_guided_sessions": teacher_guided_row["cnt"] if teacher_guided_row else 0,
+                "guided_sessions_count": int(sc["guided_cnt"] or 0) if sc else 0,
+                "teacher_guided_sessions": int(sc["teacher_guided_cnt"] or 0) if sc else 0,
                 "active_days_30": len([d for d in daily_list[:30] if d["sessions_count"] > 0]),
             },
             "daily_activity": daily_list,
@@ -485,6 +554,40 @@ class ProductionRepositoriesMixin:
             "performance_records": perf_records,
             "goals": goals,
             "routines": routines,
+        }
+
+    def get_planner_user_snapshot(self, user_id: int) -> Dict[str, Any]:
+        """Fetches user, stats, mobility limitations, and memory consent in one connection."""
+        uid = int(user_id)
+        with self.get_connection() as conn:
+            row = conn.execute(
+                """
+                SELECT u.id, u.name, u.goal, u.experience,
+                       upe.mobility_limitations,
+                       cmp.memory_consent,
+                       (SELECT COUNT(*) FROM practice_sessions WHERE user_id = u.id) AS total_sessions,
+                       (SELECT COALESCE(AVG(average_score), 0.0) FROM practice_sessions WHERE user_id = u.id) AS avg_score
+                FROM users u
+                LEFT JOIN user_profiles upe ON upe.user_id = u.id
+                LEFT JOIN customer_memory_preferences cmp ON cmp.user_id = u.id
+                WHERE u.id = ?;
+                """,
+                (uid,),
+            ).fetchone()
+            memories: List[Dict[str, Any]] = []
+            if row and row["memory_consent"]:
+                mem_rows = conn.execute(
+                    "SELECT category, memory_key, memory_value FROM customer_memories WHERE user_id = ?;",
+                    (uid,),
+                ).fetchall()
+                memories = [dict(r) for r in mem_rows]
+        if not row:
+            return {"user": {}, "stats": {"total_sessions": 0, "avg_score": 0.0}, "limitations": "", "memories": []}
+        return {
+            "user": {"id": row["id"], "name": row["name"], "goal": row["goal"], "experience": row["experience"]},
+            "stats": {"total_sessions": int(row["total_sessions"] or 0), "avg_score": round(float(row["avg_score"] or 0.0), 1)},
+            "limitations": (row["mobility_limitations"] or "").lower(),
+            "memories": memories,
         }
 
     def create_personal_goal(
@@ -694,6 +797,24 @@ class ProductionRepositoriesMixin:
         metadata: Optional[Dict[str, Any]] = None,
     ) -> int:
         self.ensure_ai_conversation(conversation_id, user_id)
+        return self.append_ai_message_fast(
+            conversation_id, user_id, role, content, provider=provider, model=model, intent=intent,
+            tool_calls=tool_calls, metadata=metadata,
+        )
+
+    def append_ai_message_fast(
+        self,
+        conversation_id: str,
+        user_id: int,
+        role: str,
+        content: str,
+        provider: str = "local",
+        model: str = "",
+        intent: str = "general",
+        tool_calls: Optional[List[Dict[str, Any]]] = None,
+        metadata: Optional[Dict[str, Any]] = None,
+    ) -> int:
+        """Inserts an AI message when conversation ownership is already verified."""
         with self.get_connection() as conn:
             cur = conn.execute(
                 """
@@ -718,6 +839,133 @@ class ProductionRepositoriesMixin:
                 (conversation_id,),
             )
             return cur.lastrowid or 0
+
+    def prepare_kiki_turn_snapshot(
+        self,
+        conversation_id: str,
+        user_id: int,
+        title: str = "Kiki Yoga Chat",
+        language: str = "en",
+        user_message: str = "",
+        history_limit: int = 10,
+    ) -> Dict[str, Any]:
+        """Single-connection snapshot preparing Kiki history, daily tokens, and grounded user context."""
+        uid = int(user_id)
+        since = (datetime.now(timezone.utc) - timedelta(hours=24)).strftime("%Y-%m-%d %H:%M:%S")
+        with self.get_connection() as conn:
+            conv = conn.execute("SELECT id, user_id FROM ai_conversations WHERE id = ?;", (conversation_id,)).fetchone()
+            if conv:
+                if int(conv["user_id"]) != uid:
+                    raise PermissionError("Unauthorized access to AI conversation.")
+            else:
+                conn.execute(
+                    "INSERT INTO ai_conversations (id, user_id, title, language) VALUES (?, ?, ?, ?);",
+                    (conversation_id, uid, (title or "Kiki Yoga Chat")[:120], (language or "en")[:10]),
+                )
+
+            hist_rows = conn.execute(
+                """
+                SELECT id, role, content, provider, model, intent, created_at
+                FROM ai_conversation_messages
+                WHERE conversation_id = ? AND user_id = ?
+                ORDER BY id DESC
+                LIMIT ?;
+                """,
+                (conversation_id, uid, history_limit),
+            ).fetchall()
+            history = [dict(r) for r in reversed(hist_rows)]
+
+            if user_message:
+                conn.execute(
+                    """
+                    INSERT INTO ai_conversation_messages (
+                        conversation_id, user_id, role, content, provider, model, intent, tool_calls_json, metadata_json
+                    ) VALUES (?, ?, 'user', ?, 'local', '', 'general', '[]', '{}');
+                    """,
+                    (conversation_id, uid, user_message),
+                )
+                conn.execute(
+                    "UPDATE ai_conversations SET updated_at = CURRENT_TIMESTAMP WHERE id = ?;",
+                    (conversation_id,),
+                )
+
+            tok_row = conn.execute(
+                "SELECT COALESCE(SUM(tokens_used), 0) AS total_tok FROM api_usage_logs WHERE user_id = ? AND created_at >= ?;",
+                (uid, since),
+            ).fetchone()
+            daily_tokens = int(tok_row["total_tok"] or 0) if tok_row else 0
+
+            u_row = conn.execute(
+                """
+                SELECT u.id, u.name, u.experience, u.goal,
+                       up.mobility_limitations,
+                       pref.goal AS pref_goal, pref.duration_minutes AS pref_duration, pref.focus_area AS pref_focus,
+                       cmp.memory_consent, cmp.preferred_language AS mem_lang,
+                       (SELECT COUNT(*) FROM practice_sessions WHERE user_id = u.id) AS total_sessions,
+                       (SELECT COALESCE(SUM(duration), 0) FROM practice_sessions WHERE user_id = u.id) AS total_seconds,
+                       (SELECT COALESCE(AVG(average_score), 0.0) FROM practice_sessions WHERE user_id = u.id) AS avg_score,
+                       (SELECT COALESCE(MAX(final_score), 0.0) FROM practice_sessions WHERE user_id = u.id) AS best_score,
+                       (SELECT COUNT(*) FROM guided_session_logs WHERE user_id = u.id AND status = 'completed') AS completed_guided,
+                       (SELECT COUNT(*) FROM guided_session_logs WHERE user_id = u.id AND status != 'completed') AS incomplete_guided
+                FROM users u
+                LEFT JOIN user_profiles up ON up.user_id = u.id
+                LEFT JOIN user_preferences pref ON pref.user_id = u.id
+                LEFT JOIN customer_memory_preferences cmp ON cmp.user_id = u.id
+                WHERE u.id = ?;
+                """,
+                (uid,),
+            ).fetchone()
+
+            mistake_rows = conn.execute(
+                """
+                SELECT f.body_part, f.message, COUNT(*) AS occurrences
+                FROM feedback f
+                JOIN practice_sessions ps ON f.session_id = ps.id
+                WHERE ps.user_id = ?
+                GROUP BY f.body_part, f.message
+                ORDER BY occurrences DESC
+                LIMIT 3;
+                """,
+                (uid,),
+            ).fetchall()
+
+            saved_memories = []
+            if u_row and u_row["memory_consent"]:
+                m_rows = conn.execute(
+                    "SELECT memory_key, memory_value, category FROM customer_memories WHERE user_id = ? ORDER BY updated_at DESC LIMIT 8;",
+                    (uid,),
+                ).fetchall()
+                saved_memories = [{"key": r["memory_key"], "value": r["memory_value"], "category": r["category"]} for r in m_rows]
+
+        summary = {
+            "name": (u_row["name"] if u_row else None) or "Practitioner",
+            "experience": (u_row["experience"] if u_row else None) or "Beginner",
+            "goal": (u_row["goal"] if u_row else None) or "General Fitness",
+            "total_sessions": int(u_row["total_sessions"] or 0) if u_row else 0,
+            "total_minutes": round(float(u_row["total_seconds"] or 0) / 60.0, 1) if u_row else 0.0,
+            "average_accuracy": round(float(u_row["avg_score"] or 0.0), 1) if u_row else 0.0,
+            "best_score": round(float(u_row["best_score"] or 0.0), 1) if u_row else 0.0,
+            "accuracy_trend_delta": None,
+            "completed_guided_sessions": int(u_row["completed_guided"] or 0) if u_row else 0,
+            "incomplete_guided_sessions": int(u_row["incomplete_guided"] or 0) if u_row else 0,
+        }
+        mem_data = {
+            "preferences": {
+                "goal": (u_row["pref_goal"] if u_row else None) or summary["goal"],
+                "duration_minutes": int((u_row["pref_duration"] if u_row else None) or 20),
+                "focus_area": (u_row["pref_focus"] if u_row else None) or "Full Body",
+            },
+            "mobility_limitations": (u_row["mobility_limitations"] if u_row else "") or "",
+            "saved_memories": saved_memories,
+        }
+        return {
+            "conversation_id": conversation_id,
+            "history": history,
+            "daily_tokens": daily_tokens,
+            "summary": summary,
+            "mistakes": {"frequent_mistakes": [dict(r) for r in mistake_rows]},
+            "mem_data": mem_data,
+        }
 
     def get_ai_conversations(self, user_id: int) -> List[Dict[str, Any]]:
         with self.get_connection() as conn:
@@ -905,7 +1153,7 @@ class ProductionRepositoriesMixin:
         reason: str = "",
     ) -> Optional[Dict[str, Any]]:
         status = status.upper()
-        if status not in ("PENDING", "APPROVED", "REJECTED", "SUSPENDED"):
+        if status not in ("PENDING", "APPROVED", "REJECTED", "SUSPENDED", "CHANGES_REQUESTED"):
             return None
         with self.get_connection() as conn:
             row = conn.execute("SELECT user_id FROM yoga_teacher_profiles WHERE id = ?;", (int(teacher_profile_id),)).fetchone()

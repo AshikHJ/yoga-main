@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="description" content="KI.AI watches your movement, corrects your alignment, and adapts your yoga practice in real-time. Move with purpose. Master your flow.">
   <link rel="manifest" href="/manifest.json">
-  <link rel="icon" type="image/png" href="/assets/icons/app_icon.png">
+  <link rel="icon" type="image/png" href="/assets/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -357,9 +357,13 @@ body.practice-mode-active {
   width: 100vw !important;
 }
 body.practice-mode-active #editorial-navbar,
-body.practice-mode-active footer.ki-footer,
-body.practice-mode-active #kiki-root {
+body.practice-mode-active footer.ki-footer {
   display: none !important;
+}
+body.practice-mode-active #kiki-root {
+  right: 16px;
+  bottom: 132px;
+  z-index: 10020;
 }
 
 /* Fullscreen Practice Section */
@@ -697,10 +701,10 @@ body.practice-mode-active #kiki-root {
 /* 5. Floating Demonstration Card in Upper-Left */
 .hud-floating-demo-card {
   position: absolute;
-  top: 130px;
+  top: 174px;
   left: 24px;
   width: min(310px, 28vw);
-  max-height: calc(100vh - 250px);
+  max-height: calc(100vh - 300px);
   z-index: 28;
   background: rgba(8, 14, 10, 0.88);
   backdrop-filter: blur(14px);
@@ -887,7 +891,7 @@ body.practice-mode-active #kiki-root {
 /* 6. Right Edge Real-Time Posture Assessment Card */
 .hud-feedback-panel {
   position: absolute;
-  top: 130px;
+  top: 174px;
   right: 24px;
   width: min(320px, 29vw);
   z-index: 28;
@@ -1437,6 +1441,7 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
         <span id="nav-user-name">Guest</span>
       </div>
       <button id="btn-nav-auth" class="btn btn-teal" style="padding:8px 16px;min-height:40px;font-size:12.5px;" onclick="Auth.open()" title="Sign in to KI.AI">Sign in</button>
+      <a id="btn-nav-admin" href="/admin" class="btn btn-secondary" style="display:none;padding:8px 12px;min-height:40px;font-size:12.5px;" title="Admin Console">Admin</a>
       <button id="btn-nav-logout" class="btn btn-secondary" style="display:none;padding:8px 14px;min-height:40px;font-size:12.5px;" onclick="Auth.logout()" title="Sign out">Sign out</button>
       <button class="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Toggle navigation"><svg class="ki-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg></button>
     </div>
@@ -1450,6 +1455,7 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
     <button onclick="switchView('teachers'); toggleMobileMenu();">Yoga Teachers</button>
     <button onclick="switchView('messages'); toggleMobileMenu();">Messages</button>
     <button onclick="switchView('teacher-dashboard'); toggleMobileMenu();">Teacher Studio</button>
+    <button id="drawer-admin-btn" style="display:none;" onclick="window.location.href='/admin'; toggleMobileMenu();">Admin Console</button>
     <button onclick="switchView('profile'); toggleMobileMenu();">Settings &amp; Security</button>
     <button onclick="openPreferencesModal(); toggleMobileMenu();">Session Preferences</button>
     <button id="drawer-auth-btn" onclick="Auth.open(); toggleMobileMenu();">Sign in</button>
@@ -1811,8 +1817,9 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
         </div>
         <div class="hud-controls-cluster">
           <button id="btn-pause-resume" class="hud-control-btn" onclick="togglePausePractice()" title="Pause or resume the hold timer">PAUSE</button>
+          <select id="hud-camera-select" class="hud-control-btn" onchange="CameraManager.switchCameraDevice(this.value)" title="Select camera device" aria-label="Select camera device" style="display:none;max-width:145px;"></select>
           <button id="btn-fit" class="hud-control-btn" onclick="toggleCameraFit()" title="Toggle camera fit: contain shows your full body, cover fills the screen">FIT: FULL BODY</button>
-          <button id="btn-hud-stop-voice" class="hud-control-btn" onclick="window.VoiceManager.toggleMute()" title="Mute/Unmute coach speech">MUTE</button>
+          <button id="btn-hud-stop-voice" class="hud-control-btn" onclick="window.KikiSession && window.KikiSession.toggleMute()" title="Mute/Unmute Kiki Gemini voice">MUTE</button>
           <button class="hud-control-btn" onclick="skipCurrentExercise()" title="Skip pose">SKIP</button>
           <button class="hud-control-btn hud-control-exit" onclick="exitPracticeStudio()" title="Exit practice to home view">EXIT</button>
           <button id="btn-fullscreen" class="hud-control-btn" onclick="togglePracticeFullscreen()" title="Toggle browser fullscreen" style="display:none;">FULLSCREEN</button>
@@ -1906,7 +1913,7 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
           <span id="hud-hold-status">Timer advances only when posture ≥ 78% &amp; stable</span>
           <div class="hud-dock-voice-status">
             <span id="hud-voice-pill">IDLE</span>
-            <button id="hud-card-mute-btn" onclick="window.VoiceManager.toggleMute()" title="Mute coach" class="hud-mini-mute-btn">MUTE</button>
+            <button id="hud-card-mute-btn" onclick="window.KikiSession && window.KikiSession.toggleMute()" title="Mute Kiki Gemini voice" class="hud-mini-mute-btn">MUTE</button>
           </div>
         </div>
       </div>
@@ -2286,30 +2293,69 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
 </div>
 
 <div id="modal-teacher-apply" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Apply as yoga teacher">
-  <div class="modal-content" style="max-width:600px;">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-      <h2 style="font-size:24px;">Apply to Teach on KI.AI</h2>
-      <button onclick="document.getElementById('modal-teacher-apply').style.display='none'" aria-label="Close modal" style="background:none;border:none;cursor:pointer;color:var(--text);display:inline-flex;align-items:center;"><svg class="ki-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+  <div class="modal-content" style="max-width:680px;max-height:90vh;overflow-y:auto;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <div>
+        <h2 style="font-size:24px;margin:0;">Apply to Teach on KI.AI</h2>
+        <p style="font-size:12.5px;color:var(--muted);margin:4px 0 0;">Verified instructors appear publicly only after administrator credential review.</p>
+      </div>
+      <button type="button" onclick="document.getElementById('modal-teacher-apply').style.display='none'" aria-label="Close modal" style="background:none;border:none;cursor:pointer;color:var(--text);display:inline-flex;align-items:center;"><svg class="ki-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
     </div>
-    <form id="form-teacher-apply" onsubmit="return submitTeacherApplication(event)" style="display:flex;flex-direction:column;gap:10px;">
-      <input name="full_name" class="form-input-prod" placeholder="Full Legal Name *" required>
-      <input name="location" class="form-input-prod" placeholder="City / Country *">
-      <input name="languages" class="form-input-prod" placeholder="Languages Spoken (e.g., English, Kannada, Hindi)" required>
-      <input name="specialization" class="form-input-prod" placeholder="Yoga Specialization (e.g., Hatha, Vinyasa, Therapy) *" required>
-      <input name="years_experience" type="number" min="0" max="60" class="form-input-prod" placeholder="Years of Teaching Experience *" required>
-      <input name="qualifications" class="form-input-prod" placeholder="Qualifications &amp; RYT Certifications *" required>
-      <input name="certifications" class="form-input-prod" placeholder="Issuing School / Credential ID">
-      <textarea name="bio" class="form-input-prod" rows="3" placeholder="Teaching Philosophy &amp; Experience Summary"></textarea>
-      <select name="availability_mode" class="form-input-prod">
-        <option value="both">Online &amp; Offline</option>
-        <option value="online">Online Only</option>
-        <option value="offline">In-Person / Offline</option>
-      </select>
-      <label style="font-size:12.5px;color:var(--muted);">Profile Photo (optional, WebP/JPEG/PNG max 4MB)<input name="photo" type="file" accept=".jpg,.jpeg,.png,.webp"></label>
+    <div id="teacher-apply-error" style="display:none;color:var(--status-error);font-size:12.5px;margin-bottom:10px;padding:8px 12px;border-radius:8px;border:1px solid var(--status-error);"></div>
+    <form id="form-teacher-apply" onsubmit="return submitTeacherApplication(event)" style="display:flex;flex-direction:column;gap:12px;">
+      <div class="teacher-form-section">
+        <div class="teacher-form-section-title">1. Personal Details</div>
+        <div class="teacher-form-grid">
+          <input name="full_name" class="form-input-prod" placeholder="Full Legal Name *" required>
+          <input name="location" class="form-input-prod" placeholder="City / Country *" required>
+        </div>
+        <div class="teacher-form-grid">
+          <input name="phone" class="form-input-prod" placeholder="Phone Number (Optional)">
+          <input name="languages" class="form-input-prod" placeholder="Languages Spoken * (e.g., English, Hindi)" required>
+        </div>
+      </div>
+
+      <div class="teacher-form-section">
+        <div class="teacher-form-section-title">2. Credentials &amp; Specialization</div>
+        <div class="teacher-form-grid">
+          <input name="specialization" class="form-input-prod" placeholder="Yoga Specialization * (e.g., Hatha, Therapy)" required>
+          <input name="years_experience" type="number" min="0" max="60" class="form-input-prod" placeholder="Years of Experience *" required>
+        </div>
+        <div class="teacher-form-grid">
+          <input name="qualifications" class="form-input-prod" placeholder="Qualifications &amp; RYT Certs * (e.g., RYT-500)" required>
+          <input name="certifications" class="form-input-prod" placeholder="Issuing School / Credential ID">
+        </div>
+        <textarea name="bio" class="form-input-prod" rows="3" placeholder="Teaching Philosophy &amp; Experience Summary"></textarea>
+      </div>
+
+      <div class="teacher-form-section">
+        <div class="teacher-form-section-title">3. Availability &amp; Profile Photo</div>
+        <select name="availability_mode" class="form-input-prod" aria-label="Availability mode">
+          <option value="both">Online &amp; Offline Consultations</option>
+          <option value="online">Online Only</option>
+          <option value="offline">In-Person / Offline Only</option>
+        </select>
+        <div class="file-picker-row">
+          <img id="teacher-apply-photo-preview" class="file-picker-preview" alt="Profile preview">
+          <label class="btn btn-secondary" style="cursor:pointer;min-height:38px;padding:6px 12px;font-size:12px;">
+            Choose Profile Photo
+            <input name="photo" type="file" accept=".jpg,.jpeg,.png,.webp" style="display:none;" onchange="previewTeacherAppPhoto(this)">
+          </label>
+          <span id="teacher-apply-photo-name" style="font-size:12px;color:var(--muted);">No photo selected</span>
+        </div>
+        <div class="file-picker-row">
+          <label class="btn btn-secondary" style="cursor:pointer;min-height:38px;padding:6px 12px;font-size:12px;">
+            Attach Private Certificate (PDF / Image)
+            <input name="private_cert" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" style="display:none;" onchange="updateTeacherCertFileLabel(this)">
+          </label>
+          <span id="teacher-apply-cert-name" style="font-size:12px;color:var(--muted);">Optional during submission; reviewed privately by admins</span>
+        </div>
+      </div>
+
       <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);">
         <input type="checkbox" name="public_contact_consent" value="true"> Consent to display contact email/phone on verified public profile
       </label>
-      <button type="submit" class="btn btn-terracotta">Submit for Admin Review →</button>
+      <button id="btn-teacher-apply-submit" type="submit" class="btn btn-terracotta">Submit for Admin Review →</button>
     </form>
   </div>
 </div>
@@ -2384,13 +2430,15 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
         <span id="kiki-panel-face" aria-hidden="true"></span>
         <span class="kiki-title">Kiki</span>
         <span class="kiki-pro-flag" id="kiki-pro-flag">AI COMPANION</span>
+        <button id="kiki-panel-expand" type="button" onclick="toggleKikiExpand()" aria-label="Expand Kiki panel" title="Expand or minimize"><svg class="ki-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" x2="14" y1="3" y2="10"/><line x1="3" x2="10" y1="21" y2="14"/></svg></button>
         <button id="kiki-speak-toggle" aria-label="Toggle Kiki read-aloud" title="Read replies aloud (female voice)"><svg class="ki-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button>
         <button id="kiki-speak-stop" aria-label="Stop Kiki speech" title="Stop speaking"><svg class="ki-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect width="14" height="14" x="5" y="5" rx="2"/></svg></button>
         <button id="kiki-panel-close" aria-label="Close Kiki panel"><svg class="ki-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
       </div>
       <div class="kiki-toolbar">
         <span class="kiki-status-badge"><span id="kiki-conn-dot" class="kiki-status-dot"></span><span id="kiki-conn-label">Checking AI…</span></span>
-        <div style="display:flex;gap:6px;align-items:center;">
+        <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
+          <select id="kiki-conv-select" class="kiki-conv-select" aria-label="Conversation history" onchange="selectKikiConversation(this.value)"><option value="">+ New Chat</option></select>
           <select id="kiki-lang-select" onchange="setKikiLanguage(this.value)" style="background:var(--surface-3);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:2px 6px;font-size:11px;">
             <option value="en">EN</option>
             <option value="kn">ಕನ್ನಡ</option>
@@ -2400,10 +2448,33 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
           <button type="button" id="kiki-stop-stream" class="kiki-mini-btn" style="display:none;color:var(--status-error);" onclick="stopKikiStreaming()">Stop</button>
         </div>
       </div>
+      <div id="kiki-live-stage" class="kiki-live-stage">
+        <div id="kiki-stage-face" class="kiki-stage-face" aria-hidden="true"></div>
+        <div class="kiki-stage-meta">
+          <div class="kiki-stage-controls">
+            <span id="kiki-emotion-badge" class="kiki-emotion-badge">Ready</span>
+            <button type="button" id="kiki-cc-toggle" class="kiki-mini-btn active" onclick="toggleKikiCaptions()" aria-label="Toggle live captions" title="Toggle live captions">CC</button>
+            <label class="kiki-vol-wrap" title="Kiki voice volume">
+              <svg class="ki-ico" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+              <input id="kiki-vol-slider" type="range" min="0" max="1" step="0.05" value="1" aria-label="Kiki voice volume" oninput="setKikiVolume(this.value)">
+            </label>
+          </div>
+          <div id="kiki-live-captions" class="kiki-live-captions" aria-live="polite">Tap the mic or ask a question — I watch your live pose and respond with expressive voice.</div>
+        </div>
+      </div>
+      <div id="kiki-voice-unlock-bar" class="kiki-voice-banner" style="display:flex;">
+        <span>Enable Gemini Voice for live audio &amp; personalized greeting.</span>
+        <button type="button" id="kiki-unlock-voice-btn" class="kiki-mini-btn active" onclick="window.KikiSession && window.KikiSession.unlockVoiceAndGreet()">Enable Voice</button>
+      </div>
+      <div id="kiki-quota-banner" class="kiki-voice-banner kiki-quota-banner" style="display:none;">
+        <span id="kiki-quota-msg">Gemini voice unavailable — continuing in grounded text mode.</span>
+      </div>
+      <div id="kiki-confirm-bar" class="kiki-voice-banner kiki-confirm-banner" style="display:none;"></div>
       <div id="kiki-messages" aria-live="polite"></div>
       <div class="kiki-chips" id="kiki-chips"></div>
       <form id="kiki-form">
-        <input id="kiki-input" type="text" maxlength="300" placeholder="Ask Kiki about this pose…" aria-label="Ask Kiki about this pose" autocomplete="off">
+        <button id="kiki-mic-btn" type="button" class="kiki-mic-btn" onclick="toggleKikiLiveMic()" aria-label="Speak to Kiki" title="Click to talk to Kiki (Gemini Live voice)"><svg class="ki-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg></button>
+        <input id="kiki-input" type="text" maxlength="300" placeholder="Ask Kiki or tap mic to speak…" aria-label="Ask Kiki about this pose" autocomplete="off">
         <button id="kiki-send" type="submit">Ask</button>
       </form>
     </div>
@@ -2457,7 +2528,13 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
         if (!text) return null;
         try { return JSON.parse(text); }
         catch (e) {
-          throw new ApiError('Server returned an unexpected response. Please try again.', res.status, null);
+          throw new ApiError(
+            res.status >= 500
+              ? 'The server had a problem (' + res.status + '). Please try again in a moment.'
+              : 'Unexpected non-JSON response (' + res.status + '). Please try again.',
+            res.status,
+            null
+          );
         }
       }
 
@@ -2485,7 +2562,8 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
               method: method,
               credentials: 'same-origin',
               headers: Object.assign({ 'Content-Type': 'application/json' }, options.headers || {}),
-              body: options.body !== undefined ? (typeof options.body === 'string' ? options.body : JSON.stringify(options.body)) : undefined
+              body: options.body !== undefined ? (typeof options.body === 'string' ? options.body : JSON.stringify(options.body)) : undefined,
+              signal: options.signal
             });
           } catch (e) {
             throw new ApiError('No connection to the KI.AI server. Check your network and try again.', 0, null);
@@ -2508,18 +2586,51 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
         return task;
       }
 
+      const MAX_VISIBLE_TOASTS = 3;
+      const TOAST_DEDUP_MS = 8000;
+      const recentToastTimestamps = new Map();
+
       function toast(message, kind) {
         const region = document.getElementById('ki-toast-region');
-        if (!region) return;
+        if (!region || !message) return;
+        const msgStr = String(message).trim();
+        const normKind = kind || 'info';
+        const dedupeKey = normKind + '::' + msgStr;
+        const now = Date.now();
+
+        // Deduplicate identical messages within cooldown window or already visible
+        const existingMatch = Array.from(region.children).find(function (node) {
+          return node.dataset && node.dataset.dedupeKey === dedupeKey;
+        });
+        const lastShown = recentToastTimestamps.get(dedupeKey) || 0;
+        if (existingMatch || (now - lastShown < TOAST_DEDUP_MS)) {
+          return;
+        }
+        recentToastTimestamps.set(dedupeKey, now);
+        if (recentToastTimestamps.size > 40) {
+          for (const [k, ts] of recentToastTimestamps.entries()) {
+            if (now - ts > TOAST_DEDUP_MS * 2) recentToastTimestamps.delete(k);
+          }
+        }
+
+        // Enforce maximum 3 visible notifications (evict oldest)
+        while (region.children.length >= MAX_VISIBLE_TOASTS) {
+          const oldest = region.firstElementChild;
+          if (!oldest) break;
+          oldest.remove();
+        }
+
         const el = document.createElement('div');
         el.className = 'ki-toast' + (kind ? ' ' + kind : '');
+        el.dataset.dedupeKey = dedupeKey;
         el.setAttribute('role', 'status');
-        el.textContent = message;
+        el.textContent = msgStr;
         region.appendChild(el);
         setTimeout(function () {
+          if (!el.isConnected) return;
           el.style.opacity = '0';
           el.style.transition = 'opacity 0.3s ease';
-          setTimeout(function () { el.remove(); }, 320);
+          setTimeout(function () { if (el.isConnected) el.remove(); }, 320);
         }, 3600);
       }
 
@@ -2611,14 +2722,17 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
 
       function updateChrome() {
         const user = (typeof currentUser !== 'undefined') ? currentUser : null;
+        const isAdmin = !!(user && (user.is_admin || user.role === 'admin'));
         var nameEl = $('nav-user-name');
         if (nameEl) nameEl.textContent = user ? (user.name || user.email || 'Yogi') : 'Guest';
-        var signIn = $('btn-nav-auth'), signOut = $('btn-nav-logout');
+        var signIn = $('btn-nav-auth'), signOut = $('btn-nav-logout'), navAdmin = $('btn-nav-admin');
         if (signIn) signIn.style.display = user ? 'none' : '';
         if (signOut) signOut.style.display = user ? '' : 'none';
-        var dIn = $('drawer-auth-btn'), dOut = $('drawer-logout-btn');
+        if (navAdmin) navAdmin.style.display = isAdmin ? '' : 'none';
+        var dIn = $('drawer-auth-btn'), dOut = $('drawer-logout-btn'), dAdm = $('drawer-admin-btn');
         if (dIn) dIn.style.display = user ? 'none' : '';
         if (dOut) dOut.style.display = user ? '' : 'none';
+        if (dAdm) dAdm.style.display = isAdmin ? '' : 'none';
       }
 
       function applyUser(user) {
@@ -2626,13 +2740,19 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
           id: user.id,
           name: user.name || 'Yogi',
           email: user.email || '',
+          role: user.role || 'customer',
+          is_admin: !!(user.is_admin || user.role === 'admin'),
           goal: user.goal || DEFAULT_PREFS.goal,
           level: user.experience || DEFAULT_PREFS.level,
           is_pro: !!user.is_pro
         };
         window.currentUser = currentUser;
         updateChrome();
+        if (typeof window.loadKikiConversations === 'function') window.loadKikiConversations();
         if (typeof updateDynamicGreeting === 'function') updateDynamicGreeting();
+        if (window.KikiSession && window.KikiSession.onUserAuthenticated) {
+          window.KikiSession.onUserAuthenticated(currentUser);
+        }
       }
 
       async function enterAuthenticated(user, message) {
@@ -2643,8 +2763,13 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
           if (typeof fetchTodaySession === 'function') await fetchTodaySession();
         } catch (e) { /* non-fatal: sections render empty states */ }
         if (message) KI.toast(message, 'success');
-        var active = document.querySelector('.view-section.active');
-        if (!active || active.id === 'view-auth') switchView('home');
+        var reqView = new URLSearchParams(window.location.search).get('view');
+        if (reqView && document.getElementById('view-' + reqView) && reqView !== 'auth') {
+          switchView(reqView, true);
+        } else {
+          var active = document.querySelector('.view-section.active');
+          if (!active || active.id === 'view-auth') switchView('home', true);
+        }
       }
 
       function enterSignedOut(notice) {
@@ -2654,7 +2779,7 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
         resetSessionScoring();
         try {
           if (typeof CameraManager !== 'undefined') CameraManager.stopCamera();
-          if (window.VoiceManager) window.VoiceManager.stop(false);
+          if (window.KikiSession) window.KikiSession.stopAllAudio();
         } catch (e) {}
         updateChrome();
         if (window.Kiki) Kiki.refresh();
@@ -2810,6 +2935,7 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
         if (busy) return;
         busy = true;
         try {
+          if (typeof window.ensureCsrfReady === 'function') await window.ensureCsrfReady();
           await KI.api('/api/logout', { method: 'POST', allowAnonymous: true });
           if (window.refreshCsrfToken) await window.refreshCsrfToken();
           enterSignedOut(null);
@@ -2855,7 +2981,6 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
           }
         }
         try { if (typeof loadPoses === 'function') await loadPoses(); } catch (e) {}
-        try { if (typeof setupSpeechRecognition === 'function') setupSpeechRecognition(); } catch (e) {}
       }
 
       return {
@@ -2948,6 +3073,10 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
       canvasCtx: null,
       poseInstance: null,
       animFrameId: null,
+      overlayAnimId: null,
+      lastOverlayDraw: 0,
+      lastSmoothedLandmarks: null,
+      selectedDeviceId: '',
       isProcessingFrame: false,
 
       init() {
@@ -2966,6 +3095,53 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
         return this.state;
       },
 
+      async populateDeviceSelect() {
+        const sel = document.getElementById("hud-camera-select");
+        if (!sel || !navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+        try {
+          const devs = await navigator.mediaDevices.enumerateDevices();
+          const cams = devs.filter(d => d.kind === "videoinput");
+          if (cams.length <= 1) { sel.style.display = "none"; return; }
+          sel.innerHTML = cams.map((c, idx) =>
+            `<option value="${c.deviceId}">${(c.label || ("Camera " + (idx + 1))).replace(/</g, "")}</option>`
+          ).join("");
+          if (this.selectedDeviceId) sel.value = this.selectedDeviceId;
+          sel.style.display = "";
+        } catch (e) {}
+      },
+
+      async switchCameraDevice(deviceId) {
+        this.selectedDeviceId = deviceId || "";
+        if (this.isCameraActive()) {
+          this.stopCamera();
+          await this.startCamera();
+        }
+      },
+
+      startOverlayLoop() {
+        if (this.overlayAnimId) return;
+        const drawOverlay = (ts) => {
+          if (this.state !== CameraState.ACTIVE) { this.overlayAnimId = null; return; }
+          if (!document.hidden && (!this.lastOverlayDraw || ts - this.lastOverlayDraw >= 32)) {
+            this.lastOverlayDraw = ts;
+            if (this.canvasElement && this.canvasCtx && this.videoElement) {
+              const vw = this.videoElement.videoWidth || 640;
+              const vh = this.videoElement.videoHeight || 480;
+              if (this.canvasElement.width !== vw || this.canvasElement.height !== vh) {
+                this.canvasElement.width = vw;
+                this.canvasElement.height = vh;
+              }
+              this.canvasCtx.clearRect(0, 0, this.canvasElement.width, this.canvasElement.height);
+              if (this.lastSmoothedLandmarks) {
+                drawSkeleton(this.canvasCtx, this.lastSmoothedLandmarks, this.canvasElement.width, this.canvasElement.height);
+              }
+            }
+          }
+          this.overlayAnimId = requestAnimationFrame(drawOverlay);
+        };
+        this.overlayAnimId = requestAnimationFrame(drawOverlay);
+      },
+
       async startCamera() {
         if (this.isCameraActive()) return;
 
@@ -2974,16 +3150,16 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
         this.updateUI();
 
         try {
+          const videoConstraints = this.selectedDeviceId
+            ? { deviceId: { exact: this.selectedDeviceId }, width: { ideal: 640 }, height: { ideal: 480 } }
+            : { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: "user" };
           const stream = await navigator.mediaDevices.getUserMedia({
-            video: {
-              width: { ideal: 640 },
-              height: { ideal: 480 },
-              facingMode: "user"
-            },
+            video: videoConstraints,
             audio: false
           });
 
           this.stream = stream;
+          this.populateDeviceSelect();
           if (this.videoElement) {
             this.videoElement.srcObject = stream;
 
@@ -3020,56 +3196,47 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
             });
 
             this.poseInstance.onResults((results) => {
-              if (this.canvasElement && this.canvasCtx && this.videoElement) {
-                const vw = this.videoElement.videoWidth || 640;
-                const vh = this.videoElement.videoHeight || 480;
-                if (this.canvasElement.width !== vw || this.canvasElement.height !== vh) {
-                  this.canvasElement.width = vw;
-                  this.canvasElement.height = vh;
-                }
-                this.canvasCtx.clearRect(0, 0, this.canvasElement.width, this.canvasElement.height);
+              // Real-time FPS Calculation
+              fpsFrameCount++;
+              const now = Date.now();
+              if (now - lastFpsTimestamp >= 1000) {
+                measuredFps = Math.round((fpsFrameCount * 1000) / (now - lastFpsTimestamp));
+                fpsFrameCount = 0;
+                lastFpsTimestamp = now;
+                const dbgFps = document.getElementById("dbg-fps");
+                if (dbgFps) dbgFps.innerText = measuredFps;
+              }
 
-                // Real-time FPS Calculation
-                fpsFrameCount++;
-                const now = Date.now();
-                if (now - lastFpsTimestamp >= 1000) {
-                  measuredFps = Math.round((fpsFrameCount * 1000) / (now - lastFpsTimestamp));
-                  fpsFrameCount = 0;
-                  lastFpsTimestamp = now;
-                  const dbgFps = document.getElementById("dbg-fps");
-                  if (dbgFps) dbgFps.innerText = measuredFps;
-                }
+              if (results.poseLandmarks && results.poseLandmarks.length > 0) {
+                const smoothed = smoothLandmarks(results.poseLandmarks);
+                const isStable = calculateStability(smoothed);
+                lastIsStable = isStable;
 
-                if (results.poseLandmarks && results.poseLandmarks.length > 0) {
-                  const smoothed = smoothLandmarks(results.poseLandmarks);
-                  const isStable = calculateStability(smoothed);
-                  lastIsStable = isStable;
+                const visibleCount = smoothed.filter(lm => (lm.visibility ?? 1) >= 0.4).length;
+                const dbgCount = document.getElementById("dbg-lm-count");
+                if (dbgCount) dbgCount.innerText = `${visibleCount}/33`;
 
-                  const visibleCount = smoothed.filter(lm => (lm.visibility ?? 1) >= 0.4).length;
-                  const dbgCount = document.getElementById("dbg-lm-count");
-                  if (dbgCount) dbgCount.innerText = `${visibleCount}/33`;
-
-                  if (visibleCount >= 6) {
-                    drawSkeleton(this.canvasCtx, smoothed, this.canvasElement.width, this.canvasElement.height);
-                    sendLandmarksToBackend(smoothed, isStable);
-                  } else {
-                    lastIsStable = false;
-                    this.canvasCtx.clearRect(0, 0, this.canvasElement.width, this.canvasElement.height);
-                    updateBodyTrackingPill("NO_PERSON");
-                    updateHudAlignment(null);
-                  }
+                if (visibleCount >= 6) {
+                  this.lastSmoothedLandmarks = smoothed;
+                  sendLandmarksToBackend(smoothed, isStable);
                 } else {
+                  this.lastSmoothedLandmarks = null;
                   lastIsStable = false;
-                  this.canvasCtx.clearRect(0, 0, this.canvasElement.width, this.canvasElement.height);
                   updateBodyTrackingPill("NO_PERSON");
                   updateHudAlignment(null);
                 }
+              } else {
+                this.lastSmoothedLandmarks = null;
+                lastIsStable = false;
+                updateBodyTrackingPill("NO_PERSON");
+                updateHudAlignment(null);
               }
             });
           }
 
           this.state = CameraState.ACTIVE;
           this.updateUI();
+          this.startOverlayLoop();
 
           let lastFrameTime = 0;
           const isLowPowerDevice = ((navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) || window.innerWidth <= 820);
@@ -3120,6 +3287,11 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
           cancelAnimationFrame(this.animFrameId);
           this.animFrameId = null;
         }
+        if (this.overlayAnimId) {
+          cancelAnimationFrame(this.overlayAnimId);
+          this.overlayAnimId = null;
+        }
+        this.lastSmoothedLandmarks = null;
 
         if (this.stream) {
           this.stream.getTracks().forEach((track) => {
@@ -3139,6 +3311,14 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
         this.isProcessingFrame = false;
         this.state = CameraState.STOPPED;
         this.updateUI();
+      },
+
+      disposePose() {
+        this.stopCamera();
+        if (this.poseInstance && typeof this.poseInstance.close === 'function') {
+          try { this.poseInstance.close(); } catch (e) {}
+          this.poseInstance = null;
+        }
       },
 
       pauseCamera() {
@@ -3181,7 +3361,7 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
       }
     };
 
-    // Tab visibility privacy guard: Automatically stop camera when tab is hidden
+    // Tab visibility privacy guard & resource cleanup
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) {
         if (CameraManager.isCameraActive()) {
@@ -3189,315 +3369,14 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
         }
       }
     });
+    window.addEventListener("beforeunload", () => {
+      if (typeof CameraManager !== "undefined") CameraManager.disposePose();
+    });
 
     // ==========================================
-    // 3. CLIENT VOICE MANAGER & SPEECH CONTROLLER
-    // ==========================================
-    const VoicePriority = { CRITICAL: 4, HIGH: 3, NORMAL: 2, LOW: 1 };
-    const VoiceState = { IDLE: 'IDLE', QUEUED: 'QUEUED', SPEAKING: 'SPEAKING', INTERRUPTED: 'INTERRUPTED', MUTED: 'MUTED', LISTENING: 'LISTENING', STOPPED: 'STOPPED' };
-
-    class ClientVoiceManager {
-      constructor() {
-        this.state = VoiceState.IDLE;
-        this.queue = [];
-        this.maxQueueSize = 3;
-        this.activeRequest = null;
-        this.activeUtterance = null;
-        this.currentPoseId = null;
-        this.currentSessionId = null;
-        this.isMuted = false;
-        this.isStopped = false;
-        this.stoppedUntil = 0;
-        this.lastSpokenByEvent = new Map();
-        this.lastSpokenTextByEvent = new Map();
-        this.eventCooldowns = {
-          'alignment_correction': 9000,
-          'alignment_good': 18000,
-          'hold_paused': 12000,
-          'hold_resumed': 12000,
-          'instruction': 15000,
-          'session_start': 5000,
-          'session_complete': 5000,
-          'transition_countdown': 4000,
-          'coach_response': 3000,
-          'practice_resumed': 5000,
-          'default': 8000
-        };
-        // Natural female coach voice: prefer an English female voice when
-        // the device offers one; otherwise fall back gracefully to the
-        // default voice. The exact voice differs per OS/browser by design.
-        this.preferredVoice = null;
-        this._pickFemaleVoice = () => {
-          try {
-            if (!('speechSynthesis' in window)) return;
-            const voices = window.speechSynthesis.getVoices() || [];
-            if (!voices.length) return;
-            const femaleHints = ['samantha', 'zira', 'female', 'serena', 'karen', 'moira', 'tessa', 'fiona', 'veena', 'rishi'];
-            const en = voices.filter(v => (v.lang || '').toLowerCase().startsWith('en'));
-            const pool = en.length ? en : voices;
-            this.preferredVoice =
-              pool.find(v => femaleHints.some(h => (v.name || '').toLowerCase().includes(h))) ||
-              pool.find(v => (v.name || '').toLowerCase().includes('google uk english female')) ||
-              en.find(v => (v.name || '').toLowerCase().includes('google us english')) ||
-              pool[0] || null;
-          } catch (e) { this.preferredVoice = null; }
-        };
-        try {
-          this._pickFemaleVoice();
-          if ('speechSynthesis' in window && window.speechSynthesis.onvoiceschanged !== undefined) {
-            window.speechSynthesis.onvoiceschanged = () => this._pickFemaleVoice();
-          }
-        } catch (e) {}
-      }
-
-      // Rotate through natural variants so coaching never sounds robotic.
-      // Each eventKey gets its own rotation; repeats of the same sentence
-      // back-to-back are skipped by the cooldown/dedupe logic in speakRequest.
-      pickVariant(eventKey, variants) {
-        if (!Array.isArray(variants) || !variants.length) return '';
-        if (!this._variantIdx) this._variantIdx = {};
-        const i = (this._variantIdx[eventKey] || 0) % variants.length;
-        this._variantIdx[eventKey] = i + 1;
-        return variants[i];
-      }
-
-      updateUI() {
-        const pill = document.getElementById("hud-voice-pill");
-        const waveBox = document.getElementById("audio-wave-box");
-        if (pill) {
-          pill.innerText = this.state;
-          if (this.state === VoiceState.SPEAKING) {
-            pill.style.background = "rgba(201, 130, 103, 0.2)";
-            pill.style.color = "var(--terracotta)";
-            if (waveBox) waveBox.style.display = "inline-flex";
-          } else {
-            pill.style.background = "var(--cream)";
-            pill.style.color = "var(--espresso)";
-            if (waveBox) waveBox.style.display = "none";
-          }
-        }
-
-        const cardMuteBtn = document.getElementById("hud-card-mute-btn");
-        if (cardMuteBtn) {
-          cardMuteBtn.innerText = this.isMuted ? "UNMUTE" : "MUTE";
-        }
-      }
-
-      setContext(poseId, sessionId = null) {
-        if (this.currentPoseId !== poseId) {
-          this.queue = this.queue.filter(req => !req.poseId || req.poseId === poseId);
-          if (this.activeRequest && this.activeRequest.poseId && this.activeRequest.poseId !== poseId && this.activeRequest.interruptible) {
-            this._cancelBrowserTTS();
-            this.activeRequest = null;
-          }
-          this.currentPoseId = poseId;
-          this.currentSessionId = sessionId;
-        }
-      }
-
-      onSessionCompleted() {
-        this._cancelBrowserTTS();
-        this.queue = [];
-        this.activeRequest = null;
-        this.state = VoiceState.IDLE;
-        this.updateUI();
-        fetch('/api/voice/stop', { method: 'POST' }).catch(() => {});
-      }
-
-      stop(manual = true) {
-        this.isStopped = true;
-        this.stoppedUntil = Date.now() + 1500;
-        this._cancelBrowserTTS();
-        this.queue = [];
-        this.activeRequest = null;
-        this.state = VoiceState.STOPPED;
-        this.updateUI();
-        fetch('/api/voice/stop', { method: 'POST' }).catch(() => {});
-
-        setTimeout(() => {
-          if (this.state === VoiceState.STOPPED) {
-            this.state = this.isMuted ? VoiceState.MUTED : VoiceState.IDLE;
-            this.isStopped = false;
-            this.updateUI();
-          }
-        }, 1500);
-      }
-
-      toggleMute() {
-        if (this.isMuted) {
-          this.unmute();
-        } else {
-          this.mute();
-        }
-      }
-
-      mute() {
-        this.isMuted = true;
-        userPreferences.voice_enabled = 0;
-        this.stop(false);
-        this.state = VoiceState.MUTED;
-        this.updateUI();
-        fetch('/api/voice/mute', { method: 'POST' }).catch(() => {});
-      }
-
-      unmute() {
-        this.isMuted = false;
-        userPreferences.voice_enabled = 1;
-        this.state = VoiceState.IDLE;
-        this.updateUI();
-        fetch('/api/voice/unmute', { method: 'POST' }).catch(() => {});
-      }
-
-      interruptForListening() {
-        this._cancelBrowserTTS();
-        this.queue = [];
-        this.activeRequest = null;
-        this.state = VoiceState.LISTENING;
-        this.updateUI();
-        fetch('/api/voice/interrupt', { method: 'POST' }).catch(() => {});
-      }
-
-      _cancelBrowserTTS() {
-        if ('speechSynthesis' in window) {
-          try { window.speechSynthesis.cancel(); } catch (e) {}
-        }
-      }
-
-      speakRequest(options) {
-        if (!options || !options.text) return false;
-        const text = options.text.trim();
-        if (!text) return false;
-
-        const priorityStr = (options.priority || 'normal').toLowerCase();
-        const priorityScore = VoicePriority[priorityStr.toUpperCase()] || VoicePriority.NORMAL;
-        const eventKey = options.eventKey || 'default';
-        const poseId = options.poseId || this.currentPoseId;
-        const interruptible = options.interruptible !== false;
-        const expiresAfterSeconds = options.expiresAfterSeconds || 6;
-
-        if (this.isMuted && priorityScore < VoicePriority.CRITICAL) return false;
-        if (this.isStopped && Date.now() < this.stoppedUntil && priorityScore < VoicePriority.CRITICAL) return false;
-
-        const now = Date.now();
-        const cooldown = this.eventCooldowns[eventKey] || this.eventCooldowns['default'];
-        const lastSpoken = this.lastSpokenByEvent.get(eventKey) || 0;
-        const lastText = this.lastSpokenTextByEvent.get(eventKey) || '';
-
-        if (priorityScore < VoicePriority.CRITICAL) {
-          if (now - lastSpoken < cooldown) return false;
-          if (text === lastText && now - lastSpoken < cooldown * 2) return false;
-        }
-
-        const request = {
-          text,
-          priority: priorityStr,
-          priorityScore,
-          eventKey,
-          poseId,
-          interruptible,
-          createdAt: now,
-          expiresAt: now + (expiresAfterSeconds * 1000)
-        };
-
-        if (this.state === VoiceState.SPEAKING && this.activeRequest) {
-          if (request.priorityScore > this.activeRequest.priorityScore && this.activeRequest.interruptible) {
-            this._cancelBrowserTTS();
-            this.activeRequest = null;
-            this._playUtterance(request);
-            return true;
-          }
-
-          if (this.queue.length >= this.maxQueueSize) {
-            this.queue.sort((a, b) => b.priorityScore - a.priorityScore);
-            if (request.priorityScore > this.queue[this.queue.length - 1].priorityScore) {
-              this.queue.pop();
-              this.queue.push(request);
-            } else {
-              return false;
-            }
-          } else {
-            this.queue.push(request);
-          }
-
-          this.state = VoiceState.QUEUED;
-          this.updateUI();
-          return true;
-        }
-
-        this._playUtterance(request);
-        return true;
-      }
-
-      _playUtterance(request) {
-        if (!('speechSynthesis' in window)) return;
-        if (this.isMuted && request.priorityScore < VoicePriority.CRITICAL) return;
-
-        this.lastSpokenByEvent.set(request.eventKey, Date.now());
-        this.lastSpokenTextByEvent.set(request.eventKey, request.text);
-        this.activeRequest = request;
-        this.state = VoiceState.SPEAKING;
-        this.updateUI();
-
-        const hudFeedback = document.getElementById("hud-feedback");
-        if (hudFeedback && request.eventKey !== 'transition_countdown') {
-          hudFeedback.innerText = request.text;
-        }
-
-        this._cancelBrowserTTS();
-
-        const utterance = new SpeechSynthesisUtterance(request.text);
-        utterance.rate = 1.0;
-        utterance.pitch = 1.05;
-        if (this.preferredVoice) {
-          try { utterance.voice = this.preferredVoice; } catch (e) {}
-        }
-
-        utterance.onend = () => {
-          this.activeRequest = null;
-          this.activeUtterance = null;
-          this._processQueue();
-        };
-
-        utterance.onerror = () => {
-          this.activeRequest = null;
-          this.activeUtterance = null;
-          this._processQueue();
-        };
-
-        this.activeUtterance = utterance;
-        window.speechSynthesis.speak(utterance);
-      }
-
-      _processQueue() {
-        const now = Date.now();
-        this.queue = this.queue.filter(req => now < req.expiresAt);
-
-        if (this.currentPoseId) {
-          this.queue = this.queue.filter(req => !req.poseId || req.poseId === this.currentPoseId);
-        }
-
-        if (this.queue.length === 0) {
-          this.state = this.isMuted ? VoiceState.MUTED : VoiceState.IDLE;
-          this.updateUI();
-          return;
-        }
-
-        this.queue.sort((a, b) => {
-          if (b.priorityScore !== a.priorityScore) {
-            return b.priorityScore - a.priorityScore;
-          }
-          return a.createdAt - b.createdAt;
-        });
-
-        const nextReq = this.queue.shift();
-        this._playUtterance(nextReq);
-      }
-    }
-
-    window.VoiceManager = new ClientVoiceManager();
-
-    // ==========================================
-    // 4. TEMPORAL-STABILITY POSE EVENT DETECTOR
+    // 3. UNIFIED GEMINI KIKI SESSION FACADE (ZERO LEGACY VOICE)
+    // All spoken voice is exclusively Gemini Live / Gemini TTS via window.KikiSession.
+    // Zero pyttsx3, zero browser speechSynthesis, zero /api/voice/* endpoints.
     // ==========================================
     const PoseEventDetector = {
       previousAlignmentState: null,
@@ -3526,13 +3405,12 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
           this.consecutiveBadFrames++;
           if (this.previousAlignmentState !== 'WRONG_POSE') {
             this.previousAlignmentState = 'WRONG_POSE';
-            window.VoiceManager.speakRequest({
-              text: `I see ${evalData.detected_pose || 'a different pose'}. Let's find ${currentPoseName || 'the target pose'} together.`,
-              priority: 'high',
-              eventKey: 'wrong_pose_detected',
-              poseId: currentPoseId,
-              expiresAfterSeconds: 5
-            });
+            if (window.KikiSession) {
+              window.KikiSession.emitCoachEvent('wrong_pose', {
+                poseName: currentPoseName || 'target pose',
+                details: `Camera sees ${evalData.detected_pose || 'another posture'} instead of ${currentPoseName || 'the target pose'}.`
+              });
+            }
           }
           return;
         }
@@ -3548,47 +3426,35 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
         if (this.consecutiveGoodFrames >= 3) {
           if (this.previousAlignmentState !== 'ALIGNED') {
             this.previousAlignmentState = 'ALIGNED';
-            window.VoiceManager.speakRequest({
-              text: window.VoiceManager.pickVariant('alignment_good', [
-                "Beautiful. Hold and breathe.",
-                "Lovely alignment. Stay soft.",
-                "Yes, right there. Keep breathing."
-              ]),
-              priority: 'high',
-              eventKey: 'alignment_good',
-              poseId: currentPoseId,
-              expiresAfterSeconds: 5
-            });
+            if (window.KikiSession) {
+              window.KikiSession.emitCoachEvent('alignment_good', {
+                poseName: currentPoseName,
+                details: `Alignment score ${Math.round(evalData.overall_score || 0)}%`
+              });
+            }
           }
         } else if (this.consecutiveBadFrames >= 3) {
           if (this.previousAlignmentState !== 'NOT_ALIGNED') {
             this.previousAlignmentState = 'NOT_ALIGNED';
-            if (feedback) {
-              window.VoiceManager.speakRequest({
-                text: feedback,
-                priority: 'high',
-                eventKey: 'alignment_correction',
-                poseId: currentPoseId,
-                expiresAfterSeconds: 5
+            if (feedback && window.KikiSession) {
+              window.KikiSession.recordCorrection(feedback);
+              window.KikiSession.emitCoachEvent('alignment_adjust', {
+                poseName: currentPoseName,
+                details: feedback
               });
             }
-          } else {
-            if (feedback && feedback === this.lastReportedFeedback) {
-              this.feedbackConsistencyCount++;
-              if (this.feedbackConsistencyCount >= 6) {
-                window.VoiceManager.speakRequest({
-                  text: feedback,
-                  priority: 'normal',
-                  eventKey: 'alignment_correction',
-                  poseId: currentPoseId,
-                  expiresAfterSeconds: 4
-                });
-                this.feedbackConsistencyCount = 0;
-              }
-            } else {
-              this.lastReportedFeedback = feedback;
-              this.feedbackConsistencyCount = 1;
+          } else if (feedback && feedback === this.lastReportedFeedback) {
+            this.feedbackConsistencyCount++;
+            if (this.feedbackConsistencyCount >= 10 && window.KikiSession) {
+              window.KikiSession.emitCoachEvent('alignment_adjust', {
+                poseName: currentPoseName,
+                details: feedback
+              });
+              this.feedbackConsistencyCount = 0;
             }
+          } else {
+            this.lastReportedFeedback = feedback;
+            this.feedbackConsistencyCount = 1;
           }
         }
       }
@@ -3609,7 +3475,6 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
         await Auth.init();
       } else {
         await loadPoses();
-        setupSpeechRecognition();
       }
       if (window.Kiki) Kiki.refresh();
     });
@@ -3641,7 +3506,7 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
       if (window.Kiki) Kiki.refresh();
     }
 
-    function switchView(viewName) {
+    function switchView(viewName, skipHistory) {
       // Protected screens require a live server session.
       if (window.Auth && Auth.isProtected(viewName) && !currentUser) {
         Auth.open('Please sign in to continue.');
@@ -3651,9 +3516,7 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
       if (viewName !== 'practice') {
         document.body.classList.remove('practice-mode-active');
         CameraManager.stopCamera();
-        if (window.VoiceManager) {
-          window.VoiceManager.stop(false);
-        }
+        if (window.KikiSession) window.KikiSession.stopAllAudio();
         // Never leave a hold timer running off-screen (prevents duplicate
         // tickers and stray voice cues when a session is abandoned).
         clearInterval(holdTimerInterval);
@@ -3678,6 +3541,13 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
       if (navBtn) navBtn.classList.add("active");
 
       document.body.dataset.view = viewName;
+      if (!skipHistory && window.history && typeof window.history.pushState === 'function') {
+        const curParams = new URLSearchParams(window.location.search);
+        if (curParams.get('view') !== viewName) {
+          const nextUrl = viewName === 'home' ? window.location.pathname : `?view=${encodeURIComponent(viewName)}`;
+          window.history.pushState({ kiView: viewName }, '', nextUrl);
+        }
+      }
       // Lock page scroll while the fixed practice viewport is active;
       // leaving practice restores the normal layout automatically.
       document.body.style.overflow = (viewName === 'practice') ? 'hidden' : '';
@@ -3686,12 +3556,17 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
+    window.addEventListener('popstate', function (ev) {
+      const targetView = (ev.state && ev.state.kiView) || new URLSearchParams(window.location.search).get('view') || 'home';
+      if (document.getElementById(`view-${targetView}`)) {
+        window.switchView(targetView, true);
+      }
+    });
+
     function exitPracticeStudio() {
       document.body.classList.remove('practice-mode-active');
       CameraManager.stopCamera();
-      if (window.VoiceManager) {
-        window.VoiceManager.stop(false);
-      }
+      if (window.KikiSession) window.KikiSession.stopAllAudio();
       clearInterval(holdTimerInterval);
       holdTimerInterval = null;
       clearInterval(transitionCountdownInterval);
@@ -3723,11 +3598,7 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
           document.getElementById("pref-duration").value = String(userPreferences.duration_minutes || 20);
           document.getElementById("pref-focus").value = userPreferences.focus_area || "Full Body";
           document.getElementById("pref-voice").checked = !!userPreferences.voice_enabled;
-
-          if (window.VoiceManager) {
-            window.VoiceManager.isMuted = !userPreferences.voice_enabled;
-            window.VoiceManager.updateUI();
-          }
+          if (window.KikiSession) window.KikiSession.setMuted(!userPreferences.voice_enabled);
         }
       } catch (e) {
         KI.toast(e.message || "Could not load your preferences.", "error");
@@ -3809,7 +3680,7 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
 
         document.getElementById("intro-session-title").innerText = currentSessionPlan.title;
         document.getElementById("intro-session-sub").innerText = `Focus: ${currentSessionPlan.focus_area} • ${currentSessionPlan.level} Level • ${currentSessionPlan.target_duration_minutes} Min`;
-        document.getElementById("intro-session-overview").innerText = currentSessionPlan.description;
+        document.getElementById("intro-session-overview").innerText = currentSessionPlan.description || currentSessionPlan.reason || "KI.AI will guide you step-by-step through each posture. Hold timers advance only when posture alignment is verified.";
 
         const container = document.getElementById("intro-roadmap-container");
         container.innerHTML = currentSessionPlan.roadmap.map((item, idx) => `
@@ -3857,13 +3728,9 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
 
       // Start Camera Only In Practice
       await CameraManager.startCamera();
-
-      window.VoiceManager.speakRequest({
-        text: `Let's begin with ${currentSessionPlan.roadmap[0].name}. Take a breath and find your balance.`,
-        priority: 'high',
-        eventKey: 'session_start',
-        expiresAfterSeconds: 6
-      });
+      if (window.KikiSession) {
+        window.KikiSession.emitCoachEvent('session_start', { poseName: currentSessionPlan.roadmap[0].name });
+      }
     }
 
     // ==========================================
@@ -3878,7 +3745,7 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
 
       PoseEventDetector.reset();
       const poseId = step.target_pose_id || step.pose_id || step.name;
-      window.VoiceManager.setContext(poseId, currentSessionPlan.id || 1);
+      if (window.KikiSession) window.KikiSession.setPoseContext(poseId, currentSessionPlan.id || 1);
 
       document.getElementById("hud-step-num").innerText = `SESSION: ${String(index + 1).padStart(2, '0')} / ${String(currentSessionPlan.roadmap.length).padStart(2, '0')}`;
       
@@ -3900,17 +3767,9 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
       updateSeqProgress();
       startIntelligentHoldTicker(step.hold_seconds);
 
-      window.VoiceManager.speakRequest({
-        text: window.VoiceManager.pickVariant('instruction', [
-          `Let's begin with ${step.name}. Take a breath and settle in.`,
-          `${step.name}. Move gently into the shape.`,
-          `Finding ${step.name}. Breathe easy as you arrive.`
-        ]),
-        priority: 'high',
-        eventKey: 'instruction',
-        poseId: poseId,
-        expiresAfterSeconds: 6
-      });
+      if (window.KikiSession && index > 0) {
+        window.KikiSession.emitCoachEvent('pose_intro', { poseName: step.name, poseId: poseId });
+      }
     }
 
     function updateHoldDisplay(current, target) {
@@ -3961,17 +3820,9 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
 
           if (PoseEventDetector.isHoldCurrentlyPaused && validHoldCount > 1) {
             PoseEventDetector.isHoldCurrentlyPaused = false;
-            window.VoiceManager.speakRequest({
-              text: window.VoiceManager.pickVariant('hold_resumed', [
-                "Lovely. Keep breathing.",
-                "That's it. Steady now.",
-                "Beautiful. Hold it here."
-              ]),
-              priority: 'normal',
-              eventKey: 'hold_resumed',
-              poseId: poseId,
-              expiresAfterSeconds: 4
-            });
+            if (window.KikiSession) {
+              window.KikiSession.emitCoachEvent('hold_resumed', { poseName: currentStep?.name, poseId: poseId });
+            }
           }
 
           if (validHoldCount >= targetHoldSeconds) {
@@ -3997,17 +3848,9 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
 
           if (!PoseEventDetector.isHoldCurrentlyPaused && validHoldCount > 0) {
             PoseEventDetector.isHoldCurrentlyPaused = true;
-            window.VoiceManager.speakRequest({
-              text: window.VoiceManager.pickVariant('hold_paused', [
-                "Paused. Come back to the shape when you're ready.",
-                "Take your time. Reset and we'll continue.",
-                "No rush. Find the pose again."
-              ]),
-              priority: 'normal',
-              eventKey: 'hold_paused',
-              poseId: poseId,
-              expiresAfterSeconds: 4
-            });
+            if (window.KikiSession) {
+              window.KikiSession.emitCoachEvent('hold_paused', { poseName: currentStep?.name, poseId: poseId, details: "Hold paused until alignment stabilizes" });
+            }
           }
         }
       }, 250);
@@ -4031,14 +3874,9 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
       overlay.style.display = "flex";
       let count = 3;
       document.getElementById("trans-countdown-num").innerText = count;
-      window.VoiceManager.speakRequest({
-        text: nextStep
-          ? `Great work. Let's move to ${nextStep.name}.`
-          : "Great work. Let's finish strong.",
-        priority: 'high',
-        eventKey: 'transition_countdown',
-        expiresAfterSeconds: 4
-      });
+      if (window.KikiSession) {
+        window.KikiSession.emitCoachEvent('transition', { poseName: nextStep ? nextStep.name : "Completion" });
+      }
 
       transitionCountdownInterval = setInterval(() => {
         count--;
@@ -4059,16 +3897,10 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
       holdTimerInterval = null;
       clearInterval(transitionCountdownInterval);
       transitionCountdownInterval = null;
-      window.VoiceManager.stop(false);
+      if (window.KikiSession) window.KikiSession.stopAllAudio();
       currentStepIndex++;
       if (currentStepIndex < currentSessionPlan.roadmap.length) {
         loadRoadmapStep(currentStepIndex);
-        window.VoiceManager.speakRequest({
-          text: `Let's move to ${currentSessionPlan.roadmap[currentStepIndex].name}.`,
-          priority: 'high',
-          eventKey: 'exercise_skipped',
-          expiresAfterSeconds: 4
-        });
       } else {
         completeFullSession();
       }
@@ -4083,7 +3915,7 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
       transitionCountdownInterval = null;
       CameraManager.stopCamera();
       PoseEventDetector.reset();
-      window.VoiceManager.onSessionCompleted();
+      if (window.KikiSession) window.KikiSession.onSessionCompleted();
 
       // Honest summary: computed ONLY from real elapsed wall-clock duration and
       // valid posture assessments recorded during this session.
@@ -4118,12 +3950,11 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
             (weakestJoint ? ` Most frequent correction: ${weakestJoint.replace(/_/g, " ")}.` : " No repeated joint corrections needed.");
 
       switchView("session-complete");
-      window.VoiceManager.speakRequest({
-        text: "Your session is complete. Well done!",
-        priority: 'high',
-        eventKey: 'session_complete',
-        expiresAfterSeconds: 6
-      });
+      if (window.KikiSession) {
+        window.KikiSession.emitCoachEvent('session_complete', {
+          details: avgAccuracy === null ? "Completed session." : `Average accuracy ${avgAccuracy}%. Strongest in ${bestPose}.`
+        });
+      }
 
       if (!currentUser) { resetSessionScoring(); return; }
       try {
@@ -4470,34 +4301,42 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
       ctx.restore();
     }
 
+    const LANDMARK_NAMES_33 = [
+      "NOSE", "LEFT_EYE_INNER", "LEFT_EYE", "LEFT_EYE_OUTER",
+      "RIGHT_EYE_INNER", "RIGHT_EYE", "RIGHT_EYE_OUTER",
+      "LEFT_EAR", "RIGHT_EAR", "MOUTH_LEFT", "MOUTH_RIGHT",
+      "LEFT_SHOULDER", "RIGHT_SHOULDER", "LEFT_ELBOW", "RIGHT_ELBOW",
+      "LEFT_WRIST", "RIGHT_WRIST", "LEFT_PINKY", "RIGHT_PINKY",
+      "LEFT_INDEX", "RIGHT_INDEX", "LEFT_THUMB", "RIGHT_THUMB",
+      "LEFT_HIP", "RIGHT_HIP", "LEFT_KNEE", "RIGHT_KNEE",
+      "LEFT_ANKLE", "RIGHT_ANKLE", "LEFT_HEEL", "RIGHT_HEEL",
+      "LEFT_FOOT_INDEX", "RIGHT_FOOT_INDEX"
+    ];
+    const REUSABLE_LANDMARK_DICT = {};
+    LANDMARK_NAMES_33.forEach((n) => { REUSABLE_LANDMARK_DICT[n] = { x: 0, y: 0, z: 0, visibility: 0 }; });
+    let isBackendEvalInFlight = false;
     let lastSend = 0;
+    let backendFailureStreak = 0;
+    let backendCooldownUntil = 0;
+
     async function sendLandmarksToBackend(landmarksArray, isStable) {
       const now = Date.now();
-      if (now - lastSend < 160) return;
+      if (isBackendEvalInFlight || now < backendCooldownUntil || (now - lastSend < 160)) return;
       lastSend = now;
+      isBackendEvalInFlight = true;
 
-      const landmarkNames = [
-        "NOSE", "LEFT_EYE_INNER", "LEFT_EYE", "LEFT_EYE_OUTER",
-        "RIGHT_EYE_INNER", "RIGHT_EYE", "RIGHT_EYE_OUTER",
-        "LEFT_EAR", "RIGHT_EAR", "MOUTH_LEFT", "MOUTH_RIGHT",
-        "LEFT_SHOULDER", "RIGHT_SHOULDER", "LEFT_ELBOW", "RIGHT_ELBOW",
-        "LEFT_WRIST", "RIGHT_WRIST", "LEFT_PINKY", "RIGHT_PINKY",
-        "LEFT_INDEX", "RIGHT_INDEX", "LEFT_THUMB", "RIGHT_THUMB",
-        "LEFT_HIP", "RIGHT_HIP", "LEFT_KNEE", "RIGHT_KNEE",
-        "LEFT_ANKLE", "RIGHT_ANKLE", "LEFT_HEEL", "RIGHT_HEEL",
-        "LEFT_FOOT_INDEX", "RIGHT_FOOT_INDEX"
-      ];
-      const dict = {};
-      landmarksArray.forEach((lm, idx) => {
-        if (landmarkNames[idx]) {
-          dict[landmarkNames[idx]] = {
-            x: lm.x,
-            y: lm.y,
-            z: lm.z || 0,
-            visibility: lm.visibility ?? 1.0
-          };
+      for (let idx = 0; idx < LANDMARK_NAMES_33.length; idx++) {
+        const lm = landmarksArray[idx];
+        const dst = REUSABLE_LANDMARK_DICT[LANDMARK_NAMES_33[idx]];
+        if (lm) {
+          dst.x = lm.x;
+          dst.y = lm.y;
+          dst.z = lm.z || 0;
+          dst.visibility = lm.visibility ?? 1.0;
+        } else {
+          dst.x = 0; dst.y = 0; dst.z = 0; dst.visibility = 0;
         }
-      });
+      }
 
       const currentStep = currentSessionPlan?.roadmap[currentStepIndex];
       const poseId = currentStep?.target_pose_id || currentStep?.pose_id || 1;
@@ -4509,7 +4348,7 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
         const evalData = await KI.api("/api/analyze_posture", {
           method: "POST",
           body: {
-            landmarks: dict,
+            landmarks: REUSABLE_LANDMARK_DICT,
             pose_id: poseId,
             aspect_ratio: aspectRatio,
             stability: isStable,
@@ -4530,6 +4369,7 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
             envEl.textContent = warnTxt;
           }
           lastEvalData = evalData;
+          window.lastEvalData = evalData;
           lastPoseStatus = evalData.pose_status || "WAITING";
           lastIncorrectJoints = evalData.incorrect_joints || [];
 
@@ -4597,10 +4437,17 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
           const poseName = currentStep?.name || "current pose";
           PoseEventDetector.processFrame(evalData, poseId, poseName);
           if (window.Kiki) Kiki.onAssessment(evalData, poseName, isStable);
+          backendFailureStreak = 0;
+          backendCooldownUntil = 0;
         }
       } catch (e) {
-        console.warn("Posture analysis network error:", e);
+        backendFailureStreak = Math.min(5, backendFailureStreak + 1);
+        const backoffMs = Math.min(8000, 400 * Math.pow(2, backendFailureStreak - 1));
+        backendCooldownUntil = Date.now() + backoffMs;
+        console.warn("Posture analysis network error (backing off " + backoffMs + "ms):", e);
         if (window.Kiki) Kiki.onAssessmentError();
+      } finally {
+        isBackendEvalInFlight = false;
       }
     }
 
@@ -4726,7 +4573,7 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
       if (practicePaused) {
         clearInterval(holdTimerInterval);
         holdTimerInterval = null;
-        if (window.VoiceManager) window.VoiceManager.stop(false);
+        if (window.KikiSession) window.KikiSession.stopAllAudio();
         const statusEl = document.getElementById("hud-hold-status");
         if (statusEl) {
           statusEl.innerText = "Paused by you — press Resume to continue";
@@ -4735,12 +4582,6 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
       } else {
         const step = currentSessionPlan.roadmap[currentStepIndex];
         if (step) startIntelligentHoldTicker(step.hold_seconds);
-        window.VoiceManager.speakRequest({
-          text: "Resuming your practice.",
-          priority: "normal",
-          eventKey: "practice_resumed",
-          expiresAfterSeconds: 4
-        });
       }
       updatePauseBtn();
     }
@@ -4862,76 +4703,11 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
     }
 
     // ==========================================
-    // 11. SPEECH RECOGNITION (TALK TO COACH)
+    // 11. GEMINI LIVE VOICE CONVERSATION HOOK
     // ==========================================
-    function setupSpeechRecognition() {
-      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRecognition) return;
-
-      recognition = new SpeechRecognition();
-      recognition.continuous = false;
-      recognition.interimResults = false;
-      recognition.lang = 'en-US';
-
-      recognition.onstart = () => {
-        isListening = true;
-        if (window.Kiki) Kiki.onListening(true);
-      };
-
-      recognition.onresult = async (event) => {
-        const transcript = event.results[0][0].transcript;
-        const fb = document.getElementById("hud-feedback");
-        if (!currentUser) {
-          if (fb) fb.innerText = `You said: "${transcript}". Sign in to get spoken AI coach replies.`;
-          KI.toast("Sign in to chat with the AI coach.", "error");
-          return;
-        }
-        if (fb) fb.innerText = `You said: "${transcript}". Consulting your AI coach…`;
-        try {
-          const data = await KI.api("/api/coach/message", {
-            method: "POST",
-            body: {
-              user_id: currentUser.id,
-              message: transcript,
-              context: {
-                pose: (currentSessionPlan && currentSessionPlan.roadmap && currentSessionPlan.roadmap[currentStepIndex] && currentSessionPlan.roadmap[currentStepIndex].name) || "",
-                score: currentPoseScore
-              }
-            }
-          });
-          const reply = data && data.coach && data.coach.response;
-          if (reply) {
-            if (fb) fb.innerText = reply;
-            window.VoiceManager.speakRequest({
-              text: reply,
-              priority: 'high',
-              eventKey: 'coach_response',
-              expiresAfterSeconds: 8
-            });
-          } else {
-            if (fb) fb.innerText = "The AI coach had no reply. Please try again.";
-          }
-        } catch (e) {
-          if (fb) fb.innerText = e.message || "The AI coach could not be reached.";
-        }
-      };
-
-      recognition.onerror = () => { isListening = false; if (window.Kiki) Kiki.onListening(false); };
-      recognition.onend = () => { isListening = false; if (window.Kiki) Kiki.onListening(false); };
-    }
-
     function toggleSpeechRecognition() {
-      if (!recognition) {
-        KI.toast("Speech recognition is not supported in this browser. Type to your coach instead.", "error");
-        return;
-      }
-      if (isListening) {
-        recognition.stop();
-      } else {
-        if (window.VoiceManager) {
-          window.VoiceManager.interruptForListening();
-        }
-        recognition.start();
+      if (window.KikiSession && typeof window.KikiSession.toggleMic === "function") {
+        window.KikiSession.toggleMic();
       }
     }
 
@@ -5120,8 +4896,9 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
     // instructions/rules and live assessment numbers — nothing is invented.
     // ==========================================
     window.Kiki = (function () {
-      const PRI = { idle: 0, confused: 2, listening: 2, thinking: 2, speaking: 2, adjust_pose: 3, correct_pose: 3, incorrect_pose: 4, celebrating: 4, error: 5 };
+      const PRI = { idle: 0, confused: 2, thinking: 3, adjust_pose: 3, correct_pose: 3, listening: 4, speaking: 4, incorrect_pose: 4, celebrating: 4, error: 5 };
       const DWELL_MS = 1400;
+      const CONV_STATES = { idle: 1, thinking: 1, listening: 1, speaking: 1 };
 
       const K = {
         _pro: false,
@@ -5136,28 +4913,34 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
         _speakOn: true,
         _historyLoaded: false,
         _speakTimer: null,
+        _pupilTimer: null,
+        _lipLevel: 0,
 
         faceSVG(size) {
           return `<svg class="kiki-face" data-state="${this._state}" width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true">
             <g class="kiki-idle-bob">
               <circle class="kiki-listening-ring" cx="32" cy="30" r="26" fill="none" stroke="#2d7a6e" stroke-width="2.5"/>
+              <g class="kiki-antenna-group">
+                <rect x="22" y="6" width="4" height="8" rx="2" fill="#c7cedb"/>
+                <circle cx="24" cy="5" r="3.4" fill="#F277B5"/>
+                <circle cx="24" cy="5" r="1.4" fill="#FFADD4"/>
+              </g>
               <ellipse cx="32" cy="32" rx="24" ry="26" fill="#ffffff"/>
               <ellipse cx="32" cy="32" rx="24" ry="26" fill="url(#kikiShade)" opacity="0.25"/>
               <defs><radialGradient id="kikiShade" cx="35%" cy="28%" r="80%">
                 <stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#b9c2cf"/>
               </radialGradient></defs>
-              <rect x="22" y="6" width="4" height="8" rx="2" fill="#c7cedb"/>
-              <circle cx="24" cy="5" r="3.4" fill="#F277B5"/>
-              <circle cx="24" cy="5" r="1.4" fill="#FFADD4"/>
               <circle cx="18" cy="36" r="4.4" fill="#F277B5" opacity="0.55"/>
               <circle cx="46" cy="36" r="4.4" fill="#F277B5" opacity="0.55"/>
               <g class="kiki-blink"><g class="kiki-eyes-open">
-                <ellipse cx="24" cy="28" rx="3.2" ry="4.4" fill="#0e3f39"/>
-                <ellipse cx="40" cy="28" rx="3.2" ry="4.4" fill="#0e3f39"/>
                 <circle cx="24" cy="28" r="6.4" fill="#2d7a6e" opacity="0.35"/>
                 <circle cx="40" cy="28" r="6.4" fill="#2d7a6e" opacity="0.35"/>
-                <circle cx="25" cy="26.4" r="1.3" fill="#bff0e6"/>
-                <circle cx="41" cy="26.4" r="1.3" fill="#bff0e6"/>
+                <g class="kiki-pupils">
+                  <ellipse cx="24" cy="28" rx="3.2" ry="4.4" fill="#0e3f39"/>
+                  <ellipse cx="40" cy="28" rx="3.2" ry="4.4" fill="#0e3f39"/>
+                  <circle cx="25" cy="26.4" r="1.3" fill="#bff0e6"/>
+                  <circle cx="41" cy="26.4" r="1.3" fill="#bff0e6"/>
+                </g>
               </g></g>
               <g class="kiki-eyes-think" fill="#0e3f39">
                 <circle cx="26" cy="28" r="2.6"/><circle cx="42" cy="28" r="2.6"/>
@@ -5178,6 +4961,7 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
                 <path d="M26 40 Q32 45 38 40"/>
               </g>
               <ellipse class="kiki-mouth-open" cx="32" cy="42" rx="4.4" ry="5.4" fill="#0e3f39"/>
+              <ellipse class="kiki-mouth-voice" cx="32" cy="42" rx="4.8" ry="2.2" fill="#0e3f39"/>
               <line class="kiki-mouth-flat" x1="27" y1="42" x2="37" y2="42" stroke="#0e3f39" stroke-width="2.4" stroke-linecap="round"/>
               <g class="kiki-mouth-frown" stroke="#0e3f39" stroke-width="2.4" fill="none" stroke-linecap="round">
                 <path d="M27 44 Q32 40 37 44"/>
@@ -5197,15 +4981,85 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
         render() {
           const lf = document.getElementById("kiki-launcher-face");
           const pf = document.getElementById("kiki-panel-face");
+          const sf = document.getElementById("kiki-stage-face");
           if (lf) lf.innerHTML = this.faceSVG(44);
           if (pf) pf.innerHTML = this.faceSVG(38);
+          if (sf) sf.innerHTML = this.faceSVG(76);
+          const badge = document.getElementById("kiki-emotion-badge");
+          if (badge) {
+            const labels = {
+              idle: "Ready", listening: "Listening", thinking: "Thinking",
+              speaking: "Speaking", correct_pose: "Great Form", adjust_pose: "Gentle Adjust",
+              incorrect_pose: "Realign Pose", celebrating: "Hold Complete", confused: "Clarifying", error: "Adjust Camera"
+            };
+            badge.textContent = labels[this._state] || "Ready";
+            badge.dataset.state = this._state;
+          }
+        },
+
+        setMouthLevel(level) {
+          const v = Math.max(0, Math.min(1, Number(level) || 0));
+          this._lipLevel = v;
+          const active = v > 0.04;
+          const rx = (4.2 + (1 - v) * 0.9).toFixed(2);
+          const ry = (1.5 + v * 4.8).toFixed(2);
+          document.querySelectorAll(".kiki-face").forEach(svg => {
+            svg.classList.toggle("kiki-lip-active", active);
+            const m = svg.querySelector(".kiki-mouth-voice");
+            if (m) { m.setAttribute("rx", rx); m.setAttribute("ry", ry); }
+          });
+        },
+
+        setPupilLook(dx, dy) {
+          const px = Math.max(-1.8, Math.min(1.8, Number(dx) || 0)).toFixed(2) + "px";
+          const py = Math.max(-1.4, Math.min(1.4, Number(dy) || 0)).toFixed(2) + "px";
+          document.querySelectorAll(".kiki-face").forEach(svg => {
+            svg.style.setProperty("--kiki-px", px);
+            svg.style.setProperty("--kiki-py", py);
+          });
+        },
+
+        getLivePostureContext() {
+          const ctx = this.poseContext();
+          const ev = (typeof lastEvalData !== "undefined" && lastEvalData) ? lastEvalData : (this._lastEval || null);
+          const step = (typeof currentSessionPlan !== "undefined" && currentSessionPlan && Array.isArray(currentSessionPlan.roadmap))
+            ? (currentSessionPlan.roadmap[typeof currentStepIndex !== "undefined" ? currentStepIndex : 0] || null)
+            : null;
+          const totalSteps = (typeof currentSessionPlan !== "undefined" && currentSessionPlan && Array.isArray(currentSessionPlan.roadmap))
+            ? currentSessionPlan.roadmap.length : 0;
+          return {
+            current_page: document.body.dataset.view || "home",
+            camera_active: !!(window.CameraManager && CameraManager.isCameraActive && CameraManager.isCameraActive()),
+            expected_pose_name: (ctx && ctx.pose && ctx.pose.name) || (step && step.name) || "",
+            detected_pose: (ev && ev.detected_pose) || "",
+            pose_status: (ev && ev.pose_status) || (ev ? "WAITING" : ""),
+            is_body_visible: !!(ev && ev.is_body_visible),
+            overall_score: ev && ev.overall_score != null ? Math.round(ev.overall_score) : null,
+            tracking_confidence: ev && ev.tracking_confidence != null ? ev.tracking_confidence : null,
+            movement_stability: ev && ev.movement_stability != null ? ev.movement_stability : null,
+            balance_score: ev && ev.balance_score != null ? ev.balance_score : null,
+            symmetry_score: ev && ev.symmetry_score != null ? ev.symmetry_score : null,
+            hold_elapsed: typeof validHoldCount !== "undefined" ? validHoldCount : 0,
+            hold_target: (step && step.hold_seconds) ? step.hold_seconds : 0,
+            step_index: (typeof currentStepIndex !== "undefined" ? currentStepIndex : 0) + 1,
+            step_total: totalSteps,
+            is_hold_valid: !!(ev && ev.is_hold_valid),
+            incorrect_joints: (ev && Array.isArray(ev.incorrect_joints)) ? ev.incorrect_joints.slice(0, 4) : [],
+            primary_feedback: (ev && ev.primary_feedback) || "",
+            recent_corrections: (window.KikiSession && Array.isArray(window.KikiSession.recentCorrections)) ? window.KikiSession.recentCorrections.slice(0, 3) : [],
+            joint_results: (ev && Array.isArray(ev.joint_results)) ? ev.joint_results.slice(0, 5) : []
+          };
         },
 
         setState(s) {
           if (!PRI.hasOwnProperty(s)) s = "idle";
           const now = Date.now();
-          if (s === this._state) { this._stateAt = now; this.render(); return true; }
-          if (now - this._stateAt < DWELL_MS && (PRI[s] || 0) < (PRI[this._state] || 0)) return false;
+          if (s === this._state) {
+            this._stateAt = now;
+            if (!document.querySelector(".kiki-face")) this.render();
+            return true;
+          }
+          if (!CONV_STATES[s] && now - this._stateAt < DWELL_MS && (PRI[s] || 0) < (PRI[this._state] || 0)) return false;
           this._state = s;
           this._stateAt = now;
           this.render();
@@ -5333,7 +5187,9 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
         },
 
         onViewChange(view) {
-          if (view === "practice" && this._panelOpen) this.togglePanel(false);
+          if (window.KikiSession && typeof window.KikiSession.setCurrentPage === "function") {
+            window.KikiSession.setCurrentPage(view);
+          }
         },
 
         // ---- availability: Kiki is free for every signed-in or guest user.
@@ -5377,7 +5233,10 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
           box.innerHTML = chips.map(c =>
             `<button type="button" data-q="${this.esc(c)}">${this.esc(c)}</button>`
           ).join("");
-          box.querySelectorAll("button").forEach(b => b.addEventListener("click", () => this.ask(b.dataset.q)));
+          box.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+            if (typeof window.sendProductionKikiChip === 'function') window.sendProductionKikiChip(b.dataset.q);
+            else this.ask(b.dataset.q);
+          }));
           const input = document.getElementById("kiki-input");
           const send = document.getElementById("kiki-send");
           if (input) { input.disabled = false; input.placeholder = "Ask Kiki about this pose…"; }
@@ -5493,36 +5352,18 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
         },
 
         // ---- read-aloud (female coach voice) + conversation history ----
-        // Speech goes through the shared VoiceManager queue with the
-        // preferred female voice, so Kiki never talks over coaching cues.
-        // Text chat always works, even when speech is unavailable.
+        // Spoken output goes exclusively through Gemini KikiSession.
         speak(text) {
           if (!this._speakOn) return;
-          if (!('speechSynthesis' in window)) {
-            KI.toast("Speech is not supported in this browser — chat still works.", "error");
-            return;
-          }
-          if (!window.VoiceManager || window.VoiceManager.isMuted) return;
-          const clean = String(text || "").replace(/<[^>]*>/g, "").trim().slice(0, 400);
-          if (!clean) return;
-          const ok = window.VoiceManager.speakRequest({
-            text: clean,
-            priority: "normal",
-            eventKey: "kiki_speech",
-            expiresAfterSeconds: 20
-          });
-          if (ok) {
-            this.setState("speaking");
-            clearTimeout(this._speakTimer);
-            this._speakTimer = setTimeout(() => {
-              if (this._state === "speaking") this.setState("idle");
-            }, Math.min(15000, 1500 + (clean.length / 14) * 1000));
+          if (window.KikiSession && typeof window.KikiSession.speakTextViaGemini === "function") {
+            window.KikiSession.speakTextViaGemini(text, this._state);
           }
         },
 
         stopSpeak() {
-          if (window.VoiceManager) window.VoiceManager.stop(false);
+          if (window.KikiSession) window.KikiSession.stopAllAudio();
           clearTimeout(this._speakTimer);
+          this.setMouthLevel(0);
           if (this._state === "speaking") this.setState("idle");
         },
 
@@ -5530,8 +5371,11 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
           const btn = document.getElementById("kiki-speak-toggle");
           if (btn) {
             btn.innerHTML = window.kiIcon ? kiIcon(this._speakOn ? "volume2" : "volumeX", 15) : (this._speakOn ? "ON" : "OFF");
-            btn.title = this._speakOn ? "Read replies aloud: ON (female voice)" : "Read replies aloud: OFF";
+            btn.title = this._speakOn ? "Gemini voice replies: ON" : "Gemini voice replies: OFF (Text mode)";
             btn.classList.toggle("kiki-off", !this._speakOn);
+          }
+          if (window.KikiSession && typeof window.KikiSession.setMuted === "function") {
+            window.KikiSession.setMuted(!this._speakOn);
           }
         },
 
@@ -5556,7 +5400,12 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
           this.updateSpeakBtn();
           if (!document.body.dataset.view) document.body.dataset.view = "home";
           const launcher = document.getElementById("kiki-launcher");
-          if (launcher) launcher.addEventListener("click", () => this.togglePanel());
+          if (launcher) launcher.addEventListener("click", () => {
+            this.togglePanel();
+            if (this._panelOpen && window.KikiSession && typeof window.KikiSession.unlockVoiceAndGreet === "function") {
+              window.KikiSession.unlockVoiceAndGreet();
+            }
+          });
           const close = document.getElementById("kiki-panel-close");
           if (close) close.addEventListener("click", () => this.togglePanel(false));
           const speakT = document.getElementById("kiki-speak-toggle");
@@ -5576,6 +5425,18 @@ footer.ki-footer { border-top: 1px solid var(--border-subtle); padding: 34px 24p
             this.ask(v);
           });
           this.refresh();
+          if (!this._pupilTimer && !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) {
+            const lookPts = [[0, 0], [1.1, -0.4], [-1.0, -0.3], [0.5, 0.5], [0, 0]];
+            let li = 0;
+            this._pupilTimer = setInterval(() => {
+              if (this._state === "listening" || this._state === "speaking") {
+                this.setPupilLook(0, -0.2);
+                return;
+              }
+              li = (li + 1) % lookPts.length;
+              this.setPupilLook(lookPts[li][0], lookPts[li][1]);
+            }, 2600);
+          }
         }
       };
 

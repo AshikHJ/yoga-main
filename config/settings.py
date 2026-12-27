@@ -46,7 +46,10 @@ GOOGLE_REDIRECT_URI = os.environ.get("GOOGLE_REDIRECT_URI", "http://localhost:80
 # Google Gemini & OpenAI AI Companion Configuration
 # ==========================================
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", os.environ.get("GOOGLE_API_KEY", "")).strip()
-GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.0-flash").strip()
+GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
+GEMINI_LIVE_MODEL = os.environ.get("GEMINI_LIVE_MODEL", "gemini-2.5-flash-native-audio-preview-12-2025").strip()
+GEMINI_TTS_MODEL = os.environ.get("GEMINI_TTS_MODEL", "gemini-2.5-flash-preview-tts").strip()
+GEMINI_VOICE_NAME = os.environ.get("GEMINI_VOICE_NAME", "Aoede").strip()
 OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", "").strip()
 OPENAI_MODEL = os.environ.get("OPENAI_MODEL", "gpt-4o-mini").strip()
 AI_PROVIDER = os.environ.get("AI_PROVIDER", "auto").strip().lower()
@@ -251,11 +254,10 @@ STATUS_DOTS = {
 }
 
 # ==========================================
-# Feedback & Voice Settings
+# Coaching Event Cooldown Settings
 # ==========================================
 VOICE_FEEDBACK_ENABLED = True
-VOICE_COOLDOWN_SECONDS = 4.0  # Delay between repeated voice announcements
-VOICE_SPEECH_RATE = 155  # Words per minute for pyttsx3
+VOICE_COOLDOWN_SECONDS = 4.0  # Minimum delay between repeated semantic coaching events
 
 # ==========================================
 # User Goals & Difficulty Enums

@@ -77,7 +77,126 @@ MIGRATIONS: List[Dict[str, Any]] = [
             ("terms_accepted_at", "TIMESTAMP"),
         ],
     },
+    {
+        "version": "007_sync_postgres_sequences_and_permissions",
+        "description": "Synchronize PostgreSQL serial sequences with MAX(id) and lock down anon/authenticated table grants",
+        "sync_sequences_and_grants": True,
+    },
+    {
+        "version": "008_ensure_schema_columns_parity",
+        "description": "Ensure teacher certification/contact and user presence columns exist across pre-existing databases",
+        "ensure_columns_parity": True,
+    },
 ]
+
+
+def sync_table_sequence(conn, table: str, column: str = "id") -> None:
+    """Synchronizes a single PostgreSQL SERIAL sequence in one round-trip."""
+    if not table.replace("_", "").isalnum() or not column.replace("_", "").isalnum():
+        raise ValueError(f"Invalid identifier: {table}.{column}")
+    conn.execute(
+        f"""
+        SELECT setval(
+            pg_get_serial_sequence('{table}', '{column}'),
+            COALESCE((SELECT MAX({column}) FROM {table}), 1),
+            (SELECT MAX({column}) IS NOT NULL FROM {table})
+        );
+        """
+    )
+
+
+def sync_postgres_sequences(conn) -> List[str]:
+    """
+    Synchronizes every PostgreSQL SERIAL/IDENTITY sequence in schema 'public' with MAX(col)
+    in a single server-side DO block (zero per-table network round-trips).
+    """
+    if hasattr(conn, "_conn") or type(conn).__name__ == "PostgresConnectionWrapper":
+        conn.execute(
+            """
+            DO $$
+            DECLARE
+                rec RECORD;
+                seq_name TEXT;
+                max_val BIGINT;
+            BEGIN
+                FOR rec IN
+                    SELECT table_name, column_name
+                    FROM information_schema.columns
+                    WHERE table_schema = 'public'
+                      AND column_default LIKE 'nextval(' || chr(37)
+                    ORDER BY table_name, ordinal_position
+                LOOP
+                    seq_name := pg_get_serial_sequence(quote_ident(rec.table_name), rec.column_name);
+                    IF seq_name IS NOT NULL THEN
+                        EXECUTE format('SELECT MAX(%I) FROM %I', rec.column_name, rec.table_name) INTO max_val;
+                        IF max_val IS NULL THEN
+                            PERFORM setval(seq_name, 1, false);
+                        ELSE
+                            PERFORM setval(seq_name, max_val, true);
+                        END IF;
+                    END IF;
+                END LOOP;
+            END $$;
+            """
+        )
+        return ["public.*"]
+
+    synced: List[str] = []
+    serial_cols = conn.execute(
+        """
+        SELECT table_name, column_name
+        FROM information_schema.columns
+        WHERE table_schema = 'public'
+          AND column_default LIKE ?
+        ORDER BY table_name ASC, ordinal_position ASC;
+        """,
+        ("nextval(%",),
+    ).fetchall()
+
+    for row in serial_cols:
+        tbl = row["table_name"] if isinstance(row, dict) else row[0]
+        col = row["column_name"] if isinstance(row, dict) else row[1]
+        if not tbl.replace("_", "").isalnum() or not col.replace("_", "").isalnum():
+            continue
+        seq_row = conn.execute(
+            "SELECT pg_get_serial_sequence(?, ?) AS seq_name;", (tbl, col)
+        ).fetchone()
+        seq_name = (seq_row["seq_name"] if isinstance(seq_row, dict) else seq_row[0]) if seq_row else None
+        if not seq_name:
+            continue
+        max_row = conn.execute(f"SELECT MAX({col}) AS max_id FROM {tbl};").fetchone()
+        max_id = (max_row["max_id"] if isinstance(max_row, dict) else max_row[0]) if max_row else None
+        if max_id is None:
+            conn.execute("SELECT setval(?, 1, false);", (seq_name,))
+        else:
+            conn.execute("SELECT setval(?, ?, true);", (seq_name, int(max_id)))
+        synced.append(f"{tbl}.{col}->{max_id or 0}")
+    return synced
+
+
+def revoke_public_api_role_grants(conn) -> None:
+    """
+    Defense-in-depth on Supabase: revokes unneeded direct table/sequence privileges from
+    anon and authenticated roles in schema 'public' without altering RLS or postgres owner access.
+    """
+    conn.execute(
+        """
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN
+                REVOKE ALL ON ALL TABLES IN SCHEMA public FROM anon;
+                REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM anon;
+            END IF;
+            IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
+                REVOKE ALL ON ALL TABLES IN SCHEMA public FROM authenticated;
+                REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM authenticated;
+            END IF;
+        EXCEPTION
+            WHEN insufficient_privilege THEN
+                NULL;
+        END $$;
+        """
+    )
 
 
 def _get_existing_columns(conn, backend: str, table: str) -> List[str]:
@@ -112,6 +231,17 @@ def run_migrations(adapter, sqlite_schema_path: Path, postgres_schema_path: Path
     """
     applied_now: List[str] = []
     backend = adapter.backend
+    expected_versions = [m["version"] for m in MIGRATIONS]
+
+    # 0. Fast path for steady-state restarts: if all known migrations are recorded, return immediately.
+    with adapter.connection() as conn:
+        if _table_exists(conn, backend, "schema_migrations"):
+            applied_rows = conn.execute("SELECT version FROM schema_migrations;").fetchall()
+            applied_set = {
+                (r["version"] if isinstance(r, dict) else r[0]) for r in applied_rows
+            }
+            if all(v in applied_set for v in expected_versions):
+                return []
 
     # 1. Pre-migrate existing tables before executing full CREATE TABLE/INDEX scripts
     #    so indexes on newly added columns succeed cleanly on existing DBs.
@@ -131,8 +261,16 @@ def run_migrations(adapter, sqlite_schema_path: Path, postgres_schema_path: Path
         with adapter.connection() as conn:
             conn.executescript(sql_script)
 
-    # 3. Record and run post-schema data migrations
+    # 3. Ensure column parity even for tables freshly created in step 2, and record post-schema migrations
     with adapter.connection() as conn:
+        for mig in MIGRATIONS:
+            table = mig.get("table")
+            if table and _table_exists(conn, backend, table):
+                existing_cols = _get_existing_columns(conn, backend, table)
+                for col_name, col_def in mig.get("columns", []):
+                    if col_name not in existing_cols:
+                        conn.execute(f"ALTER TABLE {table} ADD COLUMN {col_name} {col_def};")
+
         for mig in MIGRATIONS:
             ver = mig["version"]
             already = conn.execute(
@@ -142,6 +280,9 @@ def run_migrations(adapter, sqlite_schema_path: Path, postgres_schema_path: Path
                 continue
             if "sql" in mig:
                 conn.execute(mig["sql"])
+            if mig.get("sync_sequences_and_grants") and backend == "postgresql":
+                sync_postgres_sequences(conn)
+                revoke_public_api_role_grants(conn)
             conn.execute(
                 "INSERT INTO schema_migrations (version, description) VALUES (?, ?);",
                 (ver, mig["description"]),

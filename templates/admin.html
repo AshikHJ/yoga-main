@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
   <script src="/static/js/icons.js"></script>
 
   <style>
@@ -689,51 +689,32 @@
         <span class="nav-icon"><svg class="ki-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><line x1="4" x2="4" y1="21" y2="14"/><line x1="4" x2="4" y1="10" y2="3"/><line x1="12" x2="12" y1="21" y2="12"/><line x1="12" x2="12" y1="8" y2="3"/><line x1="20" x2="20" y1="21" y2="16"/><line x1="20" x2="20" y1="12" y2="3"/><line x1="2" x2="6" y1="14" y2="14"/><line x1="10" x2="14" y1="8" y2="8"/><line x1="18" x2="22" y1="16" y2="16"/></svg></span>
         <span class="nav-text">AI Pose Rules</span>
       </a>
-      <a class="nav-item" onclick="switchAdminTab('live_sessions')">
-        <span class="nav-icon"><svg class="ki-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg></span>
-        <span class="nav-text">Live Sessions</span>
-        <span class="badge badge-green" style="margin-left: auto; font-size: 9px;">● LIVE</span>
+      <a class="nav-item" onclick="switchAdminTab('subscriptions')">
+        <span class="nav-icon"><svg class="ki-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg></span>
+        <span class="nav-text">Subscriptions</span>
       </a>
       <a class="nav-item" onclick="switchAdminTab('analytics')">
         <span class="nav-icon"><svg class="ki-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg></span>
-        <span class="nav-text">Analytics</span>
-      </a>
-
-      <div class="nav-section-title">AI &amp; Algorithms</div>
-      <a class="nav-item" onclick="switchAdminTab('ai_models')">
-        <span class="nav-icon"><svg class="ki-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 2a4 4 0 0 0-4 4v1H6a3 3 0 0 0-3 3v1a2 2 0 0 0 2 2h1v4a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3v-4h1a2 2 0 0 0 2-2v-1a3 3 0 0 0-3-3h-2V6a4 4 0 0 0-4-4z"/></svg></span>
-        <span class="nav-text">AI Models</span>
-      </a>
-      <a class="nav-item" onclick="switchAdminTab('recommendations')">
-        <span class="nav-icon"><svg class="ki-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="m12 3 1.9 5.8H20l-4.9 3.6 1.9 5.8-5-3.6-5 3.6 1.9-5.8L4 8.8h6.1z"/></svg></span>
-        <span class="nav-text">Recommendations</span>
-      </a>
-      <a class="nav-item" onclick="switchAdminTab('challenges')">
-        <span class="nav-icon"><svg class="ki-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></span>
-        <span class="nav-text">Challenges &amp; XP</span>
+        <span class="nav-text">Analytics &amp; API</span>
       </a>
 
       <div class="nav-section-title">Administration</div>
-      <a class="nav-item" onclick="switchAdminTab('content')">
-        <span class="nav-icon"><svg class="ki-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg></span>
-        <span class="nav-text">Content &amp; Guides</span>
-      </a>
       <a class="nav-item" onclick="switchAdminTab('notifications')">
         <span class="nav-icon"><svg class="ki-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
-        <span class="nav-text">Notifications</span>
-        <span class="nav-badge" style="background: rgba(245,158,11,0.2); color: var(--accent-amber);">3</span>
+        <span class="nav-text">Security Alerts</span>
+        <span class="nav-badge" id="admin-nav-alert-badge" style="background: rgba(245,158,11,0.2); color: var(--accent-amber);">0</span>
       </a>
       <a class="nav-item" onclick="switchAdminTab('system_health')">
         <span class="nav-icon"><svg class="ki-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg></span>
         <span class="nav-text">System Health</span>
       </a>
-      <a class="nav-item" onclick="switchAdminTab('privacy')">
-        <span class="nav-icon"><svg class="ki-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
-        <span class="nav-text">Privacy &amp; Data</span>
-      </a>
       <a class="nav-item" onclick="switchAdminTab('audit_logs')">
         <span class="nav-icon"><svg class="ki-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M8 21h12a2 2 0 0 0 2-2v-2H10v2a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v3h4"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/></svg></span>
         <span class="nav-text">Audit Logs</span>
+      </a>
+      <a class="nav-item" onclick="switchAdminTab('security')">
+        <span class="nav-icon"><svg class="ki-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+        <span class="nav-text">Security &amp; Sessions</span>
       </a>
       <a class="nav-item" onclick="switchAdminTab('admin_roles')">
         <span class="nav-icon"><svg class="ki-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/></svg></span>
@@ -747,11 +728,11 @@
 
     <div class="sidebar-footer">
       <div class="admin-user-pill">
-        <div class="admin-avatar">A</div>
+        <div class="admin-avatar" id="admin-sidebar-avatar">--</div>
         <div class="sidebar-footer-text">
-          <div style="font-size: 12.5px; font-weight: 700; color: #FFF;">Abhilash</div>
+          <div id="admin-sidebar-name" style="font-size: 12.5px; font-weight: 700; color: #FFF;">Administrator</div>
           <div style="font-size: 10.5px; color: var(--primary-light); display: flex; align-items: center; gap: 4px;">
-            <span style="font-size: 8px;">●</span> Super Admin
+            <span style="font-size: 8px;">●</span> <span id="admin-sidebar-role">Verified Admin</span>
           </div>
         </div>
       </div>
@@ -768,17 +749,17 @@
         <button class="topbar-btn" onclick="toggleSidebar()" title="Toggle Sidebar"><svg class="ki-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg></button>
         <div class="system-status-indicator">
           <span class="status-dot"></span>
-          <span>All Systems Operational (Local AI Engine)</span>
+          <span id="admin-topbar-db-status">Checking backend telemetry...</span>
         </div>
       </div>
 
       <div style="display: flex; align-items: center; gap: 12px;">
-        <a href="/" class="btn btn-secondary" style="font-size: 11.5px; padding: 6px 12px;" target="_blank">Open Yoga App ↗</a>
-        <button class="topbar-btn" onclick="switchAdminTab('notifications')" title="System Notifications"><svg class="ki-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></button>
+        <a href="/" class="btn btn-secondary" style="font-size: 11.5px; padding: 6px 12px;">Open Yoga App</a>
+        <button class="topbar-btn" onclick="switchAdminTab('notifications')" title="Security Alerts"><svg class="ki-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></button>
         <div style="display: flex; align-items: center; gap: 8px; background: rgba(15,23,42,0.85); border: 1px solid var(--border-subtle); padding: 4px 12px; border-radius: 20px;">
-          <div class="admin-avatar" style="width: 24px; height: 24px; font-size: 11px;">A</div>
-          <span style="font-size: 12px; font-weight: 700; color: #FFF;">Abhilash</span>
-          <span class="badge badge-green" style="font-size: 9.5px; padding: 1px 6px;">Super Admin</span>
+          <div class="admin-avatar" id="admin-topbar-avatar" style="width: 24px; height: 24px; font-size: 11px;">--</div>
+          <span id="admin-topbar-name" style="font-size: 12px; font-weight: 700; color: #FFF;">Administrator</span>
+          <span class="badge badge-green" id="admin-topbar-role" style="font-size: 9.5px; padding: 1px 6px;">Admin</span>
         </div>
       </div>
     </header>
@@ -856,43 +837,40 @@
             </div>
           </div>
 
-          <!-- AI Performance Panel -->
+          <!-- Live Platform Telemetry Summary (No Fake Accuracy) -->
           <div class="card">
             <div class="card-header">
-              <div class="card-title">AI Vision Performance</div>
-              <span class="badge badge-green">v2.4.1 Active</span>
+              <div class="card-title">Live Platform Status</div>
+              <span class="badge badge-green" id="dash-db-backend-badge">--</span>
             </div>
-            <div style="display: flex; flex-direction: column; gap: 12px;">
-              <div style="display: flex; justify-content: space-between; align-items: center;">
-                <span style="font-size: 12px; color: var(--text-muted);">Pose Detection Accuracy</span>
-                <span style="font-weight: 800; color: #FFF; font-size: 14px;">97.4%</span>
+            <div style="display: flex; flex-direction: column; gap: 10px; font-size: 12.5px;">
+              <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border-subtle);">
+                <span style="color:var(--text-muted);">Account Split</span>
+                <strong id="kpi-role-split">--</strong>
               </div>
-              <div style="height: 6px; background: var(--bg-input); border-radius: 3px; overflow: hidden;">
-                <div style="width: 97.4%; height: 100%; background: var(--primary);"></div>
+              <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border-subtle);">
+                <span style="color:var(--text-muted);">Pose &amp; Rule Catalog</span>
+                <strong id="kpi-catalog-split">--</strong>
               </div>
-
-              <div style="display: flex; justify-content: space-between; align-items: center;">
-                <span style="font-size: 12px; color: var(--text-muted);">Average Inference Time</span>
-                <span style="font-weight: 800; color: var(--accent-cyan); font-size: 14px;">38 ms</span>
+              <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border-subtle);">
+                <span style="color:var(--text-muted);">Active Auth Sessions</span>
+                <strong id="kpi-auth-sessions">--</strong>
               </div>
-              <div style="height: 6px; background: var(--bg-input); border-radius: 3px; overflow: hidden;">
-                <div style="width: 25%; height: 100%; background: var(--accent-cyan);"></div>
+              <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border-subtle);">
+                <span style="color:var(--text-muted);">Pro Subscriptions &amp; Revenue</span>
+                <strong id="kpi-subs-rev">--</strong>
               </div>
-
-              <div style="display: flex; justify-content: space-between; align-items: center;">
-                <span style="font-size: 12px; color: var(--text-muted);">Real-Time Correction Accuracy</span>
-                <span style="font-weight: 800; color: var(--accent-purple); font-size: 14px;">94.6%</span>
+              <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border-subtle);">
+                <span style="color:var(--text-muted);">KIKI Threads &amp; API Calls</span>
+                <strong id="kpi-ai-api">--</strong>
               </div>
-              <div style="height: 6px; background: var(--bg-input); border-radius: 3px; overflow: hidden;">
-                <div style="width: 94.6%; height: 100%; background: var(--accent-purple);"></div>
+              <div style="display:flex;justify-content:space-between;padding:6px 0;">
+                <span style="color:var(--text-muted);">AI Companion Provider</span>
+                <strong id="kpi-ai-provider">--</strong>
               </div>
-
-              <div style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.2); border-radius: 8px; padding: 10px; display: flex; justify-content: space-between; align-items: center; margin-top: 6px;">
-                <div>
-                  <div style="font-size: 11.5px; font-weight: 700; color: #FFF;">Model Status: Healthy</div>
-                  <div style="font-size: 10px; color: var(--text-muted);">Local MediaPipe + 3D Tensor</div>
-                </div>
-                <button class="btn btn-secondary" style="font-size: 11px; padding: 4px 8px;" onclick="switchAdminTab('ai_models')">Model Center →</button>
+              <div style="display:flex;gap:8px;margin-top:6px;">
+                <button class="btn btn-secondary" style="font-size: 11px; padding: 5px 10px;" onclick="switchAdminTab('system_health')">System Health</button>
+                <button class="btn btn-secondary" style="font-size: 11px; padding: 5px 10px;" onclick="switchAdminTab('subscriptions')">Subscriptions</button>
               </div>
             </div>
           </div>
@@ -915,41 +893,10 @@
           <div class="card">
             <div class="card-header">
               <div class="card-title" style="color: var(--accent-amber);">Poses Requiring Attention</div>
-              <span class="badge badge-amber">Low Accuracy</span>
+              <span class="badge badge-amber">Live Threshold (&lt; 80%)</span>
             </div>
-            <div style="display: flex; flex-direction: column; gap: 10px;">
-              <div style="background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 10px; display: flex; align-items: center; justify-content: space-between;">
-                <div style="display: flex; align-items: center; gap: 10px;">
-                  <img src="/assets/pose_figures/natarajasana.svg" style="width: 28px; height: 28px; background: #070D18; border-radius: 6px; padding: 2px;" />
-                  <div>
-                    <div style="font-weight: 700; font-size: 12.5px; color: #FFF;">Natarajasana (Dancer)</div>
-                    <div style="font-size: 10.5px; color: var(--accent-red);">Avg Score: 76% (Knee & Hip deviation)</div>
-                  </div>
-                </div>
-                <button class="btn btn-secondary" style="font-size: 11px; padding: 4px 8px;" onclick="inspectPoseRules(2)">Inspect Rules</button>
-              </div>
-
-              <div style="background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 10px; display: flex; align-items: center; justify-content: space-between;">
-                <div style="display: flex; align-items: center; gap: 10px;">
-                  <img src="/assets/pose_figures/dhanurasana.svg" style="width: 28px; height: 28px; background: #070D18; border-radius: 6px; padding: 2px;" />
-                  <div>
-                    <div style="font-weight: 700; font-size: 12.5px; color: #FFF;">Dhanurasana (Bow Pose)</div>
-                    <div style="font-size: 10.5px; color: var(--accent-red);">Avg Score: 79% (Spine curvature threshold)</div>
-                  </div>
-                </div>
-                <button class="btn btn-secondary" style="font-size: 11px; padding: 4px 8px;" onclick="inspectPoseRules(6)">Inspect Rules</button>
-              </div>
-
-              <div style="background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 10px; display: flex; align-items: center; justify-content: space-between;">
-                <div style="display: flex; align-items: center; gap: 10px;">
-                  <img src="/assets/pose_figures/trikonasana.svg" style="width: 28px; height: 28px; background: #070D18; border-radius: 6px; padding: 2px;" />
-                  <div>
-                    <div style="font-weight: 700; font-size: 12.5px; color: #FFF;">Trikonasana (Triangle)</div>
-                    <div style="font-size: 10.5px; color: var(--accent-amber);">Avg Score: 82% (Lateral tilt tolerance)</div>
-                  </div>
-                </div>
-                <button class="btn btn-secondary" style="font-size: 11px; padding: 4px 8px;" onclick="inspectPoseRules(3)">Inspect Rules</button>
-              </div>
+            <div style="display: flex; flex-direction: column; gap: 10px;" id="dash-attention-poses-list">
+              <!-- Rendered dynamically from practice_sessions -->
             </div>
           </div>
         </div>
@@ -1079,119 +1026,56 @@
       <section id="tab-ai_rules" class="admin-tab-view">
         <div class="view-header">
           <div>
-            <h1 class="view-title">AI Pose Rule & Visual Angle Editor</h1>
-            <p class="view-subtitle">Configure joint angle boundaries, tolerances, and directional feedback triggers.</p>
+            <h1 class="view-title">AI Pose Rule Configurator</h1>
+            <p class="view-subtitle">Edit real database joint angle targets, tolerances, weights, and corrective feedback cues.</p>
           </div>
           <button class="btn btn-primary" onclick="saveActivePoseRules()">Save Rule Set</button>
         </div>
 
-        <div class="dash-split-2">
-          <!-- Left: Visual Skeleton Editor -->
-          <div class="card">
-            <div class="card-header">
-              <div style="display: flex; gap: 10px; align-items: center;">
-                <label style="font-size: 12px; color: var(--text-muted);">Select Pose:</label>
-                <select id="rule-pose-select" class="input-field" onchange="loadPoseRulesForSelected()">
-                  <option value="1">Vrikshasana (Tree Pose)</option>
-                  <option value="2">Virabhadrasana II (Warrior II)</option>
-                  <option value="3">Trikonasana (Triangle Pose)</option>
-                  <option value="4">Bhujangasana (Cobra Pose)</option>
-                  <option value="5">Setu Bandhasana (Bridge Pose)</option>
-                  <option value="6">Dhanurasana (Bow Pose)</option>
-                </select>
-              </div>
-              <span class="badge badge-green">Interactive Skeleton</span>
+        <div class="card">
+          <div class="card-header">
+            <div style="display: flex; gap: 10px; align-items: center;">
+              <label for="rule-pose-select" style="font-size: 12px; color: var(--text-muted);">Select Pose:</label>
+              <select id="rule-pose-select" class="input-field" onchange="loadAdminPoseRules()"></select>
             </div>
-
-            <div class="skeleton-canvas-box">
-              <canvas id="rule-skeleton-canvas" width="400" height="300"></canvas>
-            </div>
-
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 12px;">
-              <span style="font-size: 11.5px; color: var(--text-muted);">Click on any joint marker on the skeleton to calibrate target angle.</span>
-              <button class="btn btn-secondary" style="font-size: 11px;" onclick="testSamplePoseExecution()">▶ Test Simulation</button>
-            </div>
+            <span class="badge badge-green" id="rule-pose-count-badge">0 rules</span>
           </div>
-
-          <!-- Right: Joint Angle Configurator -->
-          <div class="card">
-            <div class="card-header">
-              <div class="card-title">Joint Angle Parameters</div>
-              <span id="selected-joint-title" class="badge badge-blue">Left Knee</span>
-            </div>
-
-            <div style="display: flex; flex-direction: column; gap: 14px;" id="joint-rule-controls">
-              <div>
-                <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px;">
-                  <span>Target Angle</span>
-                  <span id="val-target-angle" style="font-weight: 800; color: var(--primary);">175°</span>
-                </div>
-                <input type="range" id="slider-target-angle" min="30" max="180" value="175" style="width: 100%; accent-color: var(--primary);" oninput="updateRuleValues()" />
-              </div>
-
-              <div>
-                <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px;">
-                  <span>Tolerance Window (±)</span>
-                  <span id="val-tolerance" style="font-weight: 800; color: var(--accent-cyan);">± 8°</span>
-                </div>
-                <input type="range" id="slider-tolerance" min="2" max="25" value="8" style="width: 100%; accent-color: var(--accent-cyan);" oninput="updateRuleValues()" />
-              </div>
-
-              <div>
-                <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px;">
-                  <span>Minimum Pose Confidence</span>
-                  <span id="val-confidence" style="font-weight: 800; color: var(--accent-purple);">75%</span>
-                </div>
-                <input type="range" id="slider-confidence" min="40" max="95" value="75" style="width: 100%; accent-color: var(--accent-purple);" oninput="updateRuleValues()" />
-              </div>
-
-              <div>
-                <label style="display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 4px;">Real-Time Correction Message</label>
-                <input type="text" id="input-correction-msg" class="input-field" style="width: 100%;" value="Straighten your left knee slightly." />
-              </div>
-
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px;">
-                <span style="font-size: 12px; color: var(--text-muted);">Voice Feedback Enabled</span>
-                <label class="toggle-switch">
-                  <input type="checkbox" id="toggle-rule-voice" checked>
-                  <span class="slider"></span>
-                </label>
-              </div>
-            </div>
+          <div id="admin-pose-rules-editor" style="display:flex;flex-direction:column;gap:10px;margin-top:12px;">
+            <div style="color:var(--text-muted);font-size:12.5px;">Select a pose to edit database rules.</div>
           </div>
         </div>
       </section>
 
       <!-- ==========================================
-           TAB 5: LIVE AI SESSIONS MONITOR
+           TAB 5: SUBSCRIPTIONS & PAYMENTS
            ========================================== -->
-      <section id="tab-live_sessions" class="admin-tab-view">
+      <section id="tab-subscriptions" class="admin-tab-view">
         <div class="view-header">
           <div>
-            <h1 class="view-title">Live AI Practice Sessions Monitor</h1>
-            <p class="view-subtitle">Real-time local computer vision telemetry across active practitioner nodes.</p>
+            <h1 class="view-title">Subscriptions &amp; Payment History</h1>
+            <p class="view-subtitle">Live records from subscriptions and payments tables.</p>
           </div>
-          <span class="badge badge-green" style="font-size: 12px; padding: 6px 12px;">● 8 Concurrent Sessions</span>
+          <button class="btn btn-secondary" onclick="loadAdminSubscriptions()">Refresh</button>
         </div>
 
-        <div class="data-table-container">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Practitioner</th>
-                <th>Current Pose</th>
-                <th>Duration</th>
-                <th>AI Accuracy</th>
-                <th>Confidence</th>
-                <th>Inference FPS</th>
-                <th>Health</th>
-                <th>Telemetry</th>
-              </tr>
-            </thead>
-            <tbody id="admin-live-sessions-tbody">
-              <!-- Rendered via JS -->
-            </tbody>
-          </table>
+        <div class="card" style="margin-bottom:18px;">
+          <div class="card-title" style="margin-bottom:12px;">Active &amp; Historical Subscriptions</div>
+          <div class="data-table-container">
+            <table class="data-table">
+              <thead><tr><th>Customer</th><th>Plan</th><th>Status</th><th>Provider</th><th>Action</th></tr></thead>
+              <tbody id="admin-subs-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title" style="margin-bottom:12px;">Payment Transactions</div>
+          <div class="data-table-container">
+            <table class="data-table">
+              <thead><tr><th>Customer</th><th>Order ID</th><th>Amount</th><th>Status</th><th>Created At</th></tr></thead>
+              <tbody id="admin-payments-tbody"></tbody>
+            </table>
+          </div>
         </div>
       </section>
 
@@ -1201,165 +1085,33 @@
       <section id="tab-analytics" class="admin-tab-view">
         <div class="view-header">
           <div>
-            <h1 class="view-title">AI & Posture Intelligence Analytics</h1>
-            <p class="view-subtitle">Detailed accuracy distributions, common joint correction frequencies, and user retention.</p>
+            <h1 class="view-title">Live API Usage &amp; Latency</h1>
+            <p class="view-subtitle">Aggregated request counts, average response latency, and HTTP errors from api_usage_logs.</p>
           </div>
         </div>
 
-        <div class="dash-split-2">
-          <!-- Common Corrections -->
-          <div class="card">
-            <div class="card-title" style="margin-bottom: 14px;">Most Common Posture Corrections</div>
-            <div style="height: 240px;">
-              <canvas id="chart-corrections-pie"></canvas>
-            </div>
-          </div>
-
-          <!-- Difficulty Distribution -->
-          <div class="card">
-            <div class="card-title" style="margin-bottom: 14px;">Accuracy Score Distribution by Difficulty</div>
-            <div style="height: 240px;">
-              <canvas id="chart-diff-scores"></canvas>
-            </div>
-          </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom: 14px;">Endpoint Traffic Summary</div>
+          <div id="admin-api-usage-summary-box">Loading real API usage metrics...</div>
         </div>
       </section>
 
       <!-- ==========================================
-           TAB 7: AI MODEL MANAGEMENT
-           ========================================== -->
-      <section id="tab-ai_models" class="admin-tab-view">
-        <div class="view-header">
-          <div>
-            <h1 class="view-title">AI Model & Tensor Registry</h1>
-            <p class="view-subtitle">Manage deployed landmark models, test new checkpoints, and trigger rollbacks.</p>
-          </div>
-          <button class="btn btn-primary" onclick="showModelTestModal()">Test Candidate Model</button>
-        </div>
-
-        <div class="dash-split-3">
-          <div class="card" style="border-color: var(--primary);">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-              <span class="badge badge-green">Production Active</span>
-              <span style="font-size: 11px; color: var(--text-muted);">Deployed 2d ago</span>
-            </div>
-            <div style="font-size: 18px; font-weight: 800; color: #FFF;">KI PoseNet v2.4.1</div>
-            <div style="font-size: 12px; color: var(--text-muted); margin: 6px 0 14px 0;">Heavy MediaPipe Pipeline + 3D Tensor</div>
-            <div style="display: flex; justify-content: space-between; font-size: 12px; border-top: 1px solid var(--border-subtle); padding-top: 10px;">
-              <span>Accuracy: <b style="color:#FFF;">97.4%</b></span>
-              <span>Inference: <b style="color:var(--accent-cyan);">38ms</b></span>
-            </div>
-          </div>
-
-          <div class="card">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-              <span class="badge badge-blue">Candidate (Staging)</span>
-              <span style="font-size: 11px; color: var(--text-muted);">Build #148</span>
-            </div>
-            <div style="font-size: 18px; font-weight: 800; color: #FFF;">KI PoseNet v2.5-rc1</div>
-            <div style="font-size: 12px; color: var(--text-muted); margin: 6px 0 14px 0;">Optimized Edge Quantization</div>
-            <div style="display: flex; justify-content: space-between; font-size: 12px; border-top: 1px solid var(--border-subtle); padding-top: 10px;">
-              <span>Accuracy: <b style="color:#FFF;">98.2%</b></span>
-              <span>Inference: <b style="color:var(--accent-cyan);">29ms</b></span>
-            </div>
-            <button class="btn btn-primary" style="width: 100%; justify-content: center; margin-top: 12px; font-size: 11.5px;" onclick="promoteModelToProd()">Promote to Production</button>
-          </div>
-
-          <div class="card">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-              <span class="badge badge-amber">Previous Release</span>
-              <span style="font-size: 11px; color: var(--text-muted);">Archived</span>
-            </div>
-            <div style="font-size: 18px; font-weight: 800; color: #FFF;">KI PoseNet v2.3.8</div>
-            <div style="font-size: 12px; color: var(--text-muted); margin: 6px 0 14px 0;">Baseline Full Precision</div>
-            <div style="display: flex; justify-content: space-between; font-size: 12px; border-top: 1px solid var(--border-subtle); padding-top: 10px;">
-              <span>Accuracy: <b style="color:#FFF;">95.1%</b></span>
-              <span>Inference: <b style="color:var(--accent-cyan);">46ms</b></span>
-            </div>
-            <button class="btn btn-secondary" style="width: 100%; justify-content: center; margin-top: 12px; font-size: 11.5px;" onclick="alert('Rollback initiated successfully.');">Rollback to v2.3.8</button>
-          </div>
-        </div>
-      </section>
-
-      <!-- ==========================================
-           TAB 8: RECOMMENDATIONS ENGINE
-           ========================================== -->
-      <section id="tab-recommendations" class="admin-tab-view">
-        <div class="view-header">
-          <div>
-            <h1 class="view-title">AI Recommendation Engine Rules</h1>
-            <p class="view-subtitle">Configure heuristic logic linking practitioner goals and weakness metrics to pose feeds.</p>
-          </div>
-          <button class="btn btn-primary" onclick="alert('New rule dialog opened.');">Add Logic Rule</button>
-        </div>
-
-        <div style="display: flex; flex-direction: column; gap: 12px;" id="admin-recs-rules-list">
-          <!-- Rendered via JS -->
-        </div>
-      </section>
-
-      <!-- ==========================================
-           TAB 9: CHALLENGES & GAMIFICATION
-           ========================================== -->
-      <section id="tab-challenges" class="admin-tab-view">
-        <div class="view-header">
-          <div>
-            <h1 class="view-title">Challenges, Streaks & XP Rewards</h1>
-            <p class="view-subtitle">Gamification rules, milestone achievements, and community challenges.</p>
-          </div>
-          <button class="btn btn-primary" onclick="alert('Create Challenge modal opened.');">Create Challenge</button>
-        </div>
-
-        <div class="dash-split-3" id="admin-challenges-list">
-          <!-- Rendered via JS -->
-        </div>
-      </section>
-
-      <!-- ==========================================
-           TAB 10: CONTENT & GUIDES
-           ========================================== -->
-      <section id="tab-content" class="admin-tab-view">
-        <div class="view-header">
-          <div>
-            <h1 class="view-title">Content & Instructional Guides</h1>
-            <p class="view-subtitle">Manage breathing cues, safety warnings, and posture tutorial copies.</p>
-          </div>
-          <button class="btn btn-primary" onclick="alert('Article creation modal opened.');">New Article</button>
-        </div>
-
-        <div class="data-table-container">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Title</th>
-                <th>Category</th>
-                <th>Associated Pose</th>
-                <th>Author</th>
-                <th>Status</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody id="admin-content-tbody">
-              <!-- Rendered via JS -->
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- ==========================================
-           TAB 11: NOTIFICATIONS
+           TAB 11: SECURITY ALERTS / NOTIFICATIONS
            ========================================== -->
       <section id="tab-notifications" class="admin-tab-view">
         <div class="view-header">
           <div>
-            <h1 class="view-title">System & AI Alert Stream</h1>
-            <p class="view-subtitle">Operational events, model confidence drops, and performance notifications.</p>
+            <h1 class="view-title">Security Events &amp; Operational Alerts</h1>
+            <p class="view-subtitle">Recent recorded entries from security_events.</p>
           </div>
-          <button class="btn btn-secondary" onclick="alert('All marked as read.');">Mark All as Read</button>
+          <button class="btn btn-secondary" onclick="loadAdminHealthAndSecurity()">Refresh Feed</button>
         </div>
 
-        <div style="display: flex; flex-direction: column; gap: 10px;" id="admin-notifications-list">
-          <!-- Rendered via JS -->
+        <div class="card">
+          <div style="display: flex; flex-direction: column; gap: 6px;" id="admin-notifications-list">
+            Loading security events...
+          </div>
         </div>
       </section>
 
@@ -1369,106 +1121,33 @@
       <section id="tab-system_health" class="admin-tab-view">
         <div class="view-header">
           <div>
-            <h1 class="view-title">Infrastructure & Subsystem Health</h1>
-            <p class="view-subtitle">Real-time CPU/GPU load, MediaPipe worker latencies, and database telemetry.</p>
+            <h1 class="view-title">Infrastructure &amp; Subsystem Health</h1>
+            <p class="view-subtitle">Live server process CPU/RSS, database connectivity, and AI provider status.</p>
           </div>
+          <button class="btn btn-secondary" onclick="loadAdminHealthAndSecurity()">Refresh Telemetry</button>
         </div>
 
         <div class="dash-split-3" style="margin-bottom: 20px;">
           <div class="card">
-            <div class="card-title" style="margin-bottom: 8px;">CPU / Neural Processing</div>
-            <div style="font-size: 28px; font-weight: 800; color: var(--primary);">18.4%</div>
-            <div style="color: var(--text-muted); font-size: 12px; margin-top: 4px;">4 Core Local Vision Worker</div>
+            <div class="card-title" style="margin-bottom: 8px;">Server Process CPU</div>
+            <div id="telemetry-cpu-val" style="font-size: 28px; font-weight: 800; color: var(--primary);">--</div>
+            <div id="telemetry-cpu-sub" style="color: var(--text-muted); font-size: 12px; margin-top: 4px;">Waiting for telemetry...</div>
           </div>
           <div class="card">
-            <div class="card-title" style="margin-bottom: 8px;">Memory Allocated</div>
-            <div style="font-size: 28px; font-weight: 800; color: var(--accent-cyan);">2.1 / 8 GB</div>
-            <div style="color: var(--text-muted); font-size: 12px; margin-top: 4px;">SQLite Cache + Frame Buffers</div>
+            <div class="card-title" style="margin-bottom: 8px;">Server Process Memory (RSS)</div>
+            <div id="telemetry-mem-val" style="font-size: 28px; font-weight: 800; color: var(--accent-cyan);">--</div>
+            <div id="telemetry-mem-sub" style="color: var(--text-muted); font-size: 12px; margin-top: 4px;">Waiting for telemetry...</div>
           </div>
           <div class="card">
-            <div class="card-title" style="margin-bottom: 8px;">Inference Latency</div>
-            <div style="font-size: 28px; font-weight: 800; color: var(--primary-light);">38 ms</div>
-            <div style="color: var(--text-muted); font-size: 12px; margin-top: 4px;">30 FPS Stable Streaming</div>
+            <div class="card-title" style="margin-bottom: 8px;">Database Health &amp; RTT</div>
+            <div id="telemetry-db-val" style="font-size: 28px; font-weight: 800; color: var(--primary-light);">--</div>
+            <div id="telemetry-db-sub" style="color: var(--text-muted); font-size: 12px; margin-top: 4px;">Checking engine...</div>
           </div>
         </div>
 
         <div class="card">
-          <div class="card-title" style="margin-bottom: 12px;">Service Status Checklist</div>
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
-            <div style="background: var(--bg-input); padding: 12px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center;">
-              <span>AI Pose Classifier</span>
-              <span class="badge badge-green">● Healthy</span>
-            </div>
-            <div style="background: var(--bg-input); padding: 12px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center;">
-              <span>SQLite Database Engine</span>
-              <span class="badge badge-green">● Healthy</span>
-            </div>
-            <div style="background: var(--bg-input); padding: 12px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center;">
-              <span>Angle Calculation Unit</span>
-              <span class="badge badge-green">● Healthy</span>
-            </div>
-            <div style="background: var(--bg-input); padding: 12px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center;">
-              <span>Voice Feedback Engine</span>
-              <span class="badge badge-green">● Healthy</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ==========================================
-           TAB 13: PRIVACY & DATA CENTER
-           ========================================== -->
-      <section id="tab-privacy" class="admin-tab-view">
-        <div class="view-header">
-          <div>
-            <h1 class="view-title">Privacy Architecture & Data Center</h1>
-            <p class="view-subtitle">Configure strict local-processing safeguards, user data retention, and export tools.</p>
-          </div>
-        </div>
-
-        <div class="dash-split-2">
-          <div class="card">
-            <div class="card-title" style="margin-bottom: 14px;">Local-First Security Policies</div>
-            <div style="display: flex; flex-direction: column; gap: 14px;">
-              <div style="display: flex; justify-content: space-between; align-items: center;">
-                <div>
-                  <div style="font-size: 13px; font-weight: 700; color: #FFF;">100% Local AI Computer Vision</div>
-                  <div style="font-size: 11px; color: var(--text-muted);">Frame analysis occurs strictly in-memory</div>
-                </div>
-                <span class="badge badge-green">Active (Enforced)</span>
-              </div>
-
-              <div style="display: flex; justify-content: space-between; align-items: center;">
-                <div>
-                  <div style="font-size: 13px; font-weight: 700; color: #FFF;">Cloud Video Streaming</div>
-                  <div style="font-size: 11px; color: var(--text-muted);">Zero raw webcam frames sent over network</div>
-                </div>
-                <span class="badge badge-red">Disabled</span>
-              </div>
-
-              <div style="display: flex; justify-content: space-between; align-items: center;">
-                <div>
-                  <div style="font-size: 13px; font-weight: 700; color: #FFF;">Session Analytics Retention</div>
-                  <div style="font-size: 11px; color: var(--text-muted);">Local SQLite storage retention window</div>
-                </div>
-                <select class="input-field" style="width: 120px;">
-                  <option>30 Days</option>
-                  <option>60 Days</option>
-                  <option>90 Days</option>
-                  <option>Permanent</option>
-                </select>
-              </div>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-title" style="margin-bottom: 14px; color: var(--accent-red);">Destructive Data Actions</div>
-            <div style="display: flex; flex-direction: column; gap: 12px;">
-              <button class="btn btn-secondary" onclick="alert('Exporting full SQLite backup archive.');">Export All User Data</button>
-              <button class="btn btn-danger" onclick="confirmPurgeTelemetry()">Purge Practice Telemetry (Older than 30d)</button>
-              <button class="btn btn-danger" onclick="confirmResetAllData()">Factory Reset Local Database</button>
-            </div>
-          </div>
+          <div class="card-title" style="margin-bottom: 12px;">Subsystem Checklist</div>
+          <div id="admin-subsystem-checklist" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;"></div>
         </div>
       </section>
 
@@ -1478,148 +1157,40 @@
       <section id="tab-audit_logs" class="admin-tab-view">
         <div class="view-header">
           <div>
-            <h1 class="view-title">System Audit Trail</h1>
-            <p class="view-subtitle">Immutable log tracking administrator actions, rule changes, and system events.</p>
+            <h1 class="view-title">Audit Logs</h1>
+            <p class="view-subtitle">Immutable administrative audit entries from audit_logs.</p>
           </div>
+          <button class="btn btn-secondary" onclick="loadAdminAuditLogs()">Refresh</button>
         </div>
-
         <div class="data-table-container">
           <table class="data-table">
             <thead>
               <tr>
                 <th>Timestamp</th>
-                <th>Admin</th>
+                <th>Actor</th>
                 <th>Action</th>
-                <th>Resource</th>
-                <th>Previous Value</th>
-                <th>New Value</th>
-                <th>Status</th>
+                <th>Target</th>
               </tr>
             </thead>
-            <tbody id="admin-audit-tbody">
-              <!-- Rendered via JS -->
-            </tbody>
+            <tbody id="admin-audit-tbody"></tbody>
           </table>
         </div>
       </section>
 
       <!-- ==========================================
-           TAB 15: ADMIN ROLES & PERMISSIONS
-           ========================================== -->
-      <section id="tab-admin_roles" class="admin-tab-view">
-        <div class="view-header">
-          <div>
-            <h1 class="view-title">Admin Roles & Permission Matrix</h1>
-            <p class="view-subtitle">Manage role-based access control (RBAC) across content, AI models, and privacy settings.</p>
-          </div>
-        </div>
-
-        <div class="data-table-container">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Role</th>
-                <th>Users</th>
-                <th>Pose Catalog</th>
-                <th>AI Rules</th>
-                <th>Model Deploy</th>
-                <th>Analytics</th>
-                <th>Privacy</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><b>Super Admin</b></td>
-                <td><span class="badge badge-green">Full</span></td>
-                <td><span class="badge badge-green">Full</span></td>
-                <td><span class="badge badge-green">Full</span></td>
-                <td><span class="badge badge-green">Full</span></td>
-                <td><span class="badge badge-green">Full</span></td>
-                <td><span class="badge badge-green">Full</span></td>
-              </tr>
-              <tr>
-                <td><b>AI/Model Admin</b></td>
-                <td><span class="badge badge-blue">Read</span></td>
-                <td><span class="badge badge-green">Full</span></td>
-                <td><span class="badge badge-green">Full</span></td>
-                <td><span class="badge badge-green">Full</span></td>
-                <td><span class="badge badge-green">Full</span></td>
-                <td><span class="badge badge-amber">None</span></td>
-              </tr>
-              <tr>
-                <td><b>Content Admin</b></td>
-                <td><span class="badge badge-amber">None</span></td>
-                <td><span class="badge badge-green">Full</span></td>
-                <td><span class="badge badge-blue">Read</span></td>
-                <td><span class="badge badge-amber">None</span></td>
-                <td><span class="badge badge-blue">Read</span></td>
-                <td><span class="badge badge-amber">None</span></td>
-              </tr>
-              <tr>
-                <td><b>Support Admin</b></td>
-                <td><span class="badge badge-green">Full</span></td>
-                <td><span class="badge badge-blue">Read</span></td>
-                <td><span class="badge badge-amber">None</span></td>
-                <td><span class="badge badge-amber">None</span></td>
-                <td><span class="badge badge-blue">Read</span></td>
-                <td><span class="badge badge-blue">Read</span></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- ==========================================
-           TAB 16: SECURITY SETTINGS
+           TAB 16: SECURITY & SESSIONS
            ========================================== -->
       <section id="tab-security" class="admin-tab-view">
         <div class="view-header">
           <div>
-            <h1 class="view-title">Security & Credentials Center</h1>
-            <p class="view-subtitle">Two-factor authentication, active session revocation, and password policies.</p>
+            <h1 class="view-title">Security &amp; Active Sessions</h1>
+            <p class="view-subtitle">Live persistent sessions from auth_sessions and session revocation controls.</p>
           </div>
         </div>
-
-        <div class="dash-split-2">
-          <div class="card">
-            <div class="card-title" style="margin-bottom: 12px;">Admin Authentication & 2FA</div>
-            <div style="display: flex; flex-direction: column; gap: 12px;">
-              <div style="display: flex; justify-content: space-between; align-items: center;">
-                <div>
-                  <div style="font-size: 13px; font-weight: 700; color: #FFF;">Two-Factor Authentication (2FA)</div>
-                  <div style="font-size: 11px; color: var(--text-muted);">TOTP Authenticator app requirement</div>
-                </div>
-                <label class="toggle-switch">
-                  <input type="checkbox" checked>
-                  <span class="slider"></span>
-                </label>
-              </div>
-
-              <div style="display: flex; justify-content: space-between; align-items: center;">
-                <div>
-                  <div style="font-size: 13px; font-weight: 700; color: #FFF;">Admin Session Timeout</div>
-                  <div style="font-size: 11px; color: var(--text-muted);">Auto sign-out after inactivity</div>
-                </div>
-                <select class="input-field" style="width: 110px;">
-                  <option>15 mins</option>
-                  <option selected>30 mins</option>
-                  <option>1 hour</option>
-                </select>
-              </div>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-title" style="margin-bottom: 12px;">Active Admin Sessions</div>
-            <div style="background: var(--bg-input); padding: 10px; border-radius: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;">
-              <div>
-                <div style="font-size: 12px; font-weight: 700; color: #FFF;">Windows Desktop • Chrome (This Device)</div>
-                <div style="font-size: 10.5px; color: var(--primary-light);">Active Now • IP: 127.0.0.1</div>
-              </div>
-              <span class="badge badge-green">Current</span>
-            </div>
-            <button class="btn btn-danger" style="width: 100%; justify-content: center;" onclick="alert('Revoked all other admin sessions.');">Revoke All Other Sessions</button>
-          </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom: 12px;">Active Sessions</div>
+          <div id="admin-active-sessions-list" style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;"></div>
+          <button class="btn btn-danger" style="width: 100%; justify-content: center;" onclick="revokeOtherAdminSessions()">Revoke All Other Admin Sessions</button>
         </div>
       </section>
 

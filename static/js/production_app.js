@@ -26,6 +26,7 @@
     var safe = esc(raw || '');
     safe = safe.replace(/`([^`]+)`/g, '<code>$1</code>');
     safe = safe.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    safe = safe.replace(/\*([^*]+)\*/g, '<em>$1</em>');
     var lines = safe.split(/\r?\n/);
     var out = [];
     var inList = false;
@@ -48,15 +49,23 @@
   }
 
   /* CSRF bootstrap + global fetch wrapper for X-CSRF-Token */
+  var csrfInflight = null;
   async function ensureCsrf() {
     if (csrfToken) return csrfToken;
-    try {
-      var r = await fetch('/api/auth/csrf', { credentials: 'same-origin' });
-      var d = await r.json();
-      if (d && d.csrf_token) csrfToken = d.csrf_token;
-    } catch (e) {}
-    return csrfToken;
+    if (csrfInflight) return csrfInflight;
+    csrfInflight = (async function () {
+      try {
+        var r = await origFetch('/api/auth/csrf', { credentials: 'same-origin' });
+        var d = await r.json();
+        if (d && d.csrf_token) csrfToken = d.csrf_token;
+      } catch (e) {}
+      csrfInflight = null;
+      return csrfToken;
+    })();
+    return csrfInflight;
   }
+
+  window.ensureCsrfReady = ensureCsrf;
 
   window.updateCsrfToken = function (tok) {
     csrfToken = tok || '';
@@ -68,14 +77,18 @@
   };
 
   var origFetch = window.fetch;
-  window.fetch = function (input, init) {
+  window.fetch = async function (input, init) {
     init = init || {};
     var method = (init.method || 'GET').toUpperCase();
-    if (method !== 'GET' && method !== 'HEAD' && csrfToken) {
-      if (init.headers instanceof Headers) {
-        if (!init.headers.has('X-CSRF-Token')) init.headers.set('X-CSRF-Token', csrfToken);
-      } else {
-        init.headers = Object.assign({ 'X-CSRF-Token': csrfToken }, init.headers || {});
+    var urlStr = typeof input === 'string' ? input : (input && input.url ? input.url : '');
+    if (method !== 'GET' && method !== 'HEAD' && urlStr.indexOf('/api/auth/csrf') === -1) {
+      if (!csrfToken) await ensureCsrf();
+      if (csrfToken) {
+        if (init.headers instanceof Headers) {
+          if (!init.headers.has('X-CSRF-Token')) init.headers.set('X-CSRF-Token', csrfToken);
+        } else {
+          init.headers = Object.assign({ 'X-CSRF-Token': csrfToken }, init.headers || {});
+        }
       }
     }
     return origFetch.call(window, input, init);
@@ -308,6 +321,560 @@
   /* =========================================================
      2. KIKI AI CONVERSATIONAL UPGRADE (SSE + Lang + Memory)
      ========================================================= */
+  var kikiAudioCtx = null;
+  var kikiGainNode = null;
+  var kikiAnalyserNode = null;
+  var kikiActiveSource = null;
+  var kikiLipRafId = null;
+  var kikiCaptionsOn = localStorage.getItem('ki_kiki_cc') !== '0';
+  var kikiVolume = Math.max(0, Math.min(1, parseFloat(localStorage.getItem('ki_kiki_vol') || '1') || 1));
+  var kikiMuted = false;
+  var kikiQuotaExhausted = false;
+  var kikiVoiceUnlocked = false;
+  var kikiCurrentPage = 'home';
+  var kikiGreetedForUser = null;
+  var kikiRecentCorrections = [];
+  var kikiEventCooldowns = new Map();
+  var kikiMicState = { starting: false, recording: false, stream: null, ctx: null, proc: null, sink: null, chunks: [], sampleRate: 16000, autoTimer: null };
+
+  function syncVoiceStatusUI(stateStr) {
+    var pill = document.getElementById('hud-voice-pill');
+    var waveBox = document.getElementById('audio-wave-box');
+    var mBtn = document.getElementById('hud-card-mute-btn');
+    var hBtn = document.getElementById('btn-hud-stop-voice');
+    var dispState = kikiMuted ? 'MUTED' : (kikiQuotaExhausted ? 'TEXT MODE' : (stateStr || 'IDLE'));
+    if (pill) {
+      pill.innerText = dispState;
+      if (dispState === 'SPEAKING') {
+        pill.style.background = 'rgba(232, 90, 157, 0.22)';
+        pill.style.color = 'var(--pink-light)';
+        if (waveBox) waveBox.style.display = 'inline-flex';
+      } else {
+        pill.style.background = 'var(--surface-3)';
+        pill.style.color = 'var(--text)';
+        if (waveBox) waveBox.style.display = 'none';
+      }
+    }
+    if (mBtn) mBtn.innerText = kikiMuted ? 'UNMUTE' : 'MUTE';
+    if (hBtn) hBtn.innerText = kikiMuted ? 'UNMUTE' : 'MUTE';
+  }
+
+  function showKikiQuotaBanner(show, msg) {
+    kikiQuotaExhausted = !!show;
+    var bar = document.getElementById('kiki-quota-banner');
+    var txt = document.getElementById('kiki-quota-msg');
+    if (bar) bar.style.display = show ? 'flex' : 'none';
+    if (txt && msg) txt.textContent = msg;
+    if (show) syncVoiceStatusUI('TEXT MODE');
+  }
+
+  function ensureKikiAudioGraph() {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!kikiAudioCtx) {
+      kikiAudioCtx = new AC();
+      kikiAnalyserNode = kikiAudioCtx.createAnalyser();
+      kikiAnalyserNode.fftSize = 256;
+      kikiAnalyserNode.smoothingTimeConstant = 0.72;
+      kikiGainNode = kikiAudioCtx.createGain();
+      kikiGainNode.gain.value = kikiMuted ? 0 : kikiVolume;
+      kikiAnalyserNode.connect(kikiGainNode);
+      kikiGainNode.connect(kikiAudioCtx.destination);
+    }
+    if (kikiAudioCtx.state === 'suspended') {
+      kikiAudioCtx.resume().catch(function () {});
+    }
+    if (kikiAudioCtx.state === 'running') {
+      kikiVoiceUnlocked = true;
+      var ub = document.getElementById('kiki-voice-unlock-bar');
+      if (ub) ub.style.display = 'none';
+    }
+    return kikiAudioCtx;
+  }
+
+  function updateKikiCaptions(text) {
+    var cap = document.getElementById('kiki-live-captions');
+    if (!cap) return;
+    cap.classList.toggle('captions-hidden', !kikiCaptionsOn);
+    if (text) cap.textContent = String(text).replace(/[*#`]/g, '').trim().slice(0, 260);
+  }
+
+  window.toggleKikiCaptions = function () {
+    kikiCaptionsOn = !kikiCaptionsOn;
+    localStorage.setItem('ki_kiki_cc', kikiCaptionsOn ? '1' : '0');
+    var btn = document.getElementById('kiki-cc-toggle');
+    if (btn) btn.classList.toggle('active', kikiCaptionsOn);
+    updateKikiCaptions();
+  };
+
+  window.setKikiVolume = function (val) {
+    kikiVolume = Math.max(0, Math.min(1, Number(val) || 0));
+    localStorage.setItem('ki_kiki_vol', String(kikiVolume));
+    if (kikiGainNode && !kikiMuted) kikiGainNode.gain.value = kikiVolume;
+  };
+
+  window.stopAllKikiAudio = function () {
+    if (kikiLipRafId) {
+      cancelAnimationFrame(kikiLipRafId);
+      kikiLipRafId = null;
+    }
+    if (kikiActiveSource) {
+      try { kikiActiveSource.onended = null; kikiActiveSource.stop(); } catch (e) {}
+      kikiActiveSource = null;
+    }
+    if (window.Kiki && typeof window.Kiki.setMouthLevel === 'function') {
+      window.Kiki.setMouthLevel(0);
+    }
+    syncVoiceStatusUI(kikiMuted ? 'MUTED' : 'IDLE');
+  };
+
+  function collectLivePostureContext() {
+    try {
+      if (window.Kiki && typeof window.Kiki.getLivePostureContext === 'function') {
+        return window.Kiki.getLivePostureContext();
+      }
+    } catch (e) {}
+    return {};
+  }
+
+  function startLipSyncMonitor(endState) {
+    if (!kikiAnalyserNode || !window.Kiki || typeof window.Kiki.setMouthLevel !== 'function') return;
+    var buf = new Uint8Array(kikiAnalyserNode.frequencyBinCount);
+    function tick() {
+      if (!kikiActiveSource) {
+        window.Kiki.setMouthLevel(0);
+        return;
+      }
+      kikiAnalyserNode.getByteTimeDomainData(buf);
+      var sum = 0;
+      for (var i = 0; i < buf.length; i++) {
+        var norm = (buf[i] - 128) / 128;
+        sum += norm * norm;
+      }
+      var rms = Math.sqrt(sum / buf.length);
+      var level = Math.max(0, Math.min(1, (rms - 0.015) * 4.5));
+      window.Kiki.setMouthLevel(level);
+      kikiLipRafId = requestAnimationFrame(tick);
+    }
+    if (kikiLipRafId) cancelAnimationFrame(kikiLipRafId);
+    kikiLipRafId = requestAnimationFrame(tick);
+    if (window.Kiki.setState) window.Kiki.setState('speaking');
+    window.kikiTargetPostSpeechState = endState || 'idle';
+  }
+
+  async function playKikiWavWithLipSync(wavB64, captionText, charState) {
+    updateKikiCaptions(captionText);
+    var kSpeakBtn = document.getElementById('kiki-speak-toggle');
+    var speakActive = !(kSpeakBtn && kSpeakBtn.classList.contains('kiki-off'));
+    if (!speakActive || !wavB64) {
+      if (window.Kiki && window.Kiki.setState && charState) window.Kiki.setState(charState);
+      return false;
+    }
+    window.stopAllKikiAudio();
+    var ctx = ensureKikiAudioGraph();
+    if (!ctx) return false;
+    try {
+      if (ctx.state === 'suspended') await ctx.resume();
+      if (ctx.state === 'running') {
+        kikiVoiceUnlocked = true;
+        var ub = document.getElementById('kiki-voice-unlock-bar');
+        if (ub) ub.style.display = 'none';
+      }
+      var bin = atob(wavB64);
+      var bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      var audioBuf = await ctx.decodeAudioData(bytes.buffer.slice(0));
+      var src = ctx.createBufferSource();
+      src.buffer = audioBuf;
+      src.connect(kikiAnalyserNode);
+      kikiActiveSource = src;
+      syncVoiceStatusUI('SPEAKING');
+      src.onended = function () {
+        if (kikiActiveSource === src) kikiActiveSource = null;
+        if (kikiLipRafId) { cancelAnimationFrame(kikiLipRafId); kikiLipRafId = null; }
+        if (window.Kiki && window.Kiki.setMouthLevel) window.Kiki.setMouthLevel(0);
+        syncVoiceStatusUI('IDLE');
+        if (window.Kiki && window.Kiki.setState) {
+          var nextSt = (charState && charState !== 'speaking') ? charState : 'idle';
+          window.Kiki.setState(nextSt);
+        }
+      };
+      startLipSyncMonitor(charState);
+      src.start(0);
+      return true;
+    } catch (e) {
+      if (window.Kiki && window.Kiki.setMouthLevel) window.Kiki.setMouthLevel(0);
+      syncVoiceStatusUI('IDLE');
+      return false;
+    }
+  }
+
+  function showKikiTextOnlyNotice(text, captionText, charState, isQuota) {
+    updateKikiCaptions(captionText || text);
+    var hudFb = document.getElementById('hud-feedback');
+    if (hudFb && text) hudFb.innerText = String(text).replace(/[*#`]/g, '').trim().slice(0, 200);
+    if (isQuota) {
+      showKikiQuotaBanner(true, 'Gemini voice quota reached — continuing with grounded text coaching.');
+    }
+    syncVoiceStatusUI(isQuota ? 'TEXT MODE' : 'IDLE');
+    if (window.Kiki && window.Kiki.setState) window.Kiki.setState(charState || 'idle');
+  }
+
+  function executeKikiActions(actions) {
+    if (!Array.isArray(actions) || !actions.length) return;
+    actions.forEach(function (act) {
+      if (!act || !act.type) return;
+      if (act.requires_confirmation && act.type === 'end_session') {
+        var bar = document.getElementById('kiki-confirm-bar');
+        if (bar) {
+          bar.innerHTML =
+            '<span>' + esc(act.confirmation_prompt || 'End current yoga session?') + '</span>' +
+            '<div style="display:flex;gap:6px;">' +
+              '<button type="button" class="kiki-mini-btn active" onclick="document.getElementById(\'kiki-confirm-bar\').style.display=\'none\';if(typeof completeFullSession===\'function\')completeFullSession();">Confirm</button>' +
+              '<button type="button" class="kiki-mini-btn" onclick="document.getElementById(\'kiki-confirm-bar\').style.display=\'none\';">Keep Practicing</button>' +
+            '</div>';
+          bar.style.display = 'flex';
+        }
+        return;
+      }
+      if (act.type === 'navigate' && typeof window.switchView === 'function') {
+        window.switchView(act.view);
+      } else if (act.type === 'start_today_session') {
+        if (typeof window.openPracticeIntro === 'function') window.openPracticeIntro();
+      } else if (act.type === 'start_surya_namaskar') {
+        var poses = (window.allPoses || []).filter(function (p) { return (p.name || '').toLowerCase().indexOf('surya') !== -1; });
+        if (poses.length && typeof window.switchView === 'function') {
+          window.currentSessionPlan = {
+            title: 'Surya Namaskar — 12-Step Sun Salutation',
+            level: 'All Levels',
+            focus_area: 'Full Body Mobility & Breath',
+            target_duration_minutes: 15,
+            roadmap: poses.map(function (p, i) { return { step: i + 1, pose_id: p.id, target_pose_id: p.id, name: p.name, hold_seconds: p.hold_duration || 20, breathing_cue: 'Move smoothly with your breath' }; })
+          };
+          if (typeof window.openPracticeIntro === 'function') window.openPracticeIntro();
+        }
+      } else if (act.type === 'filter_poses' && typeof window.switchView === 'function') {
+        window.switchView('library');
+        var qEl = document.getElementById('library-search-input');
+        if (qEl && !act.query) qEl.value = '';
+        if (act.difficulty && typeof window.setLibraryDifficulty === 'function') {
+          var btn = Array.from(document.querySelectorAll('#view-library .explore-filter-bar .filter-chip')).find(function (b) { return (b.dataset.diff || b.textContent || '').trim().toLowerCase() === act.difficulty.toLowerCase(); });
+          window.setLibraryDifficulty(btn || null, act.difficulty);
+        }
+        if (act.query && typeof window.filterLibrary === 'function') window.filterLibrary(act.query);
+      } else if (act.type === 'open_pose' && act.pose_id && typeof window.openPoseDetails === 'function') {
+        window.switchView('library');
+        window.openPoseDetails(act.pose_id);
+      } else if (act.type === 'practice_control') {
+        if ((act.command === 'pause' || act.command === 'resume') && typeof window.togglePausePractice === 'function') {
+          window.togglePausePractice();
+        } else if (act.command === 'skip' && typeof window.skipCurrentExercise === 'function') {
+          window.skipCurrentExercise();
+        } else if (act.command === 'explain_pose' && typeof window.openPoseDetailsForCurrentStep === 'function') {
+          window.openPoseDetailsForCurrentStep();
+        }
+      } else if (act.type === 'end_session' && act.confirmed && typeof window.completeFullSession === 'function') {
+        window.completeFullSession();
+      }
+    });
+  }
+
+  window.KikiSession = {
+    recentCorrections: kikiRecentCorrections,
+    recordCorrection: function (msg) {
+      if (!msg) return;
+      if (kikiRecentCorrections[0] !== msg) {
+        kikiRecentCorrections.unshift(msg);
+        if (kikiRecentCorrections.length > 4) kikiRecentCorrections.pop();
+      }
+    },
+    setCurrentPage: function (pageName) {
+      kikiCurrentPage = String(pageName || 'home');
+    },
+    setPoseContext: function (poseId) {
+      if (window.Kiki && window.Kiki.setPoseContext) window.Kiki.setPoseContext(poseId);
+    },
+    setMuted: function (muted) {
+      kikiMuted = !!muted;
+      if (kikiMuted) window.stopAllKikiAudio();
+      if (kikiGainNode) kikiGainNode.gain.value = kikiMuted ? 0 : kikiVolume;
+      syncVoiceStatusUI(kikiMuted ? 'MUTED' : 'IDLE');
+    },
+    toggleMute: function () {
+      window.KikiSession.setMuted(!kikiMuted);
+      if (window.Kiki) {
+        window.Kiki._speakOn = !kikiMuted;
+        window.Kiki.updateSpeakBtn();
+      }
+    },
+    stopAllAudio: function () {
+      window.stopAllKikiAudio();
+    },
+    toggleMic: function () {
+      if (typeof window.toggleKikiLiveMic === 'function') window.toggleKikiLiveMic();
+    },
+    onUserAuthenticated: function (user) {
+      if (user && kikiVoiceUnlocked && kikiGreetedForUser !== user.id) {
+        window.KikiSession.emitCoachEvent('page_greet', { details: 'User signed in cleanly' });
+      }
+    },
+    onSessionCompleted: function () {
+      window.stopAllKikiAudio();
+    },
+    unlockVoiceAndGreet: async function () {
+      var ctx = ensureKikiAudioGraph();
+      if (ctx && ctx.state === 'suspended') {
+        try { await ctx.resume(); } catch (e) {}
+      }
+      kikiVoiceUnlocked = true;
+      var ub = document.getElementById('kiki-voice-unlock-bar');
+      if (ub) ub.style.display = 'none';
+      if (window.currentUser && kikiGreetedForUser !== window.currentUser.id) {
+        await window.KikiSession.emitCoachEvent('page_greet', { details: 'Voice enabled on website opening' });
+      } else {
+        updateKikiCaptions('Gemini Live Voice enabled. Tap the mic or ask a question anytime.');
+      }
+    },
+    speakTextViaGemini: async function (text, charState) {
+      if (kikiMuted || kikiQuotaExhausted || !text) return;
+      var clean = String(text).replace(/<[^>]*>/g, '').trim().slice(0, 300);
+      if (!clean) return;
+      try {
+        await ensureCsrf();
+        var ttsRes = await origFetch('/api/kiki/tts', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: Object.assign({ 'Content-Type': 'application/json' }, csrfToken ? { 'X-CSRF-Token': csrfToken } : {}),
+          body: JSON.stringify({ text: clean, character_state: charState || 'idle' })
+        });
+        var ttsData = ttsRes.ok ? await ttsRes.json() : null;
+        if (ttsData && ttsData.audio_wav_b64) {
+          await playKikiWavWithLipSync(ttsData.audio_wav_b64, ttsData.spoken_text || clean, charState || 'idle');
+        } else {
+          showKikiTextOnlyNotice(clean, clean, charState || 'idle', !!(ttsData && /quota|429/i.test(ttsData.message || '')));
+        }
+      } catch (e) {
+        showKikiTextOnlyNotice(clean, clean, charState || 'idle', false);
+      }
+    },
+    emitCoachEvent: async function (eventType, opts) {
+      opts = opts || {};
+      if (!window.currentUser || !window.currentUser.id) return;
+      if (eventType === 'page_greet') {
+        if (kikiGreetedForUser === window.currentUser.id || sessionStorage.getItem('ki_greeted_uid') === String(window.currentUser.id)) return;
+        kikiGreetedForUser = window.currentUser.id;
+        sessionStorage.setItem('ki_greeted_uid', String(window.currentUser.id));
+      }
+      var cdKey = eventType + ':' + (opts.poseName || '');
+      var now = Date.now();
+      var minGap = (eventType === 'alignment_good' ? 18000 : (eventType === 'alignment_adjust' ? 10000 : 4000));
+      if (now - (kikiEventCooldowns.get(cdKey) || 0) < minGap) return;
+      kikiEventCooldowns.set(cdKey, now);
+
+      var hudFb = document.getElementById('hud-feedback');
+      if (opts.details && hudFb && eventType !== 'page_greet') hudFb.innerText = opts.details;
+      if (kikiMuted || kikiQuotaExhausted) {
+        showKikiTextOnlyNotice(opts.details || '', opts.details || '', 'idle', kikiQuotaExhausted);
+        return;
+      }
+      try {
+        var res = await KI.api('/api/kiki/coach-event', {
+          method: 'POST',
+          body: {
+            event_type: eventType,
+            pose_name: opts.poseName || '',
+            details: opts.details || '',
+            current_page: kikiCurrentPage,
+            conversation_id: activeKikiConvId,
+            language: kikiLanguage,
+            live_posture: collectLivePostureContext()
+          }
+        });
+        if (!res || res.suppressed) return;
+        if (res.conversation_id) activeKikiConvId = res.conversation_id;
+        var replyTxt = res.reply_text || opts.details || '';
+        if (res.quota_exhausted || res.provider_status === 'quota_exhausted') {
+          showKikiTextOnlyNotice(replyTxt, replyTxt, res.character_state || 'idle', true);
+          return;
+        }
+        if (replyTxt && hudFb && eventType !== 'page_greet') hudFb.innerText = replyTxt;
+        if (eventType === 'page_greet' && replyTxt) appendKikiMsgBubble('kiki', replyTxt, false);
+        if (res.audio_wav_b64) {
+          await playKikiWavWithLipSync(res.audio_wav_b64, res.spoken_text || replyTxt, res.character_state || 'idle');
+        } else {
+          showKikiTextOnlyNotice(replyTxt, replyTxt, res.character_state || 'idle', false);
+        }
+      } catch (e) {}
+    }
+  };
+
+  function downsampleFloat32ToInt16B64(floatChunks, inputRate, targetRate) {
+    var totalLen = 0;
+    for (var i = 0; i < floatChunks.length; i++) totalLen += floatChunks[i].length;
+    if (!totalLen) return '';
+    var merged = new Float32Array(totalLen);
+    var offset = 0;
+    for (var j = 0; j < floatChunks.length; j++) {
+      merged.set(floatChunks[j], offset);
+      offset += floatChunks[j].length;
+    }
+    var ratio = inputRate / targetRate;
+    var outLen = Math.max(1, Math.floor(merged.length / ratio));
+    var pcm = new Int16Array(outLen);
+    for (var k = 0; k < outLen; k++) {
+      var idx = Math.min(merged.length - 1, Math.floor(k * ratio));
+      var s = Math.max(-1, Math.min(1, merged[idx]));
+      pcm[k] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+    }
+    var bytes = new Uint8Array(pcm.buffer);
+    var bin = '';
+    var chunkSz = 8192;
+    for (var c = 0; c < bytes.length; c += chunkSz) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(c, c + chunkSz));
+    }
+    return btoa(bin);
+  }
+
+  window.toggleKikiLiveMic = async function () {
+    if (!window.currentUser) {
+      appendKikiMsgBubble('kiki', 'Please sign in to talk live with Kiki.', false);
+      return;
+    }
+    if (kikiMicState.starting) return;
+    if (kikiMicState.recording) {
+      await stopKikiMicAndSend(true);
+      return;
+    }
+    // Instant barge-in: pressing mic immediately stops Kiki from talking over the user
+    window.stopAllKikiAudio();
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      KI.toast('Microphone access requires a supported modern browser.', 'error');
+      return;
+    }
+    kikiMicState.starting = true;
+    var micBtn = document.getElementById('kiki-mic-btn');
+    if (micBtn) micBtn.classList.add('recording');
+    updateKikiCaptions('Opening microphone…');
+    try {
+      ensureKikiAudioGraph();
+      var stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } });
+      var AC = window.AudioContext || window.webkitAudioContext;
+      var recCtx = new AC();
+      var src = recCtx.createMediaStreamSource(stream);
+      var proc = recCtx.createScriptProcessor(4096, 1, 1);
+      var silentSink = recCtx.createGain();
+      silentSink.gain.value = 0;
+      kikiMicState = {
+        starting: false,
+        recording: true,
+        stream: stream,
+        ctx: recCtx,
+        proc: proc,
+        src: src,
+        sink: silentSink,
+        chunks: [],
+        sampleRate: recCtx.sampleRate || 48000,
+        autoTimer: setTimeout(function () { if (kikiMicState.recording) stopKikiMicAndSend(true); }, 20000)
+      };
+      proc.onaudioprocess = function (ev) {
+        if (!kikiMicState.recording) return;
+        kikiMicState.chunks.push(new Float32Array(ev.inputBuffer.getChannelData(0)));
+      };
+      src.connect(proc);
+      proc.connect(silentSink);
+      silentSink.connect(recCtx.destination);
+      if (micBtn) micBtn.classList.add('recording');
+      if (window.Kiki && window.Kiki.setState) window.Kiki.setState('listening');
+      updateKikiCaptions('Listening… speak naturally, then tap the mic button to send.');
+    } catch (e) {
+      kikiMicState.starting = false;
+      kikiMicState.recording = false;
+      if (micBtn) micBtn.classList.remove('recording');
+      KI.toast('Microphone permission denied or unavailable.', 'error');
+      if (window.Kiki && window.Kiki.setState) window.Kiki.setState('idle');
+    }
+  };
+
+  async function stopKikiMicAndSend(shouldSend) {
+    if (!kikiMicState.recording) return;
+    kikiMicState.recording = false;
+    if (kikiMicState.autoTimer) { clearTimeout(kikiMicState.autoTimer); kikiMicState.autoTimer = null; }
+    try { if (kikiMicState.proc) kikiMicState.proc.disconnect(); } catch (e) {}
+    try { if (kikiMicState.src) kikiMicState.src.disconnect(); } catch (e) {}
+    try { if (kikiMicState.sink) kikiMicState.sink.disconnect(); } catch (e) {}
+    try { if (kikiMicState.stream) kikiMicState.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+    try { if (kikiMicState.ctx) kikiMicState.ctx.close(); } catch (e) {}
+    var micBtn = document.getElementById('kiki-mic-btn');
+    if (micBtn) micBtn.classList.remove('recording');
+    if (!shouldSend) return;
+
+    var pcmB64 = downsampleFloat32ToInt16B64(kikiMicState.chunks, kikiMicState.sampleRate, 16000);
+    if (!pcmB64) {
+      updateKikiCaptions('No audio captured. Tap the mic and speak clearly.');
+      if (window.Kiki && window.Kiki.setState) window.Kiki.setState('idle');
+      return;
+    }
+
+    if (window.Kiki && window.Kiki.setState) window.Kiki.setState('thinking');
+    updateKikiCaptions('Thinking with Gemini Live…');
+    var stopBtn = document.getElementById('kiki-stop-stream');
+    if (stopBtn) stopBtn.style.display = 'inline-block';
+    if (kikiAbortController) kikiAbortController.abort();
+    kikiAbortController = new AbortController();
+
+    try {
+      var res = await KI.api('/api/kiki/live/turn', {
+        method: 'POST',
+        body: {
+          audio_pcm16_b64: pcmB64,
+          conversation_id: activeKikiConvId,
+          language: kikiLanguage,
+          live_posture: collectLivePostureContext()
+        },
+        signal: kikiAbortController.signal
+      });
+      if (res.conversation_id) {
+        var changed = activeKikiConvId !== res.conversation_id;
+        activeKikiConvId = res.conversation_id;
+        if (changed) window.loadKikiConversations();
+      }
+      if (res.user_transcript) appendKikiMsgBubble('user', res.user_transcript, false);
+      var replyText = res.reply_text || '';
+      if (replyText) {
+        var bubble = appendKikiMsgBubble('kiki', '', false);
+        if (bubble) bubble.innerHTML = renderMarkdown(replyText);
+      }
+      if (Array.isArray(res.follow_up_questions) && res.follow_up_questions.length) {
+        var chips = document.getElementById('kiki-chips');
+        if (chips) {
+          chips.innerHTML = res.follow_up_questions.map(function (q) {
+            return '<button type="button" class="kiki-chip" onclick="sendProductionKikiChip(this.textContent)">' + esc(q) + '</button>';
+          }).join('');
+        }
+      }
+      if (Array.isArray(res.actions) && res.actions.length) {
+        executeKikiActions(res.actions);
+      }
+      var targetState = res.character_state || 'idle';
+      if (res.quota_exhausted || res.provider_status === 'quota_exhausted') {
+        showKikiTextOnlyNotice(replyText, replyText, targetState, true);
+      } else if (res.audio_wav_b64) {
+        await playKikiWavWithLipSync(res.audio_wav_b64, res.spoken_text || replyText, targetState);
+      } else {
+        showKikiTextOnlyNotice(replyText, replyText, targetState, false);
+      }
+    } catch (e) {
+      if (e.name !== 'AbortError') {
+        updateKikiCaptions('Voice turn could not reach Gemini Live right now.');
+        if (window.Kiki && window.Kiki.setState) window.Kiki.setState('error');
+        KI.toast(e.message || 'Voice coaching turn failed.', 'error');
+      }
+    } finally {
+      if (stopBtn) stopBtn.style.display = 'none';
+      kikiAbortController = null;
+    }
+  }
+
   window.refreshKikiStatus = async function () {
     try {
       var res = await KI.api('/api/kiki/status', { allowAnonymous: true });
@@ -316,15 +883,24 @@
       var prov = res.provider || {};
       if (dot && txt) {
         var st = prov.state || (prov.external_llm_connected ? 'connected' : 'unconfigured');
-        if (st === 'connected' || st === 'configured') {
+        if (st === 'quota_exhausted') {
+          dot.classList.remove('connected');
+          txt.textContent = 'Gemini Quota Limit (Text Mode)';
+          showKikiQuotaBanner(true, prov.last_error || 'Gemini voice quota reached — text guidance active.');
+        } else if (st === 'connected' || st === 'configured') {
           dot.classList.add('connected');
-          txt.textContent = (prov.active_provider || 'AI').toUpperCase() + (prov.live_verified ? ' Connected' : ' Configured');
+          showKikiQuotaBanner(false);
+          if (prov.live_audio_supported && prov.active_provider === 'gemini') {
+            txt.textContent = prov.live_verified ? 'Gemini Live Connected' : 'Gemini Live Ready';
+          } else {
+            txt.textContent = (prov.active_provider || 'AI').toUpperCase() + (prov.live_verified ? ' Connected' : ' Configured');
+          }
         } else if (st === 'degraded') {
           dot.classList.remove('connected');
-          txt.textContent = 'AI Provider Degraded';
+          txt.textContent = 'Gemini Unavailable (Text Mode)';
         } else {
           dot.classList.remove('connected');
-          txt.textContent = 'Offline Yoga Coach (No API Key)';
+          txt.textContent = 'Gemini Unconfigured (Text Mode)';
         }
       }
     } catch (e) {}
@@ -335,7 +911,8 @@
       kikiAbortController.abort();
       kikiAbortController = null;
     }
-    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    if (kikiMicState.recording) stopKikiMicAndSend(false);
+    window.stopAllKikiAudio();
     var sw = document.getElementById('kiki-stop-stream');
     if (sw) sw.style.display = 'none';
   };
@@ -347,6 +924,56 @@
   window.setKikiLanguage = function (lang) {
     kikiLanguage = ['en', 'kn', 'hi'].includes(lang) ? lang : 'en';
     localStorage.setItem('ki_kiki_lang', kikiLanguage);
+  };
+
+  window.toggleKikiExpand = function () {
+    var p = document.getElementById('kiki-panel');
+    var btn = document.getElementById('kiki-panel-expand');
+    if (!p) return;
+    var exp = p.classList.toggle('kiki-expanded');
+    if (btn) btn.setAttribute('aria-label', exp ? 'Minimize Kiki panel' : 'Expand Kiki panel');
+  };
+
+  window.loadKikiConversations = async function () {
+    var sel = document.getElementById('kiki-conv-select');
+    if (!sel) return;
+    if (!window.currentUser) {
+      sel.innerHTML = '<option value="">New Chat</option>';
+      return;
+    }
+    try {
+      var res = await KI.api('/api/kiki/conversations');
+      var list = res.conversations || [];
+      sel.innerHTML = '<option value="">+ New Chat</option>' + list.slice(0, 15).map(function (c) {
+        return '<option value="' + c.id + '">' + esc((c.title || 'Yoga Session Chat').slice(0, 28)) + '</option>';
+      }).join('');
+      if (activeKikiConvId) sel.value = String(activeKikiConvId);
+    } catch (e) {}
+  };
+
+  window.startNewKikiConversation = function () {
+    activeKikiConvId = null;
+    var sel = document.getElementById('kiki-conv-select');
+    if (sel) sel.value = '';
+    var box = document.getElementById('kiki-messages');
+    if (box) box.innerHTML = '';
+    appendKikiMsgBubble('kiki', 'Started a fresh yoga conversation. Ask about alignment, breathing, routines, or recovery.', false);
+  };
+
+  window.selectKikiConversation = async function (cid) {
+    if (!cid) return window.startNewKikiConversation();
+    if (!window.currentUser) return Auth.open();
+    try {
+      var res = await KI.api('/api/kiki/conversations/' + Number(cid));
+      activeKikiConvId = Number(cid);
+      var box = document.getElementById('kiki-messages');
+      if (box) {
+        box.innerHTML = '';
+        (res.messages || []).forEach(function (m) {
+          appendKikiMsgBubble(m.role === 'user' ? 'user' : 'kiki', m.content || m.message || '', false);
+        });
+      }
+    } catch (e) { KI.toast(e.message, 'error'); }
   };
 
   function appendKikiMsgBubble(role, rawText, isStreaming) {
@@ -362,7 +989,7 @@
     if (role !== 'user') {
       var act = document.createElement('div');
       act.className = 'kiki-msg-actions';
-      act.innerHTML = '<button type="button" class="kiki-mini-btn" onclick="regenerateKikiLast()">↻ Regenerate</button>';
+      act.innerHTML = '<button type="button" class="kiki-mini-btn" onclick="regenerateKikiLast()">Regenerate</button>';
       row.appendChild(act);
     }
     container.appendChild(row);
@@ -377,6 +1004,7 @@
       appendKikiMsgBubble('kiki', 'Please sign in so I can personalize answers from your sessions.', false);
       return;
     }
+    window.stopAllKikiAudio();
     lastUserPrompt = msg;
     if (!isRegen) appendKikiMsgBubble('user', msg, false);
     var bubbleBody = appendKikiMsgBubble('kiki', '', true);
@@ -385,6 +1013,18 @@
 
     if (kikiAbortController) kikiAbortController.abort();
     kikiAbortController = new AbortController();
+    var timedOut = false;
+    var timeoutId = setTimeout(function () {
+      timedOut = true;
+      if (kikiAbortController) kikiAbortController.abort();
+    }, 45000);
+
+    var livePosture = collectLivePostureContext();
+    var ctxPose = livePosture.expected_pose_name || '';
+    ensureKikiAudioGraph();
+    await ensureCsrf();
+    if (window.Kiki && window.Kiki.setState) window.Kiki.setState('thinking');
+    updateKikiCaptions('Thinking…');
 
     var accumulated = '';
     try {
@@ -395,10 +1035,15 @@
         body: JSON.stringify({
           message: msg,
           conversation_id: activeKikiConvId,
-          language: kikiLanguage
+          language: kikiLanguage,
+          current_pose: ctxPose,
+          live_posture: livePosture
         }),
         signal: kikiAbortController.signal
       });
+      if (!resp.ok || !resp.body) {
+        throw new Error('Kiki service returned status ' + resp.status);
+      }
       var reader = resp.body.getReader();
       var dec = new TextDecoder();
       var buf = '';
@@ -406,54 +1051,90 @@
         var part = await reader.read();
         if (part.done) break;
         buf += dec.decode(part.value, { stream: true });
-        var events = buf.split('\n\n');
+        var events = buf.split(/\r?\n\r?\n/);
         buf = events.pop() || '';
         for (var i = 0; i < events.length; i++) {
-          var ev = events[i];
-          var line = ev.split('\n').find(function (l) { return l.startsWith('data: '); });
-          if (!line) continue;
-          try {
-            var payload = JSON.parse(line.slice(6));
-            if (payload.conversation_id) activeKikiConvId = payload.conversation_id;
-            if (payload.delta) {
-              accumulated += payload.delta;
-              bubbleBody.innerHTML = renderMarkdown(accumulated);
-              var mc = document.getElementById('kiki-messages');
-              if (mc) mc.scrollTop = mc.scrollHeight;
-            }
-            if (payload.done) {
-              if (!accumulated && payload.full_text) accumulated = payload.full_text;
-              bubbleBody.innerHTML = renderMarkdown(accumulated);
-              if (payload.follow_ups && payload.follow_ups.length) {
-                var chips = document.getElementById('kiki-chips');
-                if (chips) {
-                  chips.innerHTML = payload.follow_ups.map(function (q) {
-                    return '<button type="button" class="kiki-chip" onclick="sendProductionKikiChip(this.textContent)">' + esc(q) + '</button>';
-                  }).join('');
+          var evLines = events[i].split(/\r?\n/);
+          for (var j = 0; j < evLines.length; j++) {
+            var line = evLines[j];
+            if (line.indexOf('data: ') !== 0) continue;
+            try {
+              var payload = JSON.parse(line.slice(6));
+              if (payload.conversation_id) {
+                var changed = activeKikiConvId !== payload.conversation_id;
+                activeKikiConvId = payload.conversation_id;
+                if (changed) window.loadKikiConversations();
+              }
+              if (payload.delta) {
+                accumulated += payload.delta;
+                bubbleBody.innerHTML = renderMarkdown(accumulated);
+                var mc = document.getElementById('kiki-messages');
+                if (mc) mc.scrollTop = mc.scrollHeight;
+              }
+              if (payload.done) {
+                if (!accumulated && payload.full_text) accumulated = payload.full_text;
+                bubbleBody.innerHTML = renderMarkdown(accumulated);
+                if (payload.quota_exhausted || payload.provider_status === 'quota_exhausted') {
+                  showKikiQuotaBanner(true, 'Gemini quota limit reached — continuing with grounded text guidance.');
+                }
+                if (Array.isArray(payload.actions) && payload.actions.length) {
+                  executeKikiActions(payload.actions);
+                }
+                var fups = payload.follow_up_questions || payload.follow_ups || [];
+                if (fups.length) {
+                  var chips = document.getElementById('kiki-chips');
+                  if (chips) {
+                    chips.innerHTML = fups.map(function (q) {
+                      return '<button type="button" class="kiki-chip" onclick="sendProductionKikiChip(this.textContent)">' + esc(q) + '</button>';
+                    }).join('');
+                  }
                 }
               }
-            }
-          } catch (pe) {}
+            } catch (pe) {}
+          }
         }
       }
     } catch (e) {
-      if (e.name !== 'AbortError') {
-        bubbleBody.innerHTML = renderMarkdown(accumulated || 'Could not reach Kiki stream right now.');
+      if (timedOut) {
+        bubbleBody.innerHTML = renderMarkdown(accumulated || 'Kiki response timed out. Click Retry below.') +
+          '<div style="margin-top:8px;"><button type="button" class="kiki-mini-btn" onclick="regenerateKikiLast()">Retry Request</button></div>';
+      } else if (e.name !== 'AbortError') {
+        bubbleBody.innerHTML = renderMarkdown(accumulated || 'Could not reach Kiki stream right now.') +
+          '<div style="margin-top:8px;"><button type="button" class="kiki-mini-btn" onclick="regenerateKikiLast()">Retry Request</button></div>';
       }
     } finally {
+      clearTimeout(timeoutId);
       if (stopBtn) stopBtn.style.display = 'none';
       kikiAbortController = null;
-      /* Read reply aloud in natural female voice if Kiki read-aloud toggle active */
       var kSpeakBtn = document.getElementById('kiki-speak-toggle');
       var speakActive = kSpeakBtn && !kSpeakBtn.classList.contains('kiki-off');
-      if (speakActive && accumulated && window.speechSynthesis) {
-        var utt = new SpeechSynthesisUtterance(accumulated.replace(/[*#`]/g, '').slice(0, 600));
-        var voices = window.speechSynthesis.getVoices() || [];
-        var fem = voices.find(function (v) { return (v.lang || '').startsWith(kikiLanguage) && /female|samantha|karen|veena|lekha|google/i.test(v.name); })
-          || voices.find(function (v) { return /female|samantha|karen|veena|lekha/i.test(v.name); });
-        if (fem) utt.voice = fem;
-        utt.lang = kikiLanguage === 'kn' ? 'kn-IN' : (kikiLanguage === 'hi' ? 'hi-IN' : 'en-US');
-        window.speechSynthesis.speak(utt);
+      if (accumulated) {
+        updateKikiCaptions(accumulated);
+      }
+      if (speakActive && accumulated && !kikiQuotaExhausted && !kikiMuted) {
+        try {
+          await ensureCsrf();
+          var ttsRes = await origFetch('/api/kiki/tts', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: Object.assign({ 'Content-Type': 'application/json' }, csrfToken ? { 'X-CSRF-Token': csrfToken } : {}),
+            body: JSON.stringify({
+              text: accumulated,
+              character_state: (window.Kiki && window.Kiki._state) || 'idle'
+            })
+          });
+          var ttsData = ttsRes.ok ? await ttsRes.json() : null;
+          if (ttsData && ttsData.audio_wav_b64) {
+            await playKikiWavWithLipSync(ttsData.audio_wav_b64, ttsData.spoken_text || accumulated, 'idle');
+          } else {
+            showKikiTextOnlyNotice(accumulated, accumulated, 'idle', !!(ttsData && /quota|429/i.test(ttsData.message || '')));
+          }
+        } catch (ttsErr) {
+          showKikiTextOnlyNotice(accumulated, accumulated, 'idle', false);
+        }
+      } else {
+        if (kikiQuotaExhausted) showKikiTextOnlyNotice(accumulated, accumulated, 'idle', true);
+        else if (window.Kiki && window.Kiki.setState && window.Kiki._state === 'thinking') window.Kiki.setState('idle');
       }
     }
   }
@@ -473,7 +1154,8 @@
         var items = res.memories || [];
         list.innerHTML = items.length
           ? items.map(function (it) {
-              return '<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border-subtle);font-size:12.5px;"><span><b>' + esc(it.category) + ':</b> ' + esc(it.memory_text) + '</span><button class="kiki-mini-btn" onclick="deleteKikiMemoryItem(' + it.id + ')">Remove</button></div>';
+              var val = it.memory_value || it.memory_text || '';
+              return '<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border-subtle);font-size:12.5px;"><span><b>' + esc(it.category || it.memory_key || 'note') + ':</b> ' + esc(val) + '</span><button class="kiki-mini-btn" onclick="deleteKikiMemoryItem(' + it.id + ')">Remove</button></div>';
             }).join('')
           : '<div style="color:var(--muted);font-size:12.5px;">No saved personal memories yet.</div>';
       }
@@ -593,12 +1275,48 @@
     } catch (e) { KI.toast(e.message, 'error'); }
   };
 
+  window.previewTeacherAppPhoto = function (input) {
+    var img = document.getElementById('teacher-apply-photo-preview');
+    var lbl = document.getElementById('teacher-apply-photo-name');
+    if (lbl) lbl.textContent = (input && input.files && input.files[0]) ? input.files[0].name : 'No photo selected';
+    if (!img) return;
+    if (input && input.files && input.files[0]) {
+      var reader = new FileReader();
+      reader.onload = function (ev) {
+        img.src = ev.target.result;
+        img.style.display = 'block';
+      };
+      reader.readAsDataURL(input.files[0]);
+    } else {
+      img.style.display = 'none';
+    }
+  };
+
+  window.updateTeacherCertFileLabel = function (input) {
+    var lbl = document.getElementById('teacher-apply-cert-name');
+    if (lbl) lbl.textContent = (input && input.files && input.files[0]) ? input.files[0].name : 'No certificate selected';
+  };
+
   window.submitTeacherApplication = async function (ev) {
     if (ev) ev.preventDefault();
     if (!window.currentUser) return Auth.open('Please sign in first to submit a teacher application.');
     var formEl = document.getElementById('form-teacher-apply');
+    var errEl = document.getElementById('teacher-apply-error');
+    if (errEl) { errEl.style.display = 'none'; errEl.textContent = ''; }
+    var fullName = (formEl.querySelector('[name="full_name"]')?.value || '').trim();
+    var spec = (formEl.querySelector('[name="specialization"]')?.value || '').trim();
+    var quals = (formEl.querySelector('[name="qualifications"]')?.value || '').trim();
+    var langs = (formEl.querySelector('[name="languages"]')?.value || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+    if (!fullName || !spec || !quals || !langs.length) {
+      var msg = 'Please complete your legal name, languages, specialization, and RYT qualifications.';
+      if (errEl) { errEl.textContent = msg; errEl.style.display = 'block'; }
+      return KI.toast(msg, 'error');
+    }
     var photoInput = formEl.querySelector('input[name="photo"]');
-    var photoUrl = '';
+    var certInput = formEl.querySelector('input[name="private_cert"]');
+    var submitBtn = document.getElementById('btn-teacher-apply-submit');
+    if (submitBtn) submitBtn.disabled = true;
+    var photoUrl = formEl.dataset.existingPhotoUrl || '';
     try {
       if (photoInput && photoInput.files && photoInput.files[0]) {
         var ufd = new FormData();
@@ -611,25 +1329,66 @@
         if (!upResp.ok) throw new Error(upJson.message || 'Photo upload failed.');
         photoUrl = upJson.url || '';
       }
+      var availMode = (formEl.querySelector('[name="availability_mode"]')?.value || 'both');
       var payload = {
-        full_name: formEl.querySelector('[name="full_name"]').value.trim(),
+        full_name: fullName,
         verified_email: window.currentUser.email || '',
-        location: formEl.querySelector('[name="location"]').value.trim(),
-        languages: formEl.querySelector('[name="languages"]').value.split(',').map(function (s) { return s.trim(); }).filter(Boolean),
-        specialization: formEl.querySelector('[name="specialization"]').value.trim(),
-        years_experience: Number(formEl.querySelector('[name="years_experience"]').value || 0),
-        qualifications: formEl.querySelector('[name="qualifications"]').value.trim(),
-        certifications: formEl.querySelector('[name="certifications"]').value.trim(),
-        bio: formEl.querySelector('[name="bio"]').value.trim() || 'Yoga instructor applicant.',
-        availability_mode: formEl.querySelector('[name="availability_mode"]').value,
-        contact_public_consent: !!formEl.querySelector('[name="public_contact_consent"]').checked,
+        phone: (formEl.querySelector('[name="phone"]')?.value || '').trim(),
+        location: (formEl.querySelector('[name="location"]')?.value || '').trim(),
+        languages: langs,
+        specialization: spec,
+        years_experience: Number(formEl.querySelector('[name="years_experience"]')?.value || 0),
+        qualifications: quals,
+        certifications: (formEl.querySelector('[name="certifications"]')?.value || '').trim(),
+        bio: (formEl.querySelector('[name="bio"]')?.value || '').trim() || 'Yoga instructor applicant.',
+        online_available: availMode === 'both' || availMode === 'online',
+        offline_available: availMode === 'both' || availMode === 'offline',
+        availability_mode: availMode,
+        contact_public_consent: !!formEl.querySelector('[name="public_contact_consent"]')?.checked,
         photo_url: photoUrl
       };
       var d = await KI.api('/api/teachers/apply', { method: 'POST', body: payload });
+      if (certInput && certInput.files && certInput.files[0]) {
+        var cfd = new FormData();
+        cfd.append('file', certInput.files[0]);
+        await origFetch('/api/teachers/certification', {
+          method: 'POST', credentials: 'same-origin',
+          headers: csrfToken ? { 'X-CSRF-Token': csrfToken } : {}, body: cfd
+        });
+      }
       KI.toast(d.message || 'Teacher application submitted for review.', 'success');
       document.getElementById('modal-teacher-apply').style.display = 'none';
       loadMyTeacherProfile();
-    } catch (e) { KI.toast(e.message, 'error'); }
+    } catch (e) {
+      if (errEl) { errEl.textContent = e.message; errEl.style.display = 'block'; }
+      KI.toast(e.message, 'error');
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
+  };
+
+  window.openTeacherApplyModalPrefilled = async function () {
+    var modal = document.getElementById('modal-teacher-apply');
+    var formEl = document.getElementById('form-teacher-apply');
+    if (!modal || !formEl) return;
+    try {
+      var res = await KI.api('/api/teachers/me');
+      var t = res.profile || res.teacher;
+      if (t) {
+        if (formEl.querySelector('[name="full_name"]')) formEl.querySelector('[name="full_name"]').value = t.full_name || '';
+        if (formEl.querySelector('[name="phone"]')) formEl.querySelector('[name="phone"]').value = t.phone || '';
+        if (formEl.querySelector('[name="location"]')) formEl.querySelector('[name="location"]').value = t.location || '';
+        if (formEl.querySelector('[name="languages"]')) formEl.querySelector('[name="languages"]').value = t.languages || '';
+        if (formEl.querySelector('[name="specialization"]')) formEl.querySelector('[name="specialization"]').value = t.specialization || '';
+        if (formEl.querySelector('[name="years_experience"]')) formEl.querySelector('[name="years_experience"]').value = t.years_experience || 0;
+        if (formEl.querySelector('[name="qualifications"]')) formEl.querySelector('[name="qualifications"]').value = t.qualifications || '';
+        if (formEl.querySelector('[name="certifications"]')) formEl.querySelector('[name="certifications"]').value = t.certifications || '';
+        if (formEl.querySelector('[name="bio"]')) formEl.querySelector('[name="bio"]').value = t.bio || '';
+        if (formEl.querySelector('[name="availability_mode"]')) formEl.querySelector('[name="availability_mode"]').value = t.availability_mode || 'both';
+        formEl.dataset.existingPhotoUrl = t.photo_url || '';
+      }
+    } catch (e) {}
+    modal.style.display = 'flex';
   };
 
   window.loadMyTeacherProfile = async function () {
@@ -640,11 +1399,16 @@
       if (!el) return;
       var t = res.profile || res.teacher;
       if (!t) {
-        el.innerHTML = '<div class="empty-state"><h3>Not registered as a Yoga Teacher yet</h3><p style="font-size:13px;margin:8px 0 16px;">Apply with your real credentials. An administrator reviews every application before your profile goes live.</p><button class="btn btn-terracotta" onclick="document.getElementById(\'modal-teacher-apply\').style.display=\'flex\'">Apply as Yoga Teacher</button></div>';
+        el.innerHTML = '<div class="empty-state"><h3>Not registered as a Yoga Teacher yet</h3><p style="font-size:13px;margin:8px 0 16px;">Apply with your real credentials. An administrator reviews every application before your profile goes live.</p><button class="btn btn-terracotta" onclick="openTeacherApplyModalPrefilled()">Apply as Yoga Teacher</button></div>';
       } else {
-        el.innerHTML = '<div class="card"><h3>Instructor Status: <span style="color:var(--pink-light);text-transform:uppercase;">' + esc(t.verification_status) + '</span></h3>' +
+        var st = String(t.verification_status || 'pending').toLowerCase();
+        var resubmitBtn = (st === 'changes_requested' || st === 'rejected' || st === 'pending')
+          ? '<button class="btn btn-terracotta" onclick="openTeacherApplyModalPrefilled()">Edit &amp; Resubmit Application</button>'
+          : '';
+        el.innerHTML = '<div class="card"><h3>Instructor Status: <span style="color:var(--pink-light);text-transform:uppercase;">' + esc(t.verification_status.replace(/_/g, ' ')) + '</span></h3>' +
           '<p style="font-size:13.5px;color:var(--muted);margin-top:6px;">' + esc(t.full_name) + ' • ' + esc(t.specialization) + ' • ' + esc(t.verification_notes || 'Waiting for verification review.') + '</p>' +
           '<div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">' +
+            resubmitBtn +
             '<label class="btn btn-secondary" style="cursor:pointer;">Upload Private Certification (PDF/Image)<input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" style="display:none;" onchange="uploadPrivateCert(this.files[0])"></label>' +
             '<button class="btn btn-secondary" onclick="switchView(\'messages\')">Open Student Messages →</button>' +
           '</div></div>';
@@ -943,30 +1707,70 @@
     } catch (e) { KI.toast(e.message, 'error'); }
   };
 
+  var msgErrCount = 0;
+  var unreadPollTimer = null;
+  var unreadErrCount = 0;
+
+  function scheduleMessagePoll() {
+    if (msgPollTimer) { clearTimeout(msgPollTimer); msgPollTimer = null; }
+    var delay = Math.min(36000, 4500 * Math.pow(2, msgErrCount));
+    msgPollTimer = setTimeout(async function () {
+      if (document.body.dataset.view === 'messages' && activeConversationId && !document.hidden) {
+        try {
+          await window.openConversationThread(activeConversationId);
+          msgErrCount = 0;
+        } catch (e) {
+          msgErrCount = Math.min(3, msgErrCount + 1);
+        }
+      }
+      if (document.body.dataset.view === 'messages') scheduleMessagePoll();
+    }, delay);
+  }
+
   /* Hook switchView cleanly */
   var origSwitchView = window.switchView;
-  window.switchView = function (viewName) {
-    if (typeof origSwitchView === 'function') origSwitchView(viewName);
-    if (msgPollTimer) { clearInterval(msgPollTimer); msgPollTimer = null; }
+  window.switchView = function (viewName, skipHistory) {
+    if (typeof origSwitchView === 'function') origSwitchView(viewName, skipHistory);
+    if (msgPollTimer) { clearTimeout(msgPollTimer); msgPollTimer = null; }
+    msgErrCount = 0;
     if (viewName === 'progress') window.loadProductionDashboard();
     if (viewName === 'teachers') window.loadTeachersDirectory();
     if (viewName === 'teacher-dashboard') window.loadMyTeacherProfile();
     if (viewName === 'profile') window.loadSecurityProfileView();
     if (viewName === 'messages') {
       window.loadMessagesView();
-      msgPollTimer = setInterval(function () {
-        if (document.body.dataset.view === 'messages' && activeConversationId) {
-          window.openConversationThread(activeConversationId);
-        }
-      }, 4500);
+      scheduleMessagePoll();
     }
   };
+
+  function scheduleUnreadPoll() {
+    if (unreadPollTimer) clearTimeout(unreadPollTimer);
+    var delay = Math.min(120000, 15000 * Math.pow(2, unreadErrCount));
+    unreadPollTimer = setTimeout(async function () {
+      if (window.currentUser && window.currentUser.id && !document.hidden) {
+        try {
+          var r = await KI.api('/api/messages/conversations');
+          unreadErrCount = 0;
+          var b = document.getElementById('nav-msg-unread');
+          if (b) {
+            var n = Number(r.unread_total || 0);
+            b.textContent = n;
+            b.style.display = n > 0 ? 'inline-flex' : 'none';
+          }
+        } catch (e) {
+          unreadErrCount = Math.min(3, unreadErrCount + 1);
+        }
+      }
+      scheduleUnreadPoll();
+    }, delay);
+  }
 
   /* Wire Kiki form submission to real SSE streaming + connect initial boot */
   document.addEventListener('DOMContentLoaded', function () {
     applyTheme(localStorage.getItem('ki_theme') || 'dark');
     ensureCsrf();
     window.refreshKikiStatus();
+    window.loadKikiConversations();
 
     var kForm = document.getElementById('kiki-form');
     if (kForm) {
@@ -984,18 +1788,13 @@
     var langSel = document.getElementById('kiki-lang-select');
     if (langSel) langSel.value = kikiLanguage;
 
-    /* Periodically refresh unread message badge when signed in */
-    setInterval(function () {
-      if (window.currentUser && window.currentUser.id) {
-        KI.api('/api/messages/conversations').then(function (r) {
-          var b = document.getElementById('nav-msg-unread');
-          if (b) {
-            var n = Number(r.unread_total || 0);
-            b.textContent = n;
-            b.style.display = n > 0 ? 'inline-flex' : 'none';
-          }
-        }).catch(function () {});
-      }
-    }, 15000);
+    var volSlider = document.getElementById('kiki-vol-slider');
+    if (volSlider) volSlider.value = String(kikiVolume);
+    var ccBtn = document.getElementById('kiki-cc-toggle');
+    if (ccBtn) ccBtn.classList.toggle('active', kikiCaptionsOn);
+    updateKikiCaptions();
+
+    /* Adaptive exponential-backoff unread message badge refresh */
+    scheduleUnreadPoll();
   });
 })();

@@ -28,6 +28,8 @@ CREATE TABLE IF NOT EXISTS users (
     backup_codes_json TEXT,
     phone TEXT DEFAULT '',
     terms_accepted_at TIMESTAMP,
+    show_online_presence INTEGER NOT NULL DEFAULT 1,
+    last_seen_at TIMESTAMP,
     last_login_at TIMESTAMP,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
@@ -345,6 +347,9 @@ CREATE TABLE IF NOT EXISTS yoga_teacher_profiles (
     years_experience INTEGER NOT NULL DEFAULT 0,
     qualifications TEXT NOT NULL DEFAULT '',
     certifications TEXT NOT NULL DEFAULT '',
+    private_cert_path TEXT DEFAULT '',
+    phone_verified INTEGER NOT NULL DEFAULT 0,
+    email_verified_contact INTEGER NOT NULL DEFAULT 0,
     bio TEXT NOT NULL DEFAULT '',
     online_available INTEGER NOT NULL DEFAULT 1,
     offline_available INTEGER NOT NULL DEFAULT 0,

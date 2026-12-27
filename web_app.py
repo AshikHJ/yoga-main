@@ -9,6 +9,7 @@ import hmac
 import json
 import logging
 import os
+import queue
 import socket
 import threading
 import secrets
@@ -21,6 +22,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import requests
 from flask import Flask, g, jsonify, redirect, render_template, request, send_from_directory, session
 from flask_cors import CORS
+from werkzeug.exceptions import HTTPException
 
 from security.middleware import (
     RateLimiter,
@@ -51,7 +53,6 @@ from recommendation.session_planner import SessionPlanner
 from coach.coach_engine import CoachEngine
 from coach.conversation import ConversationalCoach
 from coach.state_machine import SessionState, SessionStateMachine
-from voice.voice_manager import CoachingEvent, Priority, VoiceManager, VoiceState, get_voice_manager
 from payment.razorpay_client import get_razorpay_client
 from payment.entitlements import EntitlementService
 from coach.kiki import KikiService, KikiCharacterState, determine_kiki_state
@@ -86,6 +87,32 @@ CORS(app, origins=allowed_origins, supports_credentials=True)
 
 rate_limiter = RateLimiter()
 
+# Short-TTL cache for valid auth_session_id lookups (invalidated on revocation/logout)
+_AUTH_SESSION_CACHE_TTL = 5.0
+_auth_session_cache: Dict[str, Tuple[float, Any]] = {}
+_auth_session_cache_lock = threading.Lock()
+
+# Bounded background queue for async api_usage_logs inserts so HTTP responses stay fast
+_api_log_queue: queue.Queue = queue.Queue(maxsize=500)
+
+
+def _api_log_worker() -> None:
+    while True:
+        item = _api_log_queue.get()
+        if item is None:
+            break
+        try:
+            db.log_api_usage(**item)
+        except Exception:
+            pass
+        finally:
+            _api_log_queue.task_done()
+
+
+_api_log_thread = threading.Thread(target=_api_log_worker, name="ki-api-usage-logger", daemon=True)
+_api_log_thread.start()
+
+
 @app.before_request
 def _security_before_request():
     """Enforces HTTPS, CSRF origin/token checks, session revocation, and timing telemetry."""
@@ -102,28 +129,76 @@ def _security_before_request():
 
     sess_token_id = session.get("auth_session_id")
     if sess_token_id and session.get("user_id"):
-        if not db.get_auth_session(str(sess_token_id)):
+        sid_key = str(sess_token_id)
+        now_m = time.monotonic()
+        # Evict cache immediately on session mutation endpoints
+        if request.path in ("/api/logout", "/api/auth/logout-all") or "/sessions/" in request.path:
+            with _auth_session_cache_lock:
+                _auth_session_cache.pop(sid_key, None)
+        cached_row = None
+        use_cache = request.method in ("GET", "HEAD") and not app.config.get("TESTING", False)
+        if use_cache:
+            with _auth_session_cache_lock:
+                hit = _auth_session_cache.get(sid_key)
+                if hit and hit[0] > now_m:
+                    cached_row = hit[1]
+        if cached_row is None:
+            cached_row = db.get_auth_session(sid_key)
+            if cached_row and use_cache:
+                with _auth_session_cache_lock:
+                    _auth_session_cache[sid_key] = (now_m + _AUTH_SESSION_CACHE_TTL, cached_row)
+        if not cached_row:
+            with _auth_session_cache_lock:
+                _auth_session_cache.pop(sid_key, None)
             session.clear()
             return jsonify({"status": "error", "code": "SESSION_REVOKED", "message": "Session has been signed out."}), 401
 
+
 @app.after_request
 def set_security_headers(response):
-    """Sets defense-in-depth CSP, security headers, and records sanitized API telemetry."""
+    """Sets defense-in-depth CSP, security headers, and records sanitized API telemetry asynchronously."""
     response = apply_security_headers(response, is_production=settings.IS_PRODUCTION)
     if request.path.startswith("/api/") and request.path != "/api/analyze_posture":
+        start = getattr(g, "request_start", None)
+        latency_ms = round((time.monotonic() - start) * 1000.0, 2) if start else 0.0
+        payload = {
+            "endpoint": request.path[:120],
+            "method": request.method,
+            "status_code": response.status_code,
+            "latency_ms": latency_ms,
+            "user_id": session.get("user_id"),
+        }
         try:
-            start = getattr(g, "request_start", None)
-            latency_ms = round((time.monotonic() - start) * 1000.0, 2) if start else 0.0
-            db.log_api_usage(
-                endpoint=request.path[:120],
-                method=request.method,
-                status_code=response.status_code,
-                latency_ms=latency_ms,
-                user_id=session.get("user_id"),
-            )
-        except Exception:
+            _api_log_queue.put_nowait(payload)
+        except queue.Full:
             pass
     return response
+
+
+@app.errorhandler(404)
+def handle_404_error(err):
+    if request.path.startswith("/api/"):
+        return jsonify({"status": "error", "message": "Requested endpoint not found."}), 404
+    return err
+
+
+@app.errorhandler(405)
+def handle_405_error(err):
+    if request.path.startswith("/api/"):
+        return jsonify({"status": "error", "message": "HTTP method not allowed for this endpoint."}), 405
+    return err
+
+
+@app.errorhandler(Exception)
+def handle_unexpected_exception(err):
+    if isinstance(err, HTTPException):
+        if request.path.startswith("/api/"):
+            return jsonify({"status": "error", "message": err.description or "Request error."}), int(err.code or 400)
+        return err
+    logging.getLogger(__name__).exception("Unhandled exception on %s %s", request.method, request.path)
+    if request.path.startswith("/api/"):
+        return jsonify({"status": "error", "message": "Internal server error while processing request."}), 500
+    return "Internal server error", 500
 
 db = Database()
 rate_limiter.attach_db(lambda: db, enabled=settings.SHARED_RATE_LIMIT)
@@ -131,30 +206,34 @@ posture_checker = PostureChecker()
 recommender = PoseRecommender(db)
 session_planner = SessionPlanner(db)
 conversational_coach = ConversationalCoach(db=db)
-voice_manager = get_voice_manager()
 razorpay_client = get_razorpay_client()
 kiki_service = KikiService(db=db)
 agent_orchestrator = YogaAgentOrchestrator(posture_checker=posture_checker, db=db)
 
 # Thread-safe in-memory cache for catalog poses
 _poses_cache_lock = threading.Lock()
+_poses_cache_ts = time.monotonic()
+_POSES_CACHE_TTL = 30.0
 all_poses_cache = db.get_all_poses()
 
 
 def get_cached_poses() -> List[Dict[str, Any]]:
-    """Returns the cached list of all yoga poses, reloading from DB if empty."""
-    global all_poses_cache
+    """Returns the cached list of all yoga poses, refreshing periodically on TTL expiry."""
+    global all_poses_cache, _poses_cache_ts
+    now_m = time.monotonic()
     with _poses_cache_lock:
-        if not all_poses_cache:
+        if not all_poses_cache or (now_m - _poses_cache_ts > _POSES_CACHE_TTL):
             all_poses_cache = db.get_all_poses()
+            _poses_cache_ts = now_m
         return all_poses_cache
 
 
 def refresh_poses_cache() -> List[Dict[str, Any]]:
-    """Refreshes the in-memory poses cache directly from SQLite."""
-    global all_poses_cache
+    """Refreshes the in-memory poses cache directly from the database."""
+    global all_poses_cache, _poses_cache_ts
     with _poses_cache_lock:
         all_poses_cache = db.get_all_poses()
+        _poses_cache_ts = time.monotonic()
         return all_poses_cache
 
 
@@ -277,6 +356,12 @@ def serve_assets(filename):
     return send_from_directory(str(Path("assets").resolve()), filename)
 
 
+@app.route("/favicon.ico")
+def serve_favicon():
+    """Serves favicon cleanly without 404s."""
+    return send_from_directory(str(Path("assets").resolve()), "logo.png")
+
+
 # Contract for professional per-pose reference photographs.
 # Drop one realistic photo per pose into static/images/poses/ using the
 # basename below (any of .jpg/.jpeg/.webp/.png). The frontend discovers
@@ -342,14 +427,17 @@ def pose_photos():
 @app.route("/api/poses", methods=["GET"])
 def get_poses():
     """Returns all yoga poses with rules."""
-    poses = refresh_poses_cache()
+    poses = get_cached_poses()
     return jsonify(poses)
 
 
 @app.route("/api/surya", methods=["GET"])
 def get_surya_poses():
     """Returns 12-step Surya Namaskar sequence."""
-    surya = db.get_surya_namaskar_poses()
+    surya = sorted(
+        [p for p in get_cached_poses() if p.get("category") == "Surya Namaskar"],
+        key=lambda x: x.get("id", 0),
+    )
     return jsonify(surya)
 
 
@@ -1225,7 +1313,6 @@ def start_session():
     if exercises:
         engine = get_coach_engine_for_user(user_id)
         engine.load_exercise(exercises[0])
-        voice_manager.set_context(session_id=plan_id, pose_id=exercises[0].get("name"))
 
     snapshot = controller.get_snapshot()
 
@@ -1411,9 +1498,6 @@ def complete_session():
     session_plan_id = str(data.get("session_plan_id", f"plan_{user_id}"))[:64]
     best_pose = str(data.get("best_pose", ""))[:64]
     weakest_joint = str(data.get("weakest_joint", ""))[:64]
-
-    # Stop voice coaching when session completes
-    voice_manager.on_session_completed()
 
     # Clear active session controller
     clear_session_controller_for_user(user_id)
@@ -1937,76 +2021,6 @@ def session_evaluate_frame():
 
 
 
-@app.route("/api/voice/stop", methods=["POST"])
-def voice_stop():
-    """Immediately cancels active speech and clears voice queue."""
-    voice_manager.stop()
-    return jsonify({"status": "success", "voice": voice_manager.get_status()})
-
-
-@app.route("/api/voice/resume", methods=["POST"])
-def voice_resume():
-    """Resets stopped flag, allowing speech to resume."""
-    voice_manager.resume()
-    return jsonify({"status": "success", "voice": voice_manager.get_status()})
-
-
-@app.route("/api/voice/mute", methods=["POST"])
-def voice_mute():
-    """Mutes voice coaching."""
-    voice_manager.mute()
-    return jsonify({"status": "success", "voice": voice_manager.get_status()})
-
-
-@app.route("/api/voice/unmute", methods=["POST"])
-def voice_unmute():
-    """Unmutes voice coaching."""
-    voice_manager.unmute()
-    return jsonify({"status": "success", "voice": voice_manager.get_status()})
-
-
-@app.route("/api/voice/toggle_mute", methods=["POST"])
-def voice_toggle_mute():
-    """Toggles muted state."""
-    is_muted = voice_manager.toggle_mute()
-    return jsonify({"status": "success", "is_muted": is_muted, "voice": voice_manager.get_status()})
-
-
-@app.route("/api/voice/interrupt", methods=["POST"])
-def voice_interrupt():
-    """Interrupts active TTS when practitioner starts speaking."""
-    voice_manager.interrupt_for_listening()
-    return jsonify({"status": "success", "voice": voice_manager.get_status()})
-
-
-@app.route("/api/voice/status", methods=["GET"])
-def voice_status():
-    """Returns real-time voice controller status."""
-    return jsonify({"status": "success", "voice": voice_manager.get_status()})
-
-
-@app.route("/api/voice/speak", methods=["POST"])
-def voice_speak():
-    """Queues a validated speech request."""
-    data = request.get_json(silent=True) or {}
-    text = data.get("text", "")
-    priority_str = data.get("priority", "NORMAL").upper()
-    priority = getattr(Priority, priority_str, Priority.NORMAL)
-    event_key = data.get("event_key", "")
-    pose_id = data.get("pose_id")
-    session_id = data.get("session_id")
-
-    accepted = voice_manager.speak(
-        text=text,
-        priority=priority,
-        event_key=event_key,
-        pose_id=pose_id,
-        session_id=session_id,
-    )
-    status = "success" if accepted else "rejected"
-    return jsonify({"status": status, "accepted": accepted, "voice": voice_manager.get_status()})
-
-
 # ==========================================
 # PWA & Web Manifest
 # ==========================================
@@ -2495,4 +2509,4 @@ if __name__ == "__main__":
     print("   * Database Backend:      " + db.backend.upper())
     print("=" * 65)
 
-    app.run(host=bind_host, port=port, debug=False)
+    app.run(host=bind_host, port=port, debug=False, threaded=True)

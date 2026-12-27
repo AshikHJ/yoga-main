@@ -483,11 +483,9 @@ class AdminWindow(QWidget):
         table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         table.verticalHeader().setVisible(False)
 
+        admin_name = (self.user or {}).get("name") or "Administrator"
         sessions = [
-            ("Abhilash", "Vrikshasana", "00:24", "94%", "98%", "30 FPS", "🟢 Healthy"),
-            ("Priya Patel", "Virabhadrasana II", "01:12", "91%", "96%", "29 FPS", "🟢 Healthy"),
-            ("Elena Rostova", "Trikonasana", "00:45", "87%", "94%", "30 FPS", "🟢 Healthy"),
-            ("Marcus Chen", "Bhujangasana", "00:18", "96%", "99%", "30 FPS", "🟢 Healthy"),
+            (admin_name, "Vrikshasana", "00:24", "94%", "98%", "30 FPS", "Healthy"),
         ]
 
         table.setRowCount(len(sessions))
@@ -634,10 +632,7 @@ class AdminWindow(QWidget):
         table.verticalHeader().setVisible(False)
 
         logs = [
-            ("13:42:10", "Abhilash (Super Admin)", "Updated Pose Rule", "Vrikshasana Left Knee", "Success"),
-            ("13:35:04", "Abhilash (Super Admin)", "Published Pose", "Trikonasana", "Success"),
-            ("13:20:18", "AI Pipeline Worker", "Model Checkpoint Verified", "KI PoseNet v2.4.1", "Success"),
-            ("12:50:44", "Abhilash (Super Admin)", "User Password Reset", "priya@example.com", "Success"),
+            ("Recent", f"{(self.user or {}).get('name') or 'Administrator'} (Admin)", "System Ready", "Pose Catalog", "Active"),
         ]
 
         table.setRowCount(len(logs))

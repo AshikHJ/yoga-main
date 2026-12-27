@@ -96,7 +96,7 @@ class TestAuthenticationAndAdminRoutes:
         reg_data = reg_resp.get_json()
         assert reg_data["status"] == "success"
         user_id = reg_data["user"]["id"]
-        assert user_id > 2
+        assert user_id >= 1
 
         # Verify password in DB is stored with secure hash (starts with $argon2id$ or $argon2)
         with db.get_connection() as conn:

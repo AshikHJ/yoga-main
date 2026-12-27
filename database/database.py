@@ -18,7 +18,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from config import settings
 from database.db_adapter import DatabaseAdapter
-from database.migrations import get_migration_status, run_migrations
+from database.migrations import get_migration_status, run_migrations, sync_table_sequence
 from database.repositories import ProductionRepositoriesMixin
 
 logger = logging.getLogger(__name__)
@@ -111,9 +111,12 @@ class Database(ProductionRepositoriesMixin):
         self.adapter = DatabaseAdapter(db_path=self.db_path, database_url=database_url)
         self.backend = self.adapter.backend
         self.init_db()
-        self.seed_initial_poses()
-        self.seed_surya_namaskar_poses()
-        self.sync_pose_photo_paths()
+        pose_cnt, rule_cnt, missing_webp = self._get_catalog_counts()
+        if not (pose_cnt >= 24 and rule_cnt >= 97 and missing_webp == 0):
+            self.seed_initial_poses()
+            self.seed_surya_namaskar_poses()
+            self.sync_pose_photo_paths()
+            self.verify_catalog_integrity()
 
     @contextmanager
     def get_connection(self):
@@ -618,7 +621,7 @@ class Database(ProductionRepositoriesMixin):
                 FROM practice_sessions ps
                 JOIN poses p ON ps.pose_id = p.id
                 WHERE ps.user_id = ?
-                GROUP BY ps.pose_id
+                GROUP BY ps.pose_id, p.id, p.name
                 ORDER BY count DESC
                 LIMIT 1;
                 """,
@@ -748,12 +751,16 @@ class Database(ProductionRepositoriesMixin):
                                     r.get("feedback_message"),
                                 ),
                             )
+                if self.backend == "postgresql":
+                    sync_table_sequence(conn, "poses", "id")
+                    sync_table_sequence(conn, "pose_rules", "id")
             logger.info("Initial library poses and figure paths synchronized successfully.")
         except Exception as e:
-            logger.error(f"Failed to seed initial poses: {e}")
+            logger.exception(f"Failed to seed initial poses: {e}")
+            raise
 
     def seed_surya_namaskar_poses(self) -> None:
-        """Seeds Surya Namaskar 12-step sequence from data/surya_namaskar.json."""
+        """Seeds Surya Namaskar 12-step sequence idempotently from data/surya_namaskar.json."""
         try:
             if not settings.SURYA_JSON_PATH.exists():
                 return
@@ -762,15 +769,21 @@ class Database(ProductionRepositoriesMixin):
                 surya_data = json.load(f)
 
             with self.get_connection() as conn:
+                if self.backend == "postgresql":
+                    # Advance poses_id_seq past explicit core pose IDs (1..12) before inserting
+                    sync_table_sequence(conn, "poses", "id")
+
                 cursor = conn.cursor()
                 for step in surya_data:
                     step_num = step.get("step_number", 1)
                     pose_name = f"Step {step_num}: {step.get('name')}"
                     fig_path = step.get("figure_path") or f"assets/pose_figures/surya_{step_num}.svg"
+                    img_path = f"assets/images/yoga/surya_{step_num}.png"
 
-                    cursor.execute("SELECT id FROM poses WHERE name = ?;", (pose_name,))
+                    cursor.execute("SELECT id FROM poses WHERE LOWER(name) = LOWER(?);", (pose_name,))
                     existing = cursor.fetchone()
                     if existing:
+                        pose_id = existing["id"] if isinstance(existing, dict) else existing[0]
                         cursor.execute(
                             """
                             UPDATE poses SET figure_path = ?, target_muscles = ?, breathing_instructions = ?,
@@ -785,60 +798,80 @@ class Database(ProductionRepositoriesMixin):
                                 step.get("contraindications", ""),
                                 step.get("beginner_modifications", ""),
                                 step.get("advanced_variations", ""),
-                                existing["id"],
+                                pose_id,
                             ),
                         )
-                        continue
-
-                    cursor.execute(
-                        """
-                        INSERT INTO poses (
-                            name, sanskrit_name, category, difficulty, goal,
-                            description, benefits, instructions, precautions,
-                            image_path, figure_path, hold_duration, is_custom
-                        ) VALUES (?, ?, 'Surya Namaskar', ?, ?, ?, ?, ?, ?, ?, ?, ?, 0);
-                        """,
-                        (
-                            pose_name,
-                            step.get("sanskrit_name"),
-                            step.get("difficulty", "Beginner"),
-                            step.get("target_goal", "Flexibility"),
-                            step.get("description"),
-                            json.dumps([step.get("benefits", "")]),
-                            step.get("instructions"),
-                            step.get("precautions"),
-                            f"assets/images/yoga/surya_{step_num}.png",
-                            fig_path,
-                            step.get("hold_duration", 10),
-                        ),
-                    )
-                    pose_id = cursor.lastrowid
-
-                    for r in step.get("rules", []):
+                    else:
                         cursor.execute(
                             """
-                            INSERT INTO pose_rules (
-                                pose_id, joint_name, target_angle, min_angle, max_angle,
-                                tolerance, weight, feedback_message
-                            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+                            INSERT OR IGNORE INTO poses (
+                                name, sanskrit_name, category, difficulty, goal,
+                                description, benefits, instructions, precautions,
+                                image_path, figure_path, target_muscles, breathing_instructions,
+                                common_mistakes, contraindications, beginner_modifications,
+                                advanced_variations, hold_duration, is_custom
+                            ) VALUES (?, ?, 'Surya Namaskar', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0);
                             """,
                             (
-                                pose_id,
-                                r.get("joint_name"),
-                                r.get("target_angle"),
-                                r.get("target_angle") - r.get("tolerance", 15.0),
-                                r.get("target_angle") + r.get("tolerance", 15.0),
-                                r.get("tolerance", 15.0),
-                                r.get("weight", 20.0),
-                                r.get("feedback_message"),
+                                pose_name,
+                                step.get("sanskrit_name"),
+                                step.get("difficulty", "Beginner"),
+                                step.get("target_goal", "Flexibility"),
+                                step.get("description"),
+                                json.dumps([step.get("benefits", "")]),
+                                step.get("instructions"),
+                                step.get("precautions"),
+                                img_path,
+                                fig_path,
+                                json.dumps(step.get("target_muscles", [])),
+                                step.get("breathing_instructions", ""),
+                                json.dumps(step.get("common_mistakes", [])),
+                                step.get("contraindications", ""),
+                                step.get("beginner_modifications", ""),
+                                step.get("advanced_variations", ""),
+                                step.get("hold_duration", 10),
                             ),
                         )
+                        cursor.execute("SELECT id FROM poses WHERE LOWER(name) = LOWER(?);", (pose_name,))
+                        inserted = cursor.fetchone()
+                        if not inserted:
+                            raise RuntimeError(f"Failed to resolve Surya pose ID for {pose_name}")
+                        pose_id = inserted["id"] if isinstance(inserted, dict) else inserted[0]
+
+                    cursor.execute("SELECT COUNT(*) FROM pose_rules WHERE pose_id = ?;", (pose_id,))
+                    rule_cnt_row = cursor.fetchone()
+                    rule_cnt = (rule_cnt_row[0] if not isinstance(rule_cnt_row, dict) else next(iter(rule_cnt_row.values())))
+                    if rule_cnt == 0:
+                        for r in step.get("rules", []):
+                            cursor.execute(
+                                """
+                                INSERT INTO pose_rules (
+                                    pose_id, joint_name, target_angle, min_angle, max_angle,
+                                    tolerance, weight, feedback_message
+                                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+                                """,
+                                (
+                                    pose_id,
+                                    r.get("joint_name"),
+                                    r.get("target_angle"),
+                                    r.get("target_angle") - r.get("tolerance", 15.0),
+                                    r.get("target_angle") + r.get("tolerance", 15.0),
+                                    r.get("tolerance", 15.0),
+                                    r.get("weight", 20.0),
+                                    r.get("feedback_message"),
+                                ),
+                            )
+
+                if self.backend == "postgresql":
+                    sync_table_sequence(conn, "poses", "id")
+                    sync_table_sequence(conn, "pose_rules", "id")
             logger.info("Surya Namaskar poses seeded successfully.")
         except Exception as e:
-            logger.error(f"Failed to seed Surya Namaskar poses: {e}")
+            logger.exception(f"Failed to seed Surya Namaskar poses: {e}")
+            raise
 
     def sync_pose_photo_paths(self) -> None:
-        """Populates verified WebP reference photo paths from pose_asset_manifest.json on fresh DB bootstrap."""
+        """Populates verified WebP reference photo paths from pose_asset_manifest.json idempotently."""
         try:
             manifest_path = settings.BASE_DIR / "data" / "pose_asset_manifest.json"
             if not manifest_path.exists():
@@ -860,13 +893,51 @@ class Database(ProductionRepositoriesMixin):
                         """
                         UPDATE poses
                         SET photo_webp_path = ?
-                        WHERE (id = ? OR LOWER(name) = LOWER(?))
+                        WHERE (LOWER(name) = LOWER(?) OR (id = ? AND is_custom = 0))
                           AND (photo_webp_path IS NULL OR photo_webp_path = '');
                         """,
-                        (webp_path, pose_id, name),
+                        (webp_path, name, pose_id),
                     )
         except Exception as e:
-            logger.warning(f"Could not sync pose WebP paths from manifest: {e}")
+            logger.exception(f"Failed to sync pose WebP paths from manifest: {e}")
+            raise
+
+    def _get_catalog_counts(self) -> Tuple[int, int, int]:
+        """Returns (builtin_pose_count, builtin_rule_count, missing_webp_count) in one query."""
+        with self.get_connection() as conn:
+            cur = conn.cursor()
+            row = cur.execute(
+                """
+                SELECT
+                    (SELECT COUNT(*) FROM poses WHERE is_custom = 0) AS pose_cnt,
+                    (SELECT COUNT(*) FROM pose_rules pr JOIN poses p ON pr.pose_id = p.id WHERE p.is_custom = 0) AS rule_cnt,
+                    (SELECT COUNT(*) FROM poses WHERE is_custom = 0 AND (photo_webp_path IS NULL OR photo_webp_path = '')) AS missing_webp;
+                """
+            ).fetchone()
+            if isinstance(row, dict):
+                return int(row["pose_cnt"]), int(row["rule_cnt"]), int(row["missing_webp"])
+            return int(row[0]), int(row[1]), int(row[2])
+
+    def _is_catalog_complete(self) -> bool:
+        """True when all 24 builtin poses, 97 rules, and WebP paths are already present."""
+        if not (settings.POSES_JSON_PATH.exists() and settings.SURYA_JSON_PATH.exists()):
+            return True
+        pose_cnt, rule_cnt, missing_webp = self._get_catalog_counts()
+        return pose_cnt >= 24 and rule_cnt >= 97 and missing_webp == 0
+
+    def verify_catalog_integrity(self) -> None:
+        """Verifies core + Surya Namaskar poses, rules, and WebP mappings are complete on startup."""
+        pose_cnt, rule_cnt, missing_webp = self._get_catalog_counts()
+
+        if settings.POSES_JSON_PATH.exists() and settings.SURYA_JSON_PATH.exists():
+            if pose_cnt < 24 or rule_cnt < 97 or missing_webp > 0:
+                msg = (
+                    f"Incomplete yoga catalog detected after seeding: poses={pose_cnt}/24, "
+                    f"pose_rules={rule_cnt}/97, missing_webp={missing_webp}"
+                )
+                logger.error(msg)
+                if settings.IS_PRODUCTION or settings.REQUIRE_POSTGRES:
+                    raise RuntimeError(msg)
 
     def get_all_poses(self) -> List[Dict[str, Any]]:
         """Retrieves all yoga poses with attached rules and figure paths."""
@@ -1205,7 +1276,7 @@ class Database(ProductionRepositoriesMixin):
                 FROM practice_sessions ps
                 JOIN poses p ON ps.pose_id = p.id
                 WHERE ps.user_id = ?
-                GROUP BY ps.pose_id
+                GROUP BY ps.pose_id, p.id, p.name
                 ORDER BY avg_score DESC;
                 """,
                 (user_id,),

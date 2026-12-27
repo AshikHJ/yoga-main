@@ -101,8 +101,7 @@ class VoiceManager:
     ENCOURAGEMENT_COOLDOWN: float = 8.0
     POSE_INSTRUCTION_COOLDOWN: float = 10.0
 
-    def __init__(self, backend_tts_enabled: bool = False):
-        self.backend_tts_enabled = backend_tts_enabled
+    def __init__(self):
         self._state = VoiceState.IDLE
         self._is_muted = False
         self._is_stopped = False
@@ -120,13 +119,7 @@ class VoiceManager:
         self.active_session_id: Optional[str] = None
         self.active_pose_id: Optional[Any] = None
         
-        # Audio playback engine state (for offline pyttsx3 if active)
-        self._tts_engine = None
-        self._tts_worker_thread: Optional[threading.Thread] = None
-        self._stop_event = threading.Event()
-        self._speech_event = threading.Event()
-        
-        # Listeners for frontend sync or telemetry
+        # Listeners for event/Gemini dispatch sync
         self._state_listeners: List[Callable[[VoiceState, Optional[SpeechRequest]], None]] = []
 
     # ==========================================
@@ -345,10 +338,6 @@ class VoiceManager:
         self._current_request = next_req
         self._transition_state(VoiceState.SPEAKING, next_req)
 
-        # If backend pyttsx3 is active, notify backend worker
-        if self.backend_tts_enabled:
-            self._speech_event.set()
-
     # ==========================================
     # Stop & Interruption Controls
     # ==========================================
@@ -415,12 +404,7 @@ class VoiceManager:
             self._dispatch_next()
 
     def _stop_current_speech(self, reason: str = "") -> None:
-        """Internal worker to interrupt active speech audio."""
-        if self.backend_tts_enabled and self._tts_engine:
-            try:
-                self._tts_engine.stop()
-            except Exception as e:
-                logger.debug(f"Error stopping backend TTS engine: {e}")
+        """Clears active semantic speech state cleanly."""
         self._current_request = None
 
     def _transition_state(self, new_state: VoiceState, req: Optional[SpeechRequest] = None) -> None:

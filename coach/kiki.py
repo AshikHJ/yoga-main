@@ -18,6 +18,7 @@ from typing import Any, Dict, Generator, List, Optional, Tuple
 import requests
 
 from config import settings
+from coach.kiki_live import is_gemini_quota_exhausted, mark_gemini_quota_exhausted
 from security.middleware import detect_prompt_injection, redact_sensitive_text, sanitize_text
 
 logger = logging.getLogger(__name__)
@@ -207,11 +208,11 @@ class KikiService:
             active_key = openai_key
         elif preferred == "gemini" and gemini_key:
             active_provider = "gemini"
-            active_model = getattr(settings, "GEMINI_MODEL", "gemini-2.0-flash")
+            active_model = getattr(settings, "GEMINI_MODEL", "gemini-3.5-flash-lite")
             active_key = gemini_key
         elif gemini_key:
             active_provider = "gemini"
-            active_model = getattr(settings, "GEMINI_MODEL", "gemini-2.0-flash")
+            active_model = getattr(settings, "GEMINI_MODEL", "gemini-3.5-flash-lite")
             active_key = gemini_key
         elif openai_key:
             active_provider = "openai"
@@ -232,6 +233,30 @@ class KikiService:
                     state = "degraded"
                     last_error = err
 
+        if active_provider == "gemini":
+            q_exhausted, q_reason = is_gemini_quota_exhausted()
+            if q_exhausted:
+                state = "quota_exhausted"
+                last_error = q_reason
+                return {
+                    "state": "quota_exhausted",
+                    "connected": False,
+                    "external_llm_connected": False,
+                    "live_verified": False,
+                    "provider": active_provider,
+                    "active_provider": active_provider,
+                    "model": active_model,
+                    "live_model": "",
+                    "tts_model": "",
+                    "live_audio_supported": False,
+                    "quota_exhausted": True,
+                    "gemini_configured": bool(gemini_key),
+                    "openai_configured": bool(openai_key),
+                    "daily_token_limit": getattr(settings, "AI_DAILY_TOKEN_LIMIT", 100000),
+                    "last_error": last_error,
+                    "supported_languages": ["en", "kn", "hi"],
+                }
+
         has_key = active_provider != "unconfigured"
         return {
             "state": state,
@@ -241,6 +266,9 @@ class KikiService:
             "provider": active_provider,
             "active_provider": active_provider,
             "model": active_model,
+            "live_model": getattr(settings, "GEMINI_LIVE_MODEL", "gemini-2.5-flash-native-audio-preview-12-2025") if active_provider == "gemini" else "",
+            "tts_model": getattr(settings, "GEMINI_TTS_MODEL", "gemini-2.5-flash-preview-tts") if active_provider == "gemini" else "",
+            "live_audio_supported": active_provider == "gemini" and has_key and state != "degraded",
             "gemini_configured": bool(gemini_key),
             "openai_configured": bool(openai_key),
             "daily_token_limit": getattr(settings, "AI_DAILY_TOKEN_LIMIT", 100000),
@@ -391,22 +419,50 @@ class KikiService:
             raise last_exc
         raise RuntimeError("Request retries exhausted")
 
-    def _build_grounded_context_prompt(self, user_id: int, engine: Any, language: str) -> Tuple[str, Dict[str, Any]]:
+    def _build_grounded_context_prompt(
+        self,
+        user_id: int,
+        engine: Any,
+        language: str,
+        live_posture: Optional[Dict[str, Any]] = None,
+        preloaded_snapshot: Optional[Dict[str, Any]] = None,
+    ) -> Tuple[str, Dict[str, Any]]:
         """Builds factual, user-isolated context snapshot for Kiki."""
-        summary = self.execute_authorized_tool("get_my_practice_summary", user_id)
-        mistakes = self.execute_authorized_tool("get_my_frequent_mistakes", user_id)
-        mem_data = self.execute_authorized_tool("get_my_preferences_and_memory", user_id)
+        if preloaded_snapshot:
+            summary = preloaded_snapshot.get("summary") or {}
+            mistakes = preloaded_snapshot.get("mistakes") or {}
+            mem_data = preloaded_snapshot.get("mem_data") or {"preferences": {}}
+        else:
+            summary = self.execute_authorized_tool("get_my_practice_summary", user_id)
+            mistakes = self.execute_authorized_tool("get_my_frequent_mistakes", user_id)
+            mem_data = self.execute_authorized_tool("get_my_preferences_and_memory", user_id)
 
         latest_eval = getattr(engine, "latest_assessment", None) if engine else None
         current_pose_name = "No active pose selected"
         overall_score = 0
         joint_results = []
         has_real_tracking = False
+        pose_status = ""
+        primary_feedback = ""
 
         if engine and getattr(engine, "current_exercise", None):
             current_pose_name = engine.current_exercise.get("name", current_pose_name)
 
-        if latest_eval:
+        # Prefer freshest verified live MediaPipe telemetry when passed by frontend Practice HUD
+        live_pose_label = (
+            isinstance(live_posture, dict)
+            and (live_posture.get("pose_name") or live_posture.get("expected_pose_name") or live_posture.get("detected_pose"))
+        )
+        if isinstance(live_posture, dict) and (live_pose_label or live_posture.get("is_body_visible")):
+            current_pose_name = str(live_pose_label or current_pose_name)
+            pose_status = str(live_posture.get("pose_status") or "")
+            primary_feedback = str(live_posture.get("primary_feedback") or "")
+            is_vis = bool(live_posture.get("is_body_visible", False))
+            if is_vis:
+                overall_score = round(float(live_posture.get("overall_score") or 0.0))
+                joint_results = live_posture.get("joint_results") or live_posture.get("incorrect_joints") or []
+                has_real_tracking = True
+        elif latest_eval:
             posture_result = latest_eval.get("posture_result") or latest_eval.get("eval_details") or latest_eval
             overall_score = round(float(posture_result.get("overall_score", latest_eval.get("overall_score", 0.0))))
             joint_results = posture_result.get("joint_results") or posture_result.get("incorrect_joints") or []
@@ -430,14 +486,46 @@ class KikiService:
             context_lines.append(f"Frequent Mistakes: {m_str}")
 
         context_lines.append(f"Live Pose Context: {current_pose_name}, LiveCameraTracking={'YES' if has_real_tracking else 'NO'}")
+        if isinstance(live_posture, dict):
+            if live_posture.get("current_page"):
+                context_lines.append(f"Current Website Page: {live_posture.get('current_page')}")
+            if live_posture.get("step_index") is not None and live_posture.get("step_total"):
+                context_lines.append(f"Session Step: {live_posture.get('step_index')}/{live_posture.get('step_total')}")
+            if live_posture.get("hold_target"):
+                el = int(live_posture.get("hold_elapsed") or 0)
+                tg = int(live_posture.get("hold_target") or 0)
+                rem = max(0, tg - el)
+                context_lines.append(f"Hold Timer: {el}s elapsed / {tg}s target ({rem}s remaining)")
+            if live_posture.get("recent_corrections"):
+                rc = ", ".join(str(x) for x in list(live_posture.get("recent_corrections") or [])[:3])
+                if rc:
+                    context_lines.append(f"Recent Corrections Already Spoken (avoid repeating): {rc}")
         if has_real_tracking:
-            context_lines.append(f"Live Score: {overall_score}%")
+            conf_pct = round(float(live_posture.get("tracking_confidence") or 0.0) * 100) if isinstance(live_posture, dict) and live_posture.get("tracking_confidence") is not None else None
+            stab = live_posture.get("movement_stability") if isinstance(live_posture, dict) else None
+            bal = live_posture.get("balance_score") if isinstance(live_posture, dict) else None
+            sym = live_posture.get("symmetry_score") if isinstance(live_posture, dict) else None
+            metrics_bits = [f"Score={overall_score}%", f"Status={pose_status or 'TRACKING'}"]
+            if conf_pct is not None:
+                metrics_bits.append(f"Confidence={conf_pct}%")
+            if stab is not None:
+                metrics_bits.append(f"Stability={round(float(stab))}%")
+            if bal is not None:
+                metrics_bits.append(f"Balance={round(float(bal))}%")
+            if sym is not None:
+                metrics_bits.append(f"Symmetry={round(float(sym))}%")
+            context_lines.append("Live Telemetry: " + ", ".join(metrics_bits))
+            if primary_feedback:
+                context_lines.append(f"Current Rule Feedback: {primary_feedback}")
             if joint_results:
-                j_str = ", ".join(
-                    f"{j.get('joint_name')}: {j.get('actual_angle')}° vs {j.get('target_angle')}°"
-                    for j in joint_results[:5] if isinstance(j, dict)
-                )
-                context_lines.append(f"Live Joint Measurements: {j_str}")
+                j_items = []
+                for j in joint_results[:5]:
+                    if isinstance(j, dict):
+                        j_items.append(f"{j.get('joint_name')}: {j.get('actual_angle')}° vs target {j.get('target_angle')}°")
+                    elif isinstance(j, str):
+                        j_items.append(j)
+                if j_items:
+                    context_lines.append(f"Live Joint Measurements: {', '.join(j_items)}")
         else:
             context_lines.append("NOTICE: Live camera tracking is inactive. Do NOT fabricate live visual observations.")
 
@@ -447,6 +535,7 @@ class KikiService:
             "overall_score": overall_score,
             "joint_results": joint_results,
             "has_real_tracking": has_real_tracking,
+            "pose_status": pose_status,
         }
 
     @staticmethod
@@ -477,7 +566,7 @@ class KikiService:
         if not api_key:
             return False, "unconfigured", "Gemini API key is not configured.", None
 
-        model = getattr(settings, "GEMINI_MODEL", "gemini-2.0-flash").strip() or "gemini-2.0-flash"
+        model = getattr(settings, "GEMINI_MODEL", "gemini-3.5-flash-lite").strip() or "gemini-3.5-flash-lite"
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
         req_timeout = timeout or getattr(settings, "AI_TIMEOUT_SECONDS", 15.0)
 
@@ -513,6 +602,7 @@ class KikiService:
                         reply_text = redact_sensitive_text(parts[0]["text"].strip())
                         return True, "gemini", reply_text, clean_spoken_text(reply_text)
             if resp.status_code == 429:
+                mark_gemini_quota_exhausted("Gemini API quota limit reached — text-only mode active.")
                 return False, "gemini_rate_limited", "Gemini API rate limit reached. Please retry shortly.", None
             logger.warning("Gemini API returned status %s: %s", resp.status_code, resp.text[:180])
             return False, "gemini_http_error", f"Gemini API error HTTP {resp.status_code}", None
@@ -609,9 +699,14 @@ class KikiService:
             }
             try:
                 with requests.post(url, json=payload, stream=True, timeout=20.0) as resp:
+                    if resp.status_code == 429:
+                        mark_gemini_quota_exhausted("Gemini API quota limit reached — text-only mode active.")
+                        yield {"delta": "", "provider": "gemini", "done": True, "error": "Gemini quota exceeded (429)", "quota_exhausted": True}
+                        return
                     if resp.status_code != 200:
                         yield {"delta": "", "provider": "gemini", "done": True, "error": f"Gemini HTTP {resp.status_code}"}
                         return
+                    resp.encoding = "utf-8"
                     for raw_line in resp.iter_lines(decode_unicode=True):
                         if not raw_line or not raw_line.startswith("data:"):
                             continue
@@ -912,6 +1007,8 @@ class KikiService:
         message: Optional[str] = None,
         history: Optional[List[Dict[str, Any]]] = None,
         language: Optional[str] = None,
+        live_posture: Optional[Dict[str, Any]] = None,
+        preloaded_snapshot: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
         """
         Processes practitioner question securely with prompt injection defense,
@@ -1013,7 +1110,9 @@ class KikiService:
                 }
 
         # 2. Extract grounded session + database context
-        context_prompt, ctx_data = self._build_grounded_context_prompt(user_id, engine, lang)
+        context_prompt, ctx_data = self._build_grounded_context_prompt(
+            user_id, engine, lang, live_posture=live_posture, preloaded_snapshot=preloaded_snapshot
+        )
         current_pose_name = ctx_data["current_pose_name"]
         overall_score = ctx_data["overall_score"]
         joint_results = ctx_data["joint_results"]

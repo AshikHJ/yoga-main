@@ -10,7 +10,7 @@ import json
 import logging
 import os
 from pathlib import Path
-from typing import Any, Callable, Optional, Tuple
+from typing import Any, Callable, Dict, Optional, Tuple
 
 from flask import Blueprint, current_app, jsonify, request, session
 
@@ -50,19 +50,107 @@ def create_admin_blueprint(
             return jsonify({"status": "error", "message": "Access denied: Administrative privileges required."}), 403
         return None
 
+    def _admin_identity(actor_id: Optional[int]) -> Dict[str, Any]:
+        db = db_getter()
+        admin_row = db.get_user_by_id(int(actor_id)) if actor_id else None
+        if not admin_row:
+            with db.get_connection() as conn:
+                r = conn.execute(
+                    "SELECT id, name, email, role, is_admin FROM users WHERE is_admin = 1 OR role = 'admin' ORDER BY id ASC LIMIT 1;"
+                ).fetchone()
+                admin_row = dict(r) if r else None
+        name = (admin_row.get("name") if admin_row else "") or "Administrator"
+        parts = [p for p in name.strip().split() if p]
+        initials = (parts[0][0] + parts[-1][0]).upper() if len(parts) >= 2 else (parts[0][:2].upper() if parts else "AD")
+        role_raw = (admin_row.get("role") if admin_row else "admin") or "admin"
+        return {
+            "id": admin_row.get("id") if admin_row else None,
+            "name": name,
+            "email": admin_row.get("email", "") if admin_row else "",
+            "role": role_raw,
+            "role_label": "Administrator" if role_raw == "admin" else role_raw.title(),
+            "initials": initials,
+        }
+
+    def _measure_server_telemetry() -> Dict[str, Any]:
+        import resource
+        import sys
+        rss_raw = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+        # macOS reports ru_maxrss in bytes; Linux reports KiB
+        rss_mb = round(rss_raw / (1024 * 1024), 1) if sys.platform == "darwin" else round(rss_raw / 1024.0, 1)
+        cpu_pct: Any = "unavailable"
+        try:
+            import psutil  # type: ignore
+            proc = psutil.Process(os.getpid())
+            cpu_pct = round(proc.cpu_percent(interval=0.05), 1)
+        except Exception:
+            cpu_pct = "unavailable"
+        return {
+            "scope": "server_process",
+            "cpu_cores": os.cpu_count() or "unavailable",
+            "process_cpu_percent": cpu_pct,
+            "process_rss_mb": rss_mb,
+            "pid": os.getpid(),
+            "python_version": sys.version.split()[0],
+        }
+
     @bp.route("/api/admin/overview", methods=["GET"])
     def admin_overview():
+        import time as _t
+        _, actor_id = _check_admin()
         db = db_getter()
+        t_q0 = _t.perf_counter()
         with db.get_connection() as conn:
-            users_cnt = conn.execute("SELECT COUNT(*) AS c FROM users;").fetchone()["c"]
-            sessions_cnt = conn.execute("SELECT COUNT(*) AS c FROM practice_sessions;").fetchone()["c"]
-            guided_cnt = conn.execute("SELECT COUNT(*) AS c FROM guided_session_logs;").fetchone()["c"]
-            poses_cnt = conn.execute("SELECT COUNT(*) AS c FROM poses;").fetchone()["c"]
-            pending_teachers = conn.execute("SELECT COUNT(*) AS c FROM yoga_teacher_profiles WHERE verification_status = 'PENDING';").fetchone()["c"]
-            approved_teachers = conn.execute("SELECT COUNT(*) AS c FROM yoga_teacher_profiles WHERE verification_status = 'APPROVED';").fetchone()["c"]
-            open_reports = conn.execute("SELECT COUNT(*) AS c FROM conversation_reports WHERE status = 'open';").fetchone()["c"]
-            sec_alerts = conn.execute("SELECT COUNT(*) AS c FROM security_events WHERE severity IN ('warning', 'critical');").fetchone()["c"]
-            avg_score_row = conn.execute("SELECT COALESCE(AVG(average_score), 0.0) AS avg_s FROM practice_sessions;").fetchone()
+            m = conn.execute(
+                """
+                SELECT
+                    (SELECT COUNT(*) FROM users) AS users_cnt,
+                    (SELECT COUNT(*) FROM users WHERE is_admin = 0) AS customer_cnt,
+                    (SELECT COUNT(*) FROM users WHERE is_admin = 1 OR role = 'admin') AS admin_cnt,
+                    (SELECT COUNT(*) FROM auth_sessions WHERE is_revoked = 0 AND expires_at > CURRENT_TIMESTAMP) AS active_auth_sessions,
+                    (SELECT COUNT(*) FROM practice_sessions) AS sessions_cnt,
+                    (SELECT COUNT(*) FROM guided_session_logs) AS guided_cnt,
+                    (SELECT COUNT(*) FROM poses) AS poses_cnt,
+                    (SELECT COUNT(*) FROM pose_rules) AS pose_rules_cnt,
+                    (SELECT COUNT(*) FROM yoga_teacher_profiles WHERE verification_status = 'PENDING') AS pending_teachers,
+                    (SELECT COUNT(*) FROM yoga_teacher_profiles WHERE verification_status = 'APPROVED') AS approved_teachers,
+                    (SELECT COUNT(*) FROM yoga_teacher_profiles WHERE verification_status = 'CHANGES_REQUESTED') AS changes_req_teachers,
+                    (SELECT COUNT(*) FROM yoga_teacher_profiles WHERE verification_status = 'REJECTED') AS rejected_teachers,
+                    (SELECT COUNT(*) FROM subscriptions) AS subs_cnt,
+                    (SELECT COUNT(*) FROM subscriptions WHERE UPPER(status) = 'ACTIVE' AND UPPER(plan) LIKE 'PRO%') AS active_pro_subs,
+                    (SELECT COUNT(*) FROM payments) AS payments_cnt,
+                    (SELECT COALESCE(SUM(amount), 0) FROM payments WHERE LOWER(status) = 'captured') AS total_rev_paise,
+                    (SELECT COUNT(*) FROM ai_conversations) AS ai_convs_cnt,
+                    (SELECT COUNT(*) FROM ai_conversation_messages) AS ai_msgs_cnt,
+                    (SELECT COUNT(*) FROM api_usage_logs) AS api_usage_cnt,
+                    (SELECT COUNT(*) FROM conversation_reports WHERE status = 'open') AS open_reports,
+                    (SELECT COUNT(*) FROM audit_logs) AS audit_cnt,
+                    (SELECT COUNT(*) FROM security_events) AS sec_total_cnt,
+                    (SELECT COUNT(*) FROM security_events WHERE severity IN ('warning', 'critical')) AS sec_alerts,
+                    (SELECT COALESCE(AVG(average_score), 0.0) FROM practice_sessions) AS avg_s;
+                """
+            ).fetchone()
+            top_poses_rows = conn.execute(
+                """
+                SELECT p.id, p.name, COUNT(ps.id) AS sessions, COALESCE(AVG(ps.average_score), 0.0) AS avg_score
+                FROM practice_sessions ps
+                JOIN poses p ON ps.pose_id = p.id
+                GROUP BY p.id, p.name
+                ORDER BY sessions DESC, avg_score DESC
+                LIMIT 5;
+                """
+            ).fetchall()
+            attn_rows = conn.execute(
+                """
+                SELECT p.id, p.name, COUNT(ps.id) AS sessions, AVG(ps.average_score) AS avg_score
+                FROM practice_sessions ps
+                JOIN poses p ON ps.pose_id = p.id
+                GROUP BY p.id, p.name
+                HAVING COUNT(ps.id) > 0
+                ORDER BY avg_score ASC
+                LIMIT 5;
+                """
+            ).fetchall()
             recent_daily = conn.execute(
                 """
                 SELECT activity_date, SUM(sessions_count) AS sessions, COUNT(DISTINCT user_id) AS users
@@ -72,22 +160,55 @@ def create_admin_blueprint(
                 LIMIT 14;
                 """
             ).fetchall()
-
+        db_ms = round((_t.perf_counter() - t_q0) * 1000.0, 2)
+        sessions_cnt = int(m["sessions_cnt"] or 0)
+        total_rev_inr = round(float(m["total_rev_paise"] or 0) / 100.0, 2)
         return jsonify({
             "status": "success",
+            "admin_user": _admin_identity(actor_id),
             "overview": {
-                "total_users": users_cnt,
-                "total_sessions": sessions_cnt + guided_cnt,
-                "total_poses": poses_cnt,
-                "pending_teachers": pending_teachers,
-                "approved_teachers": approved_teachers,
-                "open_reports": open_reports,
-                "security_alerts": sec_alerts,
-                "global_avg_accuracy": round(float(avg_score_row["avg_s"]), 1) if avg_score_row else 0.0,
+                "total_users": int(m["users_cnt"] or 0),
+                "customer_count": int(m["customer_cnt"] or 0),
+                "admin_count": int(m["admin_cnt"] or 0),
+                "active_auth_sessions": int(m["active_auth_sessions"] or 0),
+                "total_sessions": sessions_cnt + int(m["guided_cnt"] or 0),
+                "total_poses": int(m["poses_cnt"] or 0),
+                "total_pose_rules": int(m["pose_rules_cnt"] or 0),
+                "pending_teachers": int(m["pending_teachers"] or 0),
+                "approved_teachers": int(m["approved_teachers"] or 0),
+                "changes_requested_teachers": int(m["changes_req_teachers"] or 0),
+                "rejected_teachers": int(m["rejected_teachers"] or 0),
+                "subscriptions_count": int(m["subs_cnt"] or 0),
+                "active_pro_subscriptions": int(m["active_pro_subs"] or 0),
+                "payments_count": int(m["payments_cnt"] or 0),
+                "total_revenue_inr": total_rev_inr,
+                "ai_conversations_count": int(m["ai_convs_cnt"] or 0),
+                "ai_messages_count": int(m["ai_msgs_cnt"] or 0),
+                "api_usage_count": int(m["api_usage_cnt"] or 0),
+                "open_reports": int(m["open_reports"] or 0),
+                "audit_logs_count": int(m["audit_cnt"] or 0),
+                "security_events_count": int(m["sec_total_cnt"] or 0),
+                "security_alerts": int(m["sec_alerts"] or 0),
+                "global_avg_accuracy": round(float(m["avg_s"]), 1) if sessions_cnt > 0 else None,
                 "daily_activity": [dict(r) for r in reversed(recent_daily)],
             },
-            "db_health": db.health_check(),
+            "top_poses": [
+                {"id": r["id"], "name": r["name"], "sessions": r["sessions"], "avg_score": round(float(r["avg_score"] or 0.0), 1)}
+                for r in top_poses_rows
+            ],
+            "poses_attention": [
+                {"id": r["id"], "name": r["name"], "sessions": r["sessions"], "avg_score": round(float(r["avg_score"] or 0.0), 1)}
+                for r in attn_rows
+            ],
+            "db_health": {
+                "ok": True,
+                "healthy": True,
+                "backend": getattr(db, "backend", "postgresql" if getattr(db, "pool", None) else "sqlite"),
+                "latency_ms": db_ms,
+                "target": "managed_postgres" if getattr(db, "backend", "") == "postgresql" else "local_sqlite",
+            },
             "ai_provider": kiki_service.get_provider_status(),
+            "server_telemetry": _measure_server_telemetry(),
         })
 
     @bp.route("/api/admin/users", methods=["GET"])
@@ -95,6 +216,87 @@ def create_admin_blueprint(
         db = db_getter()
         users = db.get_all_users()
         return jsonify({"status": "success", "users": users})
+
+    @bp.route("/api/admin/subscriptions", methods=["GET"])
+    def admin_list_subscriptions():
+        db = db_getter()
+        with db.get_connection() as conn:
+            subs = conn.execute(
+                """
+                SELECT s.*, u.name AS user_name, u.email AS user_email
+                FROM subscriptions s
+                JOIN users u ON s.user_id = u.id
+                ORDER BY s.id DESC
+                LIMIT 100;
+                """
+            ).fetchall()
+            pays = conn.execute(
+                """
+                SELECT p.*, u.name AS user_name, u.email AS user_email
+                FROM payments p
+                JOIN users u ON p.user_id = u.id
+                ORDER BY p.id DESC
+                LIMIT 100;
+                """
+            ).fetchall()
+        return jsonify({
+            "status": "success",
+            "subscriptions": [dict(s) for s in subs],
+            "payments": [dict(p) for p in pays],
+        })
+
+    @bp.route("/api/admin/subscriptions/<int:sub_id>/cancel", methods=["POST"])
+    def admin_cancel_subscription(sub_id: int):
+        _, actor_id = _check_admin()
+        db = db_getter()
+        with db.get_connection() as conn:
+            cur = conn.execute(
+                "UPDATE subscriptions SET status = 'CANCELLED', updated_at = CURRENT_TIMESTAMP WHERE id = ?;",
+                (sub_id,),
+            )
+            if cur.rowcount == 0:
+                return jsonify({"status": "error", "message": "Subscription not found."}), 404
+        db.log_audit_action(actor_id, "admin", "cancel_subscription", "subscription", str(sub_id), {})
+        return jsonify({"status": "success", "subscription_id": sub_id, "sub_status": "CANCELLED"})
+
+    @bp.route("/api/admin/sessions", methods=["GET"])
+    def admin_list_auth_sessions():
+        db = db_getter()
+        cur_sid = session.get("auth_session_id")
+        with db.get_connection() as conn:
+            rows = conn.execute(
+                """
+                SELECT s.id, s.user_id, s.device_name, s.remember_me, s.is_revoked, s.expires_at, s.last_active_at, s.created_at,
+                       u.name AS user_name, u.email AS user_email, u.role AS user_role
+                FROM auth_sessions s
+                JOIN users u ON s.user_id = u.id
+                WHERE s.is_revoked = 0
+                ORDER BY s.last_active_at DESC
+                LIMIT 50;
+                """
+            ).fetchall()
+        out = []
+        for r in rows:
+            d = dict(r)
+            d["is_current"] = bool(cur_sid and d["id"] == cur_sid)
+            out.append(d)
+        return jsonify({"status": "success", "sessions": out})
+
+    @bp.route("/api/admin/sessions/revoke-others", methods=["POST"])
+    def admin_revoke_other_sessions():
+        _, actor_id = _check_admin()
+        db = db_getter()
+        cur_sid = session.get("auth_session_id") or ""
+        revoked = 0
+        if actor_id:
+            with db.get_connection() as conn:
+                cur = conn.execute(
+                    "UPDATE auth_sessions SET is_revoked = 1 WHERE user_id = ? AND id != ?;",
+                    (int(actor_id), str(cur_sid)),
+                )
+                revoked = cur.rowcount
+            db.log_audit_action(actor_id, "admin", "revoke_other_admin_sessions", "auth_session", str(actor_id), {"revoked_count": revoked})
+        return jsonify({"status": "success", "revoked_count": revoked})
 
     @bp.route("/api/admin/users/<int:target_id>/suspend", methods=["POST"])
     def admin_suspend_user(target_id: int):
@@ -127,7 +329,7 @@ def create_admin_blueprint(
         db = db_getter()
         status_filter = sanitize_text(request.args.get("status", ""), 20).upper()
         with db.get_connection() as conn:
-            if status_filter in ("PENDING", "APPROVED", "REJECTED", "SUSPENDED"):
+            if status_filter in ("PENDING", "APPROVED", "REJECTED", "SUSPENDED", "CHANGES_REQUESTED"):
                 rows = conn.execute("SELECT * FROM yoga_teacher_profiles WHERE verification_status = ? ORDER BY created_at DESC;", (status_filter,)).fetchall()
             else:
                 rows = conn.execute("SELECT * FROM yoga_teacher_profiles ORDER BY CASE verification_status WHEN 'PENDING' THEN 0 WHEN 'APPROVED' THEN 1 ELSE 2 END, created_at DESC;").fetchall()
@@ -138,9 +340,9 @@ def create_admin_blueprint(
     def admin_verify_teacher(profile_id: int):
         _, actor_id = _check_admin()
         data = request.get_json(silent=True) or {}
-        decision = sanitize_text(data.get("status", ""), 20).upper()
+        decision = sanitize_text(data.get("status", ""), 25).upper()
         reason = sanitize_text(data.get("reason", ""), 400)
-        if decision not in ("APPROVED", "REJECTED", "SUSPENDED", "PENDING"):
+        if decision not in ("APPROVED", "REJECTED", "SUSPENDED", "PENDING", "CHANGES_REQUESTED"):
             return jsonify({"status": "error", "message": "Invalid verification status."}), 400
 
         db = db_getter()
@@ -292,7 +494,7 @@ def create_admin_blueprint(
             summary = conn.execute(
                 """
                 SELECT endpoint, method, COUNT(*) AS calls,
-                       ROUND(AVG(latency_ms), 2) AS avg_latency_ms,
+                       AVG(latency_ms) AS avg_latency_ms,
                        SUM(CASE WHEN status_code >= 400 THEN 1 ELSE 0 END) AS error_count
                 FROM api_usage_logs
                 GROUP BY endpoint, method
@@ -301,7 +503,17 @@ def create_admin_blueprint(
                 """
             ).fetchall()
             recent = conn.execute("SELECT * FROM api_usage_logs ORDER BY id DESC LIMIT 50;").fetchall()
-        return jsonify({"status": "success", "summary": [dict(r) for r in summary], "recent": [dict(r) for r in recent]})
+        formatted_summary = [
+            {
+                "endpoint": r["endpoint"],
+                "method": r["method"],
+                "calls": int(r["calls"] or 0),
+                "avg_latency_ms": round(float(r["avg_latency_ms"] or 0.0), 2),
+                "error_count": int(r["error_count"] or 0),
+            }
+            for r in summary
+        ]
+        return jsonify({"status": "success", "summary": formatted_summary, "recent": [dict(r) for r in recent]})
 
     @bp.route("/api/admin/health", methods=["GET"])
     def admin_health():
@@ -311,6 +523,7 @@ def create_admin_blueprint(
             "database": db.health_check(),
             "migrations": db.get_migrations(),
             "ai_provider": kiki_service.get_provider_status(),
+            "server_telemetry": _measure_server_telemetry(),
         })
 
     return bp

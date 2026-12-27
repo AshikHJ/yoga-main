@@ -260,8 +260,8 @@ class TestCoachEngineIntegration:
         assert len(voice_events) <= 2
 
 
-class TestVoiceAPIEndpoints:
-    """Tests the Flask HTTP API endpoints for voice management."""
+class TestLegacyVoiceRemovalAndGeminiArchitecture:
+    """Verifies legacy pyttsx3, browser speechSynthesis, and /api/voice/* endpoints are removed."""
 
     @pytest.fixture
     def client(self):
@@ -269,64 +269,20 @@ class TestVoiceAPIEndpoints:
         with app.test_client() as client:
             yield client
 
-    def test_voice_status_endpoint(self, client):
-        res = client.get("/api/voice/status")
-        assert res.status_code == 200
-        data = json.loads(res.data)
-        assert data["status"] == "success"
-        assert "voice" in data
-        assert "state" in data["voice"]
-        assert "is_muted" in data["voice"]
+    def test_legacy_voice_routes_removed(self, client):
+        assert client.get("/api/voice/status").status_code == 404
+        for ep in ("/api/voice/stop", "/api/voice/resume", "/api/voice/mute", "/api/voice/unmute", "/api/voice/interrupt", "/api/voice/speak"):
+            assert client.post(ep, json={}).status_code == 404
 
-    def test_voice_stop_and_resume_endpoint(self, client):
-        res_stop = client.post("/api/voice/stop")
-        assert res_stop.status_code == 200
-        data_stop = json.loads(res_stop.data)
-        assert data_stop["status"] == "success"
-        assert data_stop["voice"]["state"] == "STOPPED"
-
-        res_resume = client.post("/api/voice/resume")
-        assert res_resume.status_code == 200
-        data_resume = json.loads(res_resume.data)
-        assert data_resume["status"] == "success"
-        assert data_resume["voice"]["state"] == "IDLE"
-
-    def test_voice_mute_and_unmute_endpoint(self, client):
-        res_mute = client.post("/api/voice/mute")
-        assert res_mute.status_code == 200
-        data_mute = json.loads(res_mute.data)
-        assert data_mute["voice"]["is_muted"] is True
-
-        res_unmute = client.post("/api/voice/unmute")
-        assert res_unmute.status_code == 200
-        data_unmute = json.loads(res_unmute.data)
-        assert data_unmute["voice"]["is_muted"] is False
-
-    def test_voice_interrupt_endpoint(self, client):
-        res = client.post("/api/voice/interrupt")
-        assert res.status_code == 200
-        data = json.loads(res.data)
-        assert data["voice"]["state"] == "LISTENING"
-
-    def test_voice_speak_endpoint_with_deduplication(self, client):
-        # Unmute and resume first
-        client.post("/api/voice/unmute")
-        client.post("/api/voice/resume")
-
-        # First speak request
-        payload = {
-            "text": "Keep your back straight and breathe.",
-            "priority": "normal",
-            "event_key": "api_test_cue",
-            "pose_id": "tadasana"
-        }
-        res1 = client.post("/api/voice/speak", json=payload)
-        assert res1.status_code == 200
-        data1 = json.loads(res1.data)
-        assert data1["status"] == "success"
-
-        # Immediate second identical request should be rejected by deduplication/cooldown
-        res2 = client.post("/api/voice/speak", json=payload)
-        assert res2.status_code == 200
-        data2 = json.loads(res2.data)
-        assert data2["status"] == "rejected"
+    def test_no_pyttsx3_or_speech_synthesis_in_runtime(self):
+        import pathlib
+        root = pathlib.Path(__file__).resolve().parent.parent
+        assert "pyttsx3" not in (root / "requirements.txt").read_text(encoding="utf-8")
+        assert "speechSynthesis" not in (root / "static/js/production_app.js").read_text(encoding="utf-8")
+        html_non_comments = "\n".join(
+            l for l in (root / "templates/index.html").read_text(encoding="utf-8").splitlines()
+            if not l.strip().startswith("//")
+        )
+        assert "speechSynthesis" not in html_non_comments
+        assert "ClientVoiceManager" not in html_non_comments
+        assert "VoiceFeedbackWorker" not in (root / "analysis/feedback.py").read_text(encoding="utf-8")

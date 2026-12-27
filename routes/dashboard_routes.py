@@ -28,11 +28,8 @@ def create_dashboard_blueprint(
         if not ok:
             return jsonify({"status": "error", "message": err}), 403
         db = db_getter()
-        if not db.get_user_by_id(user_id):
-            return jsonify({"status": "error", "message": "User not found."}), 404
-
         dash = db.get_customer_dashboard_data(user_id)
-        unlock_info = session_planner.evaluate_program_unlock(user_id)
+        unlock_info = session_planner.evaluate_program_unlock(user_id, stats=dash.get("stats"))
         return jsonify({
             "status": "success",
             "dashboard": dash,

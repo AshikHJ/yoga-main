@@ -23,6 +23,16 @@ class SessionPlanner:
 
     def __init__(self, db: Optional[Database] = None):
         self.db = db or Database()
+        self._cached_poses: List[Dict[str, Any]] = []
+        self._cached_poses_ts: float = 0.0
+
+    def _get_poses_fast(self) -> List[Dict[str, Any]]:
+        import time as _t
+        now_m = _t.monotonic()
+        if not self._cached_poses or (now_m - self._cached_poses_ts > 30.0):
+            self._cached_poses = self.db.get_all_poses()
+            self._cached_poses_ts = now_m
+        return self._cached_poses
 
     def generate_session(
         self,
@@ -45,15 +55,22 @@ class SessionPlanner:
         Returns:
             Structured session plan dictionary containing roadmap exercises, hold times, and instructions.
         """
-        user = self.db.get_user_by_id(user_id) or {}
-        stats = self.db.get_user_stats(user_id) or {}
-        ext_profile = self.db.get_user_profile_extended(user_id) if hasattr(self.db, "get_user_profile_extended") else {}
-        mem_prefs = self.db.get_memory_preferences(user_id) if hasattr(self.db, "get_memory_preferences") else {}
-        memories = self.db.get_customer_memories(user_id) if (mem_prefs.get("memory_consent") and hasattr(self.db, "get_customer_memories")) else []
+        if hasattr(self.db, "get_planner_user_snapshot"):
+            snap = self.db.get_planner_user_snapshot(user_id)
+            user = snap.get("user") or {}
+            stats = snap.get("stats") or {}
+            limitations = snap.get("limitations") or ""
+            memories = snap.get("memories") or []
+        else:
+            user = self.db.get_user_by_id(user_id) or {}
+            stats = self.db.get_user_stats(user_id) or {}
+            ext_profile = self.db.get_user_profile_extended(user_id) if hasattr(self.db, "get_user_profile_extended") else {}
+            mem_prefs = self.db.get_memory_preferences(user_id) if hasattr(self.db, "get_memory_preferences") else {}
+            memories = self.db.get_customer_memories(user_id) if (mem_prefs.get("memory_consent") and hasattr(self.db, "get_customer_memories")) else []
+            limitations = (ext_profile.get("mobility_limitations") or "").lower()
 
         user_goal = goal or user.get("goal", "General Fitness")
         user_level = level or user.get("experience", "Beginner")
-        limitations = (ext_profile.get("mobility_limitations") or "").lower()
         discomfort_notes = " ".join(m["memory_value"].lower() for m in memories if m.get("category") == "safety")
         has_discomfort = bool(limitations or discomfort_notes)
 
@@ -77,8 +94,11 @@ class SessionPlanner:
             safety_downgraded = True
 
         program_info = self.LEVEL_TITLES[level_key]
-        all_poses = self.db.get_all_poses()
-        surya_poses = self.db.get_surya_namaskar_poses()
+        all_poses = self._get_poses_fast()
+        surya_poses = sorted(
+            [p for p in all_poses if p.get("category") == "Surya Namaskar"],
+            key=lambda x: x.get("id", 0),
+        )
 
         # Build exercise list based on program level, goal, duration, and limitations
         exercises = self._assemble_roadmap_exercises(
@@ -416,9 +436,9 @@ class SessionPlanner:
             "rules": rules,
         }
 
-    def evaluate_program_unlock(self, user_id: int) -> Dict[str, Any]:
+    def evaluate_program_unlock(self, user_id: int, stats: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         """Evaluates whether user has unlocked Foundation -> Progress -> Mastery programs."""
-        stats = self.db.get_user_stats(user_id)
+        stats = stats if stats is not None else self.db.get_user_stats(user_id)
         avg_score = stats.get("avg_score", 0.0)
         total_sessions = stats.get("total_sessions", 0)
 

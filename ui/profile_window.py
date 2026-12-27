@@ -78,7 +78,7 @@ class ProfileWindow(QWidget):
         grid.setSpacing(12)
 
         grid.addWidget(QLabel("Full Name"), 0, 0)
-        self.txt_name = QLineEdit(self.user.get("name", "Abhilash") if self.user else "Abhilash")
+        self.txt_name = QLineEdit(self.user.get("name", "Practitioner") if self.user else "Practitioner")
         self.txt_name.setFixedHeight(36)
         grid.addWidget(self.txt_name, 1, 0)
 

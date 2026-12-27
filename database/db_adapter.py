@@ -111,6 +111,7 @@ class PostgresCursorWrapper:
         "customer_memory_preferences",
         "session_plans",
         "auth_sessions",
+        "schema_migrations",
     })
 
     def execute(self, sql: str, params: Tuple[Any, ...] = ()) -> "PostgresCursorWrapper":
@@ -124,7 +125,10 @@ class PostgresCursorWrapper:
             no_semi = translated.rstrip().rstrip(";")
             try:
                 self._cur.execute("SAVEPOINT _ki_ret_sp;")
-                self._cur.execute(f"{no_semi} RETURNING id;", params)
+                if params:
+                    self._cur.execute(f"{no_semi} RETURNING id;", params)
+                else:
+                    self._cur.execute(f"{no_semi} RETURNING id;")
                 row = self._cur.fetchone()
                 self._cur.execute("RELEASE SAVEPOINT _ki_ret_sp;")
                 self.lastrowid = row[0] if row else None
@@ -132,7 +136,10 @@ class PostgresCursorWrapper:
             except Exception:
                 self._cur.execute("ROLLBACK TO SAVEPOINT _ki_ret_sp;")
                 self._cur.execute("RELEASE SAVEPOINT _ki_ret_sp;")
-        self._cur.execute(translated, params)
+        if params:
+            self._cur.execute(translated, params)
+        else:
+            self._cur.execute(translated)
         self.lastrowid = None
         return self
 
@@ -190,7 +197,7 @@ class DatabaseAdapter:
         self,
         db_path: Optional[Path] = None,
         database_url: Optional[str] = None,
-        min_pool: int = 2,
+        min_pool: int = 1,
         max_pool: int = 15,
     ):
         self.db_path = Path(db_path) if db_path else None
@@ -204,6 +211,7 @@ class DatabaseAdapter:
         self.backend = "postgresql" if is_postgres_url(self.database_url) else "sqlite"
         self._pool = None
         self._pool_lock = threading.Lock()
+        self._conn_last_ok: Dict[int, float] = {}
         self.min_pool = min_pool
         self.max_pool = max_pool
 
@@ -218,13 +226,24 @@ class DatabaseAdapter:
             if self._pool is not None:
                 return
             try:
+                import psycopg2  # type: ignore
                 import psycopg2.pool  # type: ignore
-                self._pool = psycopg2.pool.ThreadedConnectionPool(
-                    self.min_pool,
-                    self.max_pool,
-                    dsn=self.database_url,
-                )
-                logger.info("Initialized PostgreSQL ThreadedConnectionPool (max=%s).", self.max_pool)
+                last_err: Optional[Exception] = None
+                for attempt in range(1, 4):
+                    try:
+                        self._pool = psycopg2.pool.ThreadedConnectionPool(
+                            self.min_pool,
+                            self.max_pool,
+                            dsn=self.database_url,
+                            connect_timeout=12,
+                        )
+                        logger.info("Initialized PostgreSQL ThreadedConnectionPool (max=%s).", self.max_pool)
+                        return
+                    except psycopg2.OperationalError as exc:
+                        last_err = exc
+                        logger.warning("Transient PostgreSQL pool init failure (attempt %s/3): %s", attempt, exc)
+                        time.sleep(1.2 * attempt)
+                raise last_err  # type: ignore[misc]
             except ImportError:
                 try:
                     import psycopg_pool  # type: ignore
@@ -251,15 +270,45 @@ class DatabaseAdapter:
                 self._init_pg_pool()
             if hasattr(self._pool, "getconn"):
                 raw_conn = self._pool.getconn()
+                # Verify pooled socket is alive (only ping if idle > 20s to avoid redundant remote RTTs)
+                if getattr(raw_conn, "closed", 0):
+                    self._conn_last_ok.pop(id(raw_conn), None)
+                    self._pool.putconn(raw_conn, close=True)
+                    raw_conn = self._pool.getconn()
+                elif (time.monotonic() - self._conn_last_ok.get(id(raw_conn), 0.0)) > 20.0:
+                    try:
+                        with raw_conn.cursor() as ping_cur:
+                            ping_cur.execute("SELECT 1;")
+                        raw_conn.rollback()
+                        self._conn_last_ok[id(raw_conn)] = time.monotonic()
+                    except Exception:
+                        self._conn_last_ok.pop(id(raw_conn), None)
+                        try:
+                            self._pool.putconn(raw_conn, close=True)
+                        except Exception:
+                            pass
+                        raw_conn = self._pool.getconn()
                 wrapper = PostgresConnectionWrapper(raw_conn)
                 try:
                     yield wrapper
-                    raw_conn.commit()
+                    if not getattr(raw_conn, "closed", 0):
+                        raw_conn.commit()
+                        self._conn_last_ok[id(raw_conn)] = time.monotonic()
                 except Exception:
-                    raw_conn.rollback()
+                    if not getattr(raw_conn, "closed", 0):
+                        try:
+                            raw_conn.rollback()
+                        except Exception:
+                            pass
                     raise
                 finally:
-                    self._pool.putconn(raw_conn)
+                    try:
+                        is_closed = bool(getattr(raw_conn, "closed", 0))
+                        if is_closed:
+                            self._conn_last_ok.pop(id(raw_conn), None)
+                        self._pool.putconn(raw_conn, close=is_closed)
+                    except Exception:
+                        pass
             else:
                 with self._pool.connection() as raw_conn:
                     wrapper = PostgresConnectionWrapper(raw_conn)

@@ -160,7 +160,7 @@ class RegisterView(QWidget):
         # Full Name
         grid.addWidget(QLabel("Full Name *"), 0, 0)
         self.txt_name = QLineEdit()
-        self.txt_name.setPlaceholderText("e.g. Abhilash Sharma")
+        self.txt_name.setPlaceholderText("e.g. Aarav Nair")
         self.txt_name.setFixedHeight(36)
         grid.addWidget(self.txt_name, 1, 0)
 

@@ -10,13 +10,13 @@
   "categories": ["health", "fitness", "lifestyle"],
   "icons": [
     {
-      "src": "/assets/icons/app_icon.png",
+      "src": "/assets/logo.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "/assets/icons/app_icon.png",
+      "src": "/assets/logo.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"

@@ -49,7 +49,7 @@ class MainWindow(QMainWindow):
     def __init__(self, db: Database, user: Optional[Dict[str, Any]] = None):
         super().__init__()
         self.db = db
-        self.user = user or self.db.get_user_by_id(1) or {"id": 1, "name": "Abhilash", "goal": "General Fitness"}
+        self.user = user or self.db.get_user_by_id(1) or {"id": 0, "name": "Practitioner", "goal": "General Fitness"}
 
         self.setWindowTitle("KI.AI — Posture Intelligence")
         self.setMinimumSize(1300, 840)
@@ -155,7 +155,7 @@ class MainWindow(QMainWindow):
         side_layout.addStretch()
 
         # Bottom Profile Card
-        user_name = self.user.get("name", "Abhilash")
+        user_name = self.user.get("name", "Practitioner")
         user_goal = self.user.get("goal", "General Fitness")
 
         user_card = QFrame()

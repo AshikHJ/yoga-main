@@ -1,65 +1,18 @@
 """
 Corrective Feedback Engine for AI Yoga Assistant.
-Generates natural language, joint-specific corrective cues and provides
-thread-safe, rate-limited voice announcements via pyttsx3.
+Generates natural language, joint-specific biomechanical corrective cues.
+Spoken audio is handled exclusively by Gemini KIKI on the frontend/backend.
 """
 
 import logging
-import threading
-import time
 from typing import Any, Dict, List, Optional, Tuple
 from config import settings
 
 logger = logging.getLogger(__name__)
 
 
-from voice.voice_manager import Priority, get_voice_manager
-
-
-class VoiceFeedbackWorker:
-    """Thread-safe background speech controller delegating to centralized VoiceManager."""
-
-    def __init__(self):
-        self.voice_manager = get_voice_manager()
-        self._enabled = settings.VOICE_FEEDBACK_ENABLED
-        if not self._enabled:
-            self.voice_manager.mute()
-
-    def speak(self, text: str, force: bool = False, event_key: str = "", priority: Priority = Priority.NORMAL) -> bool:
-        """Speaks the text through the centralized VoiceManager."""
-        if not self._enabled:
-            return False
-        
-        clean = (text or "").strip()
-        if not clean:
-            return False
-
-        key = event_key or f"fb:{clean[:25]}"
-        prio = Priority.CRITICAL if force else priority
-        return self.voice_manager.speak(text=clean, priority=prio, event_key=key)
-
-    def stop(self) -> None:
-        """Immediately interrupts active speech and flushes queue."""
-        self.voice_manager.stop()
-
-    def set_enabled(self, enabled: bool) -> None:
-        """Toggles voice feedback on or off."""
-        self._enabled = enabled
-        if enabled:
-            self.voice_manager.unmute()
-        else:
-            self.voice_manager.mute()
-
-    def is_enabled(self) -> bool:
-        """Returns whether voice feedback is currently active and unmuted."""
-        return self._enabled and not self.voice_manager.is_muted and not self.voice_manager.is_stopped
-
-
 class FeedbackEngine:
     """Generates detailed, actionable joint-specific corrective cues."""
-
-    def __init__(self):
-        self.voice = VoiceFeedbackWorker()
 
     @staticmethod
     def format_joint_name(name: str) -> str:
@@ -188,7 +141,3 @@ class FeedbackEngine:
         primary_msg = all_msgs[0]
 
         return primary_msg, all_msgs, structured
-
-    def speak_cue(self, text: str) -> None:
-        """Dispatches text cue to TTS."""
-        self.voice.speak(text)
