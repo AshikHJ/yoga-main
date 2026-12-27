@@ -16,10 +16,6 @@ import logging
 import time
 from typing import Any, Dict, List, Optional, Tuple
 
-import boto3
-from botocore.config import Config
-from botocore.exceptions import BotoCoreError, ClientError, NoCredentialsError
-
 from config.settings import (
     AWS_REGION,
     BEDROCK_MAX_TOKENS,
@@ -67,6 +63,9 @@ class BedrockYogaCoach:
 
         self._client_init_attempted = True
         try:
+            import boto3  # type: ignore
+            from botocore.config import Config  # type: ignore
+
             cfg = Config(
                 connect_timeout=self.timeout,
                 read_timeout=self.timeout,
@@ -80,7 +79,7 @@ class BedrockYogaCoach:
             self._client = client
             return self._client
         except Exception as exc:
-            logger.warning("Failed to initialize Bedrock client: %s", exc)
+            logger.info("Bedrock client unavailable (%s): using local grounded coach", exc)
             self._client = None
             return None
 
@@ -182,7 +181,7 @@ class BedrockYogaCoach:
                         "grounded_context": grounding_summary,
                         "usage": response.get("usage", {}),
                     }
-            except (NoCredentialsError, ClientError, BotoCoreError, Exception) as exc:
+            except Exception as exc:
                 elapsed_ms = (time.perf_counter() - start_time) * 1000.0
                 logger.info("Bedrock inference unavailable (%s): activating local grounded coach", exc)
                 return self._local_grounded_fallback(

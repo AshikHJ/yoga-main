@@ -14,17 +14,51 @@ and enforces strict outcome validation (ACCEPTED, LOW_CONFIDENCE, REJECTED, UNAV
 import json
 import logging
 import time
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from enum import Enum
 from typing import Any, Dict, List, Optional, Set
 
 import requests
-from strands_decider.schema import (
-    ChoiceAnswer,
-    ChoiceQuestion,
-    SystemOneRequest,
-    SystemOneResponse,
-)
+
+try:
+    from strands_decider.schema import (
+        ChoiceAnswer,
+        ChoiceQuestion,
+        SystemOneRequest,
+        SystemOneResponse,
+    )
+    HAS_STRANDS_DECIDER_SCHEMA = True
+except ImportError:
+    HAS_STRANDS_DECIDER_SCHEMA = False
+
+    @dataclass
+    class ChoiceQuestion:  # type: ignore[no-redef]
+        type: str = "choice"
+        instructions: str = ""
+        criteria: Dict[str, str] = field(default_factory=dict)
+
+    @dataclass
+    class ChoiceAnswer:  # type: ignore[no-redef]
+        choice: Optional[str] = None
+        confidence: float = 0.0
+        probabilities: Dict[str, float] = field(default_factory=dict)
+
+    @dataclass
+    class SystemOneRequest:  # type: ignore[no-redef]
+        state: Dict[str, Any] = field(default_factory=dict)
+        questions: Dict[str, ChoiceQuestion] = field(default_factory=dict)
+        model: str = ""
+
+        def model_dump(self) -> Dict[str, Any]:
+            return asdict(self)
+
+        def dict(self) -> Dict[str, Any]:
+            return asdict(self)
+
+    @dataclass
+    class SystemOneResponse:  # type: ignore[no-redef]
+        answers: Dict[str, Any] = field(default_factory=dict)
+        model: str = ""
 
 from config.settings import (
     STRANDS_DECIDER_CONFIDENCE_THRESHOLD,

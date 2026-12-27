@@ -1,0 +1,14 @@
+# KI.AI — Desktop PySide6 GUI & Local Webcam Computer Vision Requirements
+# Install on desktop workstations running `python3 app.py` or building PyInstaller bundles.
+
+-r requirements-render.txt
+
+# Desktop GUI (Qt)
+PySide6>=6.6.0
+
+# Local Desktop Webcam Pose Estimation
+opencv-python-headless>=4.8.0
+mediapipe>=0.10.9
+
+# Optional Process Telemetry
+psutil>=5.9.0

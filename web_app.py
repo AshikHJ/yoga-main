@@ -57,7 +57,6 @@ from payment.razorpay_client import get_razorpay_client
 from payment.entitlements import EntitlementService
 from coach.kiki import KikiService, KikiCharacterState, determine_kiki_state
 from coach.session_controller import PracticeSessionController, SessionLifecycleState
-from decider import YogaAgentOrchestrator
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -208,7 +207,19 @@ session_planner = SessionPlanner(db)
 conversational_coach = ConversationalCoach(db=db)
 razorpay_client = get_razorpay_client()
 kiki_service = KikiService(db=db)
-agent_orchestrator = YogaAgentOrchestrator(posture_checker=posture_checker, db=db)
+agent_orchestrator: Optional[Any] = None
+_agent_orchestrator_lock = threading.Lock()
+
+
+def get_agent_orchestrator() -> Any:
+    """Lazy-initializes the optional AWS/Strands orchestrator without bloating startup."""
+    global agent_orchestrator
+    if agent_orchestrator is None:
+        with _agent_orchestrator_lock:
+            if agent_orchestrator is None:
+                from decider import YogaAgentOrchestrator
+                agent_orchestrator = YogaAgentOrchestrator(posture_checker=posture_checker, db=db)
+    return agent_orchestrator
 
 # Thread-safe in-memory cache for catalog poses
 _poses_cache_lock = threading.Lock()
@@ -821,8 +832,8 @@ def analyze_posture():
     pose_id = data.get("pose_id")
     mode = data.get("mode", "explicit")  # 'explicit' or 'auto'
 
-    if not landmarks_raw:
-        return jsonify({"status": "error", "message": "Missing landmarks data"}), 400
+    if not landmarks_raw or not isinstance(landmarks_raw, dict):
+        return jsonify({"status": "error", "message": "Missing or invalid landmarks data"}), 400
 
     # Normalize landmarks into dictionary expected by AngleCalculator
     landmarks = {}
@@ -1722,8 +1733,8 @@ def agent_decide():
     except Exception as exc:
         logger.warning("Could not log user message to db: %s", exc)
 
-    # Process through multi-stage orchestrator
-    result = agent_orchestrator.process(
+    # Process through multi-stage orchestrator (lazy-loaded)
+    result = get_agent_orchestrator().process(
         user_message=message,
         session_context=context,
         user_id=user_id,
