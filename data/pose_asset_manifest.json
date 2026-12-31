@@ -17,7 +17,8 @@
         "static/images/poses/tadasana-mountain.webp"
       ],
       "fallback_svg": "assets/pose_figures/tadasana.svg",
-      "source_license": "KI.AI Sunlit Studio WebP (local studio generation)"
+      "source_license": "KI.AI Sunlit Male Studio WebP (local studio generation)",
+      "practitioner_attire": "Male practitioner in modest full-length athletic trousers and fitted crew-neck T-shirt (or modest studio attire)"
     },
     {
       "pose_id": 2,
@@ -31,7 +32,8 @@
         "static/images/poses/virabhadrasana-warrior-ii.webp"
       ],
       "fallback_svg": "assets/pose_figures/virabhadrasana_ii.svg",
-      "source_license": "KI.AI Sunlit Studio WebP (local studio generation)"
+      "source_license": "KI.AI Sunlit Male Studio WebP (local studio generation)",
+      "practitioner_attire": "Male practitioner in modest full-length athletic trousers and fitted crew-neck T-shirt (or modest studio attire)"
     },
     {
       "pose_id": 3,
@@ -42,11 +44,11 @@
       "required_thumbnail_spec": "WebP <= 80KB, 640x480 or 800x600 (4:3) / full-body visible on neutral warm studio background",
       "status": "VERIFIED_PRESENT",
       "existing_files": [
-        "static/images/poses/vrikshasana-tree.jpg",
         "static/images/poses/vrikshasana-tree.webp"
       ],
       "fallback_svg": "assets/pose_figures/vrikshasana.svg",
-      "source_license": "KI.AI Sunlit Studio WebP (local studio generation)"
+      "source_license": "KI.AI Sunlit Male Studio WebP (local studio generation)",
+      "practitioner_attire": "Male practitioner in modest full-length athletic trousers and fitted crew-neck T-shirt (or modest studio attire)"
     },
     {
       "pose_id": 4,
@@ -60,7 +62,8 @@
         "static/images/poses/trikonasana-triangle.webp"
       ],
       "fallback_svg": "assets/pose_figures/trikonasana.svg",
-      "source_license": "KI.AI Sunlit Studio WebP (local studio generation)"
+      "source_license": "KI.AI Sunlit Male Studio WebP (local studio generation)",
+      "practitioner_attire": "Male practitioner in modest full-length athletic trousers and fitted crew-neck T-shirt (or modest studio attire)"
     },
     {
       "pose_id": 5,
@@ -74,7 +77,8 @@
         "static/images/poses/utkatasana-chair.webp"
       ],
       "fallback_svg": "assets/pose_figures/utkatasana.svg",
-      "source_license": "KI.AI Sunlit Studio WebP (local studio generation)"
+      "source_license": "KI.AI Sunlit Male Studio WebP (local studio generation)",
+      "practitioner_attire": "Male practitioner in modest full-length athletic trousers and fitted crew-neck T-shirt (or modest studio attire)"
     },
     {
       "pose_id": 6,
@@ -88,7 +92,8 @@
         "static/images/poses/bhujangasana-cobra.webp"
       ],
       "fallback_svg": "assets/pose_figures/bhujangasana.svg",
-      "source_license": "KI.AI Sunlit Studio WebP (local studio generation)"
+      "source_license": "KI.AI Sunlit Male Studio WebP (local studio generation)",
+      "practitioner_attire": "Male practitioner in modest full-length athletic trousers and fitted crew-neck T-shirt (or modest studio attire)"
     },
     {
       "pose_id": 7,
@@ -102,7 +107,8 @@
         "static/images/poses/balasana-child.webp"
       ],
       "fallback_svg": "assets/pose_figures/balasana.svg",
-      "source_license": "KI.AI Sunlit Studio WebP (local studio generation)"
+      "source_license": "KI.AI Sunlit Male Studio WebP (local studio generation)",
+      "practitioner_attire": "Male practitioner in modest full-length athletic trousers and fitted crew-neck T-shirt (or modest studio attire)"
     },
     {
       "pose_id": 8,
@@ -116,7 +122,8 @@
         "static/images/poses/adho-mukha-svanasana-downdog.webp"
       ],
       "fallback_svg": "assets/pose_figures/adho_mukha_svanasana.svg",
-      "source_license": "KI.AI Sunlit Studio WebP (local studio generation)"
+      "source_license": "KI.AI Sunlit Male Studio WebP (local studio generation)",
+      "practitioner_attire": "Male practitioner in modest full-length athletic trousers and fitted crew-neck T-shirt (or modest studio attire)"
     },
     {
       "pose_id": 9,
@@ -130,7 +137,8 @@
         "static/images/poses/setu-bandhasana-bridge.webp"
       ],
       "fallback_svg": "assets/pose_figures/setu_bandhasana.svg",
-      "source_license": "KI.AI Sunlit Studio WebP (local studio generation)"
+      "source_license": "KI.AI Sunlit Male Studio WebP (local studio generation)",
+      "practitioner_attire": "Male practitioner in modest full-length athletic trousers and fitted crew-neck T-shirt (or modest studio attire)"
     },
     {
       "pose_id": 10,
@@ -144,7 +152,8 @@
         "static/images/poses/dhanurasana-bow.webp"
       ],
       "fallback_svg": "assets/pose_figures/dhanurasana.svg",
-      "source_license": "KI.AI Sunlit Studio WebP (local studio generation)"
+      "source_license": "KI.AI Sunlit Male Studio WebP (local studio generation)",
+      "practitioner_attire": "Male practitioner in modest full-length athletic trousers and fitted crew-neck T-shirt (or modest studio attire)"
     },
     {
       "pose_id": 11,
@@ -158,7 +167,8 @@
         "static/images/poses/natarajasana-dancer.webp"
       ],
       "fallback_svg": "assets/pose_figures/natarajasana.svg",
-      "source_license": "Wikimedia Commons (File:Mr-yoga-lord_of_dance_5.jpg, CC BY-SA 4.0, Mr. Yoga)"
+      "source_license": "Preserved KI.AI male Natarajasana WebP reference (upload_35bfcdbd39754f91.webp)",
+      "practitioner_attire": "Male practitioner in modest full-length athletic trousers and fitted crew-neck T-shirt (or modest studio attire)"
     },
     {
       "pose_id": 12,
@@ -172,7 +182,8 @@
         "static/images/poses/sukhasana-easy.webp"
       ],
       "fallback_svg": "assets/pose_figures/sukhasana.svg",
-      "source_license": "Wikimedia Commons (File:L2045152_retouch_flattened2_preview.jpg, CC BY-SA 4.0)"
+      "source_license": "KI.AI Sunlit Male Studio WebP (local studio generation)",
+      "practitioner_attire": "Male practitioner in modest full-length athletic trousers and fitted crew-neck T-shirt (or modest studio attire)"
     },
     {
       "pose_id": 13,
@@ -186,7 +197,8 @@
         "static/images/poses/surya-namaskar-01-pranamasana.webp"
       ],
       "fallback_svg": "assets/pose_figures/pranamasana.svg",
-      "source_license": "Wikimedia Commons (File:Mr-yoga-mountain-pose-hands_in_prayer.jpg, CC BY-SA 4.0, Mr. Yoga)"
+      "source_license": "KI.AI Sunlit Male Studio WebP (local studio generation)",
+      "practitioner_attire": "Male practitioner in modest full-length athletic trousers and fitted crew-neck T-shirt (or modest studio attire)"
     },
     {
       "pose_id": 14,
@@ -200,7 +212,8 @@
         "static/images/poses/surya-namaskar-02-hasta-uttanasana.webp"
       ],
       "fallback_svg": "assets/pose_figures/hasta_uttanasana.svg",
-      "source_license": "Wikimedia Commons (File:Mr-yoga-upward_salute_2.jpg, CC BY-SA 4.0, Mr. Yoga)"
+      "source_license": "KI.AI Sunlit Male Studio WebP (local studio generation)",
+      "practitioner_attire": "Male practitioner in modest full-length athletic trousers and fitted crew-neck T-shirt (or modest studio attire)"
     },
     {
       "pose_id": 15,
@@ -214,7 +227,8 @@
         "static/images/poses/surya-namaskar-03-uttanasana.webp"
       ],
       "fallback_svg": "assets/pose_figures/uttanasana.svg",
-      "source_license": "Wikimedia Commons (File:Uttanasana_finita_1300px.jpg, CC BY-SA 4.0)"
+      "source_license": "KI.AI Sunlit Male Studio WebP (local studio generation)",
+      "practitioner_attire": "Male practitioner in modest full-length athletic trousers and fitted crew-neck T-shirt (or modest studio attire)"
     },
     {
       "pose_id": 16,
@@ -228,7 +242,8 @@
         "static/images/poses/surya-namaskar-04-ashwa-sanchalanasana.webp"
       ],
       "fallback_svg": "assets/pose_figures/ashwa_sanchalanasana_r.svg",
-      "source_license": "Wikimedia Commons (File:Ashwasanchalanasana_1.jpg, CC BY-SA 4.0)"
+      "source_license": "Wikimedia Commons (File:Ashwasanchalanasana_1.jpg, CC BY-SA 4.0) \u2014 preserved existing male reference",
+      "practitioner_attire": "Male practitioner in modest full-length athletic trousers and fitted crew-neck T-shirt (or modest studio attire)"
     },
     {
       "pose_id": 17,
@@ -242,7 +257,8 @@
         "static/images/poses/surya-namaskar-05-dandasana-plank.webp"
       ],
       "fallback_svg": "assets/pose_figures/dandasana.svg",
-      "source_license": "Wikimedia Commons (File:Chaturanga-Dandasana_high_Yoga-Asana_Nina-Mel.jpg, CC BY 3.0, Nina Mel)"
+      "source_license": "KI.AI Sunlit Male Studio WebP (local studio generation)",
+      "practitioner_attire": "Male practitioner in modest full-length athletic trousers and fitted crew-neck T-shirt (or modest studio attire)"
     },
     {
       "pose_id": 18,
@@ -256,7 +272,8 @@
         "static/images/poses/surya-namaskar-06-ashtanga-namaskara.webp"
       ],
       "fallback_svg": "assets/pose_figures/ashtanga_namaskara.svg",
-      "source_license": "Wikimedia Commons (File:6Ashtanga_Namaskara.JPG, CC BY-SA 3.0)"
+      "source_license": "Wikimedia Commons (File:6Ashtanga_Namaskara.JPG, CC BY-SA 3.0) \u2014 preserved existing male reference",
+      "practitioner_attire": "Male practitioner in modest full-length athletic trousers and fitted crew-neck T-shirt (or modest studio attire)"
     },
     {
       "pose_id": 19,
@@ -270,7 +287,8 @@
         "static/images/poses/surya-namaskar-07-bhujangasana.webp"
       ],
       "fallback_svg": "assets/pose_figures/bhujangasana.svg",
-      "source_license": "KI.AI Sunlit Studio WebP (local studio generation)"
+      "source_license": "KI.AI Sunlit Male Studio WebP (local studio generation, reused symmetrical pose)",
+      "practitioner_attire": "Male practitioner in modest full-length athletic trousers and fitted crew-neck T-shirt (or modest studio attire)"
     },
     {
       "pose_id": 20,
@@ -284,7 +302,8 @@
         "static/images/poses/surya-namaskar-08-parvatasana.webp"
       ],
       "fallback_svg": "assets/pose_figures/parvatasana.svg",
-      "source_license": "KI.AI Sunlit Studio WebP (local studio generation)"
+      "source_license": "KI.AI Sunlit Male Studio WebP (local studio generation, reused symmetrical pose)",
+      "practitioner_attire": "Male practitioner in modest full-length athletic trousers and fitted crew-neck T-shirt (or modest studio attire)"
     },
     {
       "pose_id": 21,
@@ -298,7 +317,8 @@
         "static/images/poses/surya-namaskar-09-ashwa-sanchalanasana.webp"
       ],
       "fallback_svg": "assets/pose_figures/ashwa_sanchalanasana_l.svg",
-      "source_license": "Wikimedia Commons (File:Ashwa_sanchalanasana_zamkovoi.jpg, CC BY-SA 4.0)"
+      "source_license": "Wikimedia Commons (File:Ashwa_sanchalanasana_zamkovoi.jpg, CC BY-SA 4.0) \u2014 preserved existing male reference",
+      "practitioner_attire": "Male practitioner in modest full-length athletic trousers and fitted crew-neck T-shirt (or modest studio attire)"
     },
     {
       "pose_id": 22,
@@ -312,7 +332,8 @@
         "static/images/poses/surya-namaskar-10-uttanasana.webp"
       ],
       "fallback_svg": "assets/pose_figures/uttanasana.svg",
-      "source_license": "Wikimedia Commons (File:Uttanasana_finita_1300px.jpg, CC BY-SA 4.0, reused symmetrical pose)"
+      "source_license": "KI.AI Sunlit Male Studio WebP (local studio generation, reused symmetrical pose)",
+      "practitioner_attire": "Male practitioner in modest full-length athletic trousers and fitted crew-neck T-shirt (or modest studio attire)"
     },
     {
       "pose_id": 23,
@@ -326,7 +347,8 @@
         "static/images/poses/surya-namaskar-11-hasta-uttanasana.webp"
       ],
       "fallback_svg": "assets/pose_figures/hasta_uttanasana.svg",
-      "source_license": "Wikimedia Commons (File:Mr-yoga-upward_salute_2.jpg, CC BY-SA 4.0, reused symmetrical pose)"
+      "source_license": "KI.AI Sunlit Male Studio WebP (local studio generation, reused symmetrical pose)",
+      "practitioner_attire": "Male practitioner in modest full-length athletic trousers and fitted crew-neck T-shirt (or modest studio attire)"
     },
     {
       "pose_id": 24,
@@ -340,7 +362,10 @@
         "static/images/poses/surya-namaskar-12-pranamasana.webp"
       ],
       "fallback_svg": "assets/pose_figures/pranamasana.svg",
-      "source_license": "Wikimedia Commons (File:Mr-yoga-mountain-pose-hands_in_prayer.jpg, CC BY-SA 4.0, reused symmetrical pose)"
+      "source_license": "KI.AI Sunlit Male Studio WebP (local studio generation, reused symmetrical pose)",
+      "practitioner_attire": "Male practitioner in modest full-length athletic trousers and fitted crew-neck T-shirt (or modest studio attire)"
     }
-  ]
+  ],
+  "practitioner_standard": "Male yoga practitioners wearing modest full-length athletic trousers and fitted non-revealing sportswear",
+  "hero_asset": "static/images/yoga-hero.png"
 }
